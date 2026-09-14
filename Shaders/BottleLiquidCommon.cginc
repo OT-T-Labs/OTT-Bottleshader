@@ -34,6 +34,15 @@ UNITY_INSTANCING_BUFFER_END(Props)
 
 float4 _BoundsY;
 float _NeckStartY, _NeckY, _NeckRadius;
+// The vessel PROFILE for a bottle that is not the two-segment longneck: a 512 x 1
+// texture from BottleShapeGen. Over v = (y - base) / height, R is the cavity
+// radius as a fraction of _BoundsY.z and B the cross-section's superellipse
+// exponent / 16 (2 = round, 8 = a rounded square, and it may change with height,
+// so a square body rounds off into its neck). Over u = r / _BoundsY.z, G is the
+// highest point at which the cavity is still that wide (VesselTopFor). _ProfileOn
+// 0 keeps the analytic shoulder below, so the older bottles are untouched.
+sampler2D _ProfileTex;
+float _ProfileOn;
 float _SloshOmega, _SloshDamp, _MaxSlope;
 float _AgitationDecay;
 float _Carbonation, _FizzSettle, _OpenFizz;
@@ -55,17 +64,65 @@ float VesselTopFor (float r)
     float R    = _BoundsY.z;
     float rTop = (_NeckRadius > 0) ? _NeckRadius : R;
     float yEnd = (_NeckY > _NeckStartY) ? _NeckY : _BoundsY.y;
-    if (r <= rTop) return _BoundsY.y;                 // narrower than the neck: no limit
-    float t = saturate((R - r) / max(R - rTop, 1e-5));
-    return lerp(_NeckStartY, yEnd, t);
+    float t    = saturate((R - r) / max(R - rTop, 1e-5));
+    float top  = (r <= rTop) ? _BoundsY.y : lerp(_NeckStartY, yEnd, t);   // narrower than the neck: no limit
+    if (_ProfileOn > 0.5)
+    {
+        float u = saturate(r / max(_BoundsY.z, 1e-5));
+        top = _BoundsY.x + tex2Dlod(_ProfileTex, float4(u, 0.5, 0, 0)).g * (_BoundsY.y - _BoundsY.x);
+    }
+    return top;
+}
+
+// x: the cavity radius at height y (the superellipse's half width); y: the
+// cross-section's exponent there, 2 for a round one
+float2 VesselProfile (float y)
+{
+    float rTop = (_NeckRadius > 0) ? _NeckRadius : _BoundsY.z;
+    float yEnd = (_NeckY > _NeckStartY) ? _NeckY : _BoundsY.y;
+    float t    = saturate((y - _NeckStartY) / max(yEnd - _NeckStartY, 1e-4));
+    float2 pr  = float2(lerp(_BoundsY.z, rTop, t), 2.0);
+    if (_ProfileOn > 0.5)
+    {
+        float v = saturate((y - _BoundsY.x) / max(_BoundsY.y - _BoundsY.x, 1e-4));
+        float4 p = tex2Dlod(_ProfileTex, float4(v, 0.5, 0, 0));
+        pr = float2(p.r * _BoundsY.z, max(p.b * 16.0, 2.0));
+    }
+    return pr;
 }
 
 float VesselRadius (float y)
 {
-    float rTop = (_NeckRadius > 0) ? _NeckRadius : _BoundsY.z;
-    float yEnd = (_NeckY > _NeckStartY) ? _NeckY : _BoundsY.y;
-    float t = saturate((y - _NeckStartY) / max(yEnd - _NeckStartY, 1e-4));
-    return lerp(_BoundsY.z, rTop, t);
+    return VesselProfile(y).x;
+}
+
+// How much further out than the half width the wall sits in the direction of xz:
+// 1 everywhere on a round section, up to 2^(1/n) at the corners of a square one.
+float VesselShape (float2 xz, float n)
+{
+    float2 a = abs(xz) / max(length(xz), 1e-6);
+    float  s = pow(pow(a.x, n) + pow(a.y, n), -1.0 / n);
+    return (n <= 2.001) ? 1.0 : s;
+}
+
+// the wall's distance from the axis at p's height, in p's own direction
+float VesselRadiusAt (float3 p)
+{
+    float2 pr = VesselProfile(p.y);
+    return pr.x * VesselShape(p.xz, pr.y);
+}
+
+// p's distance out as a fraction of the wall's: 1 is on the wall
+float VesselRho (float3 p)
+{
+    return length(p.xz) / max(VesselRadiusAt(p), 1e-5);
+}
+
+// VesselTopFor at p: the radius it stands at, taken back to the round equivalent
+float VesselTopForAt (float3 p)
+{
+    float n = VesselProfile(p.y).y;
+    return VesselTopFor(length(p.xz) / VesselShape(p.xz, n));
 }
 
 // exit distance (object units) of a ray fired from inside the cavity:
@@ -91,11 +148,17 @@ float VesselExit (float3 ro, float3 rd)
     if (a > 1e-8)
     {
         float b = dot(ro.xz, rd.xz);
-        float R = VesselRadius(ro.y);
+        // a square section is solved as the round one of the radius the wall has
+        // in the exit's direction: the start's direction first, the exit's once
+        // there is an estimate of it
+        float2 pr  = VesselProfile(ro.y);
+        float2 dir = (dot(ro.xz, ro.xz) > 1e-10) ? ro.xz : rd.xz;
+        float R = pr.x * VesselShape(dir, pr.y);
         float c = min(dot(ro.xz, ro.xz) - R * R, 0.0);
         float disc = b * b - a * c;
         t = (-b + sqrt(disc)) / a;
-        R = VesselRadius(ro.y + rd.y * t * 0.5);
+        pr = VesselProfile(ro.y + rd.y * t * 0.5);
+        R  = pr.x * VesselShape(ro.xz + rd.xz * t, pr.y);
         c = min(dot(ro.xz, ro.xz) - R * R, 0.0);
         disc = b * b - a * c;
         t = (-b + sqrt(disc)) / a;

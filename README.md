@@ -14,6 +14,7 @@ PC only (D3D11).
 | `Shaders/Bottle Glass PC.shader` | Companion vessel: fresnel glass with one shared named GrabPass refraction (`_OTTBottleGrab`), cubemap fallback in mirrors, plus cylindrically projected label / seam / grime maps |
 | `Shaders/BottleLiquidCommon.cginc` | The surface solve, carbonation and head height, shared by both shaders so they cannot disagree about the waterline |
 | `Editor/BottleCapGen.cs` | Welds the crown cap onto the glass mesh, and fits the liquid cavity to the glass (`SetLiquidRadius`) |
+| `Editor/BottleShapeGen.cs` | Lathes whole bottles from a radius profile: glass with a cork stopper, cavity, and the profile texture the shaders read (see Bottle shapes) |
 | `Textures/BottleTextureGen.py` | Generates the glass texture set (label, normal, wear). Re-run it to change the label |
 | `Udon/BottleLiquidDriver.cs` | UdonSharp driver: ~12 Hz delayed loop (idle ticks early-out after a cheap moved-check) that samples the transform and stamps oscillator state, plus the fill / opened API for drinking scripts; no Update() |
 | `Udon/BottleLiquidSync.cs` | The manually synced fill / opened state on a child object, so late joiners land on the current pour (see Setup) |
@@ -2184,6 +2185,88 @@ centimetres further in and twelve apart, going away from the wall; the rig has a
 per drink (rows 9 to 15). The earlier world bottles that are not worn are inactive in
 the scene and were left that way.
 
+## Bottle shapes: the vessel is a profile, not a longneck
+
+Everything above assumed one bottle: the 0.24 m longneck, whose cavity the shaders
+described with four numbers (`_BoundsY` and the shoulder's `_NeckStartY` / `_NeckY` /
+`_NeckRadius`) and a two-segment `VesselRadius`. That function is asked everywhere
+the liquid needs to know where the glass is: the surface disc's validity test, the
+foam's clamp against the narrowing neck (`VesselTopFor`), the meniscus at the wall,
+the label seen through the pour, the refracted chord's exit (`VesselExit`), and the
+glass's own refraction normal. So a new bottle shape is a new `VesselRadius`, and
+the six shapes added 2026-09-15 replace the maths with a texture.
+
+`_ProfileTex` is a 512 x 1 half-float texture written by `BottleShapeGen`: over
+v = (y - base) / height, R is the cavity radius as a fraction of `_BoundsY.z` and B
+the cross-section's superellipse exponent / 16; over u = r / `_BoundsY.z`, G is the
+highest point at which the cavity is still that wide, which is `VesselTopFor` inverted
+offline, since a profile with three bulbs has no closed-form inverse. `_ProfileOn` 1
+makes `VesselProfile(y)` read it; 0 keeps the old analytic shoulder, so every earlier
+bottle renders exactly as before. Both materials carry the texture and the flag, and
+the driver copies them to the glass with the other surface constants.
+
+The cross-section can be square. `VesselShape(xz, n)` is how much further out than the
+half width the wall sits in a direction: 1 on a round section, up to 2^(1/n) at the
+corners of a superellipse of exponent n, and n comes from the profile PER HEIGHT, so a
+square body rounds off into a round neck over the shoulder (Quilted goes 8 to 2 across
+14 mm). Every radius test goes through `VesselRadiusAt(p)` or `VesselRho(p)` (distance
+out as a fraction of the wall's), `VesselExit` solves the round equivalent in the
+exit's own direction, and the glass keeps its MESH normal for refraction wherever the
+section is not round, because the analytic profile normal knows nothing about flat
+faces. The cylindrical projection still runs on the angle, so a moulded pattern on a
+square bottle is a little denser at the corners; at these sizes it reads as moulded
+glass, not as a stretch.
+
+`BottleShapeGen` (`OTT Labs > Liquids > Rebuild Bottle Shapes`, or
+`BottleShapeGen.BuildAll()` / `Build("Gourd")` through `editor/invoke_static`) makes,
+per shape, from one radius function of height plus a few crease heights:
+
+- `Meshes/<Shape> Glass.asset`: the outer surface lathed at 1.5 mm ring spacing (64
+  segments, 96 for a square one), a flat base, a flared lip with a recessed window
+  that closes the mouth, and a CORK: a plug down the bore and a head standing 14 mm
+  proud of the lip, tagged in UV2 exactly like the crown cap, so `_CapOff` collapses
+  it and an opened bottle has visibly lost its stopper. `_CapIsCork` 1 shades the
+  tagged geometry as cork in the crown pass (matt bark, the neck band's recipe, with
+  the grain planar on the top disc where the angle degenerates) instead of as steel.
+- `Meshes/<Shape> Liquid.asset`: the same profile inset by the 2.5 mm wall, closed
+  at the 4 mm floor and at the mouth, so the pour can run to the lip on its side.
+- `Textures/Profile <Shape>.asset`: the profile texture above.
+- The numbers to put on both materials, returned as one JSON line: `_BoundsY`
+  (floor, lip, largest cavity radius), `_ProjectY` (0, top of the stopper), and the
+  capsule collider's radius and height.
+
+The six shapes, after the vintage bottles in the reference the user gave (all corked,
+150 to 166 mm tall with the stopper, pale green glass unless said otherwise, no paper,
+the decoration moulded into the normal map by `BottleTextureGen.py --shape all`):
+
+| Key | Bottle | Profile | Section | Moulded pattern | Pour |
+|---|---|---|---|---|---|
+| `Gourd` | Moonwell Gourd | three spheres stacked, 31 / 25 / 19 mm, waists softened by a smooth max | round | none | Glow Tonic (glass `_LiquidGlow` 0.8, bloom) |
+| `Spire` | Whalegate Spire | a 30 mm pedestal and a cone from 27 mm to the 9 mm neck over 110 mm | round | a band of scales, a band of small dots | Isle Brut |
+| `Hobnail` | Isle Hobnail | an ellipsoid 29 x 62 mm standing on its wider end | round | staggered hobnail domes, 30 round, 13 rows | Isle Cider |
+| `Quilted` | Otter Quilted | 21 mm half-width body, shoulder to the neck over 14 mm | superellipse 8, to 2 over the shoulder | diamond quilting with a plain recessed panel on the front | Otter Malt, smoky clear glass |
+| `Onion` | Moonwater Onion | a tapered body, a quarter-ellipse shoulder, a 17 mm ball on the neck | round | 24 flutes on the body, hobnail on the ball | Isle Red (worn) |
+| `Turban` | Salt House Turban | a flattened dome 31 x 22 mm, a 16 mm drum, a ridged 13 mm band, a long neck | round | 22 gadroons on the dome, 5 rings on the band | Isle Cola, cobalt glass |
+
+The materials are `<Key> Glass` (from Wine Glass Worn: cork colour, moderate wear,
+no foil, no heel knurl, `_CapOff` 0 so the stopper shows on the shelf) and
+`<Key> Liquid` (a copy of the paired drink with the profile, the bounds and heads
+scaled down for a bottle two thirds the size; the shapes ship SEALED, so a shake
+fizzes them and Use pops the cork). Prefabs are `Prefabs/<Bottle>.prefab`, the shelf
+has them in a third row behind the drinks, and the rig has rows 16 to 21.
+
+Pattern maps come from `SHAPES` in the generator: `flutes` (n round), `rings`, `dots`
+and `scales` (nu round, rows, staggered), `quilt` (nu, nv, an optional recessed
+`panel`), each over a v band with eased edges, every count a whole number round the
+bottle so the relief meets itself at the seam. Add a shape by adding its radius
+function to `BottleShapeGen.Shapes()`, its patterns to `SHAPES`, building both, and
+duplicating a material pair with the returned numbers.
+
+Two things the profile does not change: fill is still a HEIGHT fraction of the
+cavity (a gourd at fill 0.5 is half way up, not half full by volume), and
+`VesselExit` still solves a chord against the local radius, so the transport through
+a waist is a little short, which on a 2.5 mm wall no one will see.
+
 ## Glowing liquids
 
 A pour can emit. `_GlowColor` (HDR) times `_Glow` is the emission per unit length,
@@ -2212,8 +2295,8 @@ clamp to LDR and still read as a lit drink, just without the halo.
 
 ## Prefabs
 
-`Prefabs/` holds one prefab per worn bottle: `Beer Bottle Worn`, `Isle Red Wine Worn`
-and the seven above. Each is the complete pickup: root with CapsuleCollider, Rigidbody,
+`Prefabs/` holds one prefab per worn bottle: `Beer Bottle Worn`, `Isle Red Wine Worn`,
+the seven drinks above and the six shapes (see Bottle shapes). Each is the complete pickup: root with CapsuleCollider, Rigidbody,
 VRC Pickup, VRC ObjectSync and the driver (`_syncMethod` Continuous, which the network
 events need), the `Beer Bottle Glass` and `Beer Bottle Liquid` renderers on the variant's
 materials, the `Liquid Sync` child (Manual) and the drink audio. Drop one into a scene,

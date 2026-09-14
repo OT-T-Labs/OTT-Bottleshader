@@ -15,6 +15,7 @@ differencing; a seam in these would show as a hard line down the back of the gla
     python BottleTextureGen.py                  every brand plus the shared maps
     python BottleTextureGen.py Stout "Wine Worn" only those brands
     python BottleTextureGen.py --template       Bottle Label Template.ora for GIMP
+    python BottleTextureGen.py --shape all      the moulded-pattern normal maps of the SHAPES
     python BottleTextureGen.py --from "My Label.png" --suffix " Mine" --damage 0.85 --tear 0.6
                                                 a hand-painted label, aged, plus its normal
 """
@@ -164,6 +165,23 @@ BRANDS = [
          sub="BOTTLED LIGHT OF THE MOONWELL", foot="EST. 2026   .   330 ML",
          neck="MOONWELL"),
 ]
+
+# The SHAPES from BottleShapeGen carry no paper: their decoration is moulded into
+# the glass, so each gets a normal map of its own with the pattern as relief, and
+# the transparent "Bottle Label None.png". v ranges are heights over the shape's
+# full height (lip plus stopper), the way the glass projects them.
+SHAPES = {
+    "Gourd":   dict(patterns=[]),
+    "Spire":   dict(patterns=[("scales", dict(v=(0.06, 0.24), nu=28, rows=5, amp=0.9)),
+                              ("dots",   dict(v=(0.27, 0.56), nu=36, rows=9, amp=0.6, rd=0.36))]),
+    "Hobnail": dict(patterns=[("dots",   dict(v=(0.05, 0.66), nu=30, rows=13, amp=1.0, rd=0.40))]),
+    "Quilted": dict(patterns=[("quilt",  dict(v=(0.04, 0.60), nu=16, nv=14, amp=0.9,
+                                              panel=(0.43, 0.57, 0.14, 0.50)))]),
+    "Onion":   dict(patterns=[("flutes", dict(v=(0.03, 0.42), n=24, amp=0.7)),
+                              ("dots",   dict(v=(0.54, 0.73), nu=26, rows=4, amp=0.8, rd=0.40))]),
+    "Turban":  dict(patterns=[("flutes", dict(v=(0.0, 0.21), n=22, amp=1.0)),
+                              ("rings",  dict(v=(0.37, 0.56), n=5, amp=0.8))]),
+}
 
 B = BRANDS[0]
 PAPER = PAPER_D = INK = ACCENT = None
@@ -572,6 +590,92 @@ def build_label(dst=None, aged=True):
     return np.asarray(Image.fromarray(out, "RGBA").getchannel("A"), np.float32) / 255.0
 
 
+def band(vv, v0, v1, soft=0.012):
+    """1 inside the v band, eased at both edges."""
+    up = np.clip((vv - v0) / soft, 0, 1)
+    dn = np.clip((v1 - vv) / soft, 0, 1)
+    return (up * up * (3 - 2 * up)) * (dn * dn * (3 - 2 * dn))
+
+
+def pattern_height(kind, P, uu, vv):
+    """Relief of one moulded pattern as a height field over the unwrap.
+
+    uu wraps (a whole turn is 1), vv runs base to top. Everything is counted in
+    whole numbers round the bottle so the pattern meets itself at the seam."""
+    v0, v1 = P["v"]
+    m = band(vv, v0, v1)
+    if kind == "flutes":
+        h = 0.5 + 0.5 * np.cos(2 * np.pi * uu * P["n"])
+    elif kind == "rings":
+        h = 0.5 + 0.5 * np.cos(2 * np.pi * (vv - v0) / (v1 - v0) * P["n"])
+    elif kind in ("dots", "scales"):
+        nu, rows = P["nu"], P["rows"]
+        pv = (v1 - v0) / rows
+        k = np.floor((vv - v0) / pv)
+        off = np.where(np.mod(k, 2) == 1, 0.5 / nu, 0.0)
+        cu = (np.floor((uu - off) * nu) + 0.5) / nu + off
+        du = (uu - cu) * nu
+        fv = (vv - v0) / pv - k
+        if kind == "dots":
+            d2 = du * du + (fv - 0.5) ** 2
+            rd = P.get("rd", 0.4)
+            h = np.sqrt(np.clip(1 - d2 / (rd * rd), 0, 1))
+        else:
+            # each scale hangs from the top of its cell, a half disc over the row
+            # below, so the staggered rows overlap the way fish scales do
+            d2 = du * du + (1 - fv) ** 2
+            h = np.sqrt(np.clip(1 - d2 / 0.30, 0, 1))
+    elif kind == "quilt":
+        nu, nv = P["nu"], P["nv"]
+        t = (vv - v0) / (v1 - v0)
+        a = uu * nu + t * nv
+        b = uu * nu - t * nv
+        da = 1 - np.abs(np.mod(a, 1.0) - 0.5) * 2
+        db = 1 - np.abs(np.mod(b, 1.0) - 0.5) * 2
+        h = np.sqrt(np.clip(np.minimum(da, db), 0, 1))
+        if "panel" in P:
+            # a plain recessed panel on the front, where a label would go
+            u0, u1, pv0, pv1 = P["panel"]
+            pm = band(uu, u0, u1, 0.01) * band(vv, pv0, pv1, 0.01)
+            h = h * (1 - pm) + 0.25 * pm
+    else:
+        raise ValueError(kind)
+    return h * m * P.get("amp", 1.0)
+
+
+def build_shape_normal(key):
+    """Normal map for a BottleShapeGen shape: seams, waviness, scratches and the
+    moulded pattern, no paper step. Writes Bottle Glass Normal <key>.png."""
+    S = SHAPES[key]
+    h = np.zeros((SIZE, SIZE), np.float32)
+    x = np.arange(SIZE)
+    for u in (0.25, 0.75):
+        d = np.minimum(np.abs(x - u * SIZE), SIZE - np.abs(x - u * SIZE))
+        h += np.exp(-(d / 3.0) ** 2)[None, :] * 0.6
+    wav = Image.fromarray(
+        np.clip(rng.normal(0, 1, (SIZE, SIZE)) * 255, 0, 255).astype(np.uint8), "L")
+    h += (np.asarray(wrap_blur(wav, 22.0), np.float32) / 255.0 - 0.5) * 0.9
+    h -= scratch_field(SIZE) * 0.22
+    vv, uu = np.mgrid[0:SIZE, 0:SIZE].astype(np.float32)
+    uu = (uu + 0.5) / SIZE
+    vv = 1.0 - (vv + 0.5) / SIZE
+    for kind, P in S["patterns"]:
+        h += pattern_height(kind, P, uu, vv).astype(np.float32)
+    h = np.asarray(wrap_blur(
+        Image.fromarray(np.clip(h * 60 + 128, 0, 255).astype(np.uint8), "L"), 1.2),
+        np.float32) / 60.0
+    dx = (np.roll(h, -1, 1) - np.roll(h, 1, 1)) * 0.5
+    dy = (np.vstack([h[1:], h[-1:]]) - np.vstack([h[:1], h[:-1]])) * 0.5
+    n = np.dstack([-dx * 4.0, dy * 4.0, np.ones_like(h)])
+    n /= np.linalg.norm(n, axis=2, keepdims=True)
+    Image.fromarray(((n * 0.5 + 0.5) * 255).astype(np.uint8), "RGB").save(
+        os.path.join(OUT, "Bottle Glass Normal %s.png" % key))
+    none = os.path.join(OUT, "Bottle Label None.png")
+    if not os.path.exists(none):
+        Image.new("RGBA", (4, 4), PAPER + (0,)).save(none)
+    print("wrote Bottle Glass Normal %s.png" % key)
+
+
 def build_normal(label_alpha, dst=None):
     """Mould seams, the step where the paper sits, and glass waviness."""
     h = np.zeros((SIZE, SIZE), np.float32)
@@ -813,6 +917,14 @@ if __name__ == "__main__":
     args = sys.argv[1:]
     if "--template" in args:
         write_template()
+        sys.exit(0)
+    if "--shape" in args:
+        # --shape Gourd Spire ...   or   --shape all
+        keys = [a for a in args[args.index("--shape") + 1:] if not a.startswith("--")]
+        if not keys or keys == ["all"]:
+            keys = list(SHAPES)
+        for k in keys:
+            build_shape_normal(k)
         sys.exit(0)
     if "--from" in args:
         src = args[args.index("--from") + 1]

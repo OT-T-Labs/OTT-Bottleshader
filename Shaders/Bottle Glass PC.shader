@@ -115,6 +115,7 @@ Shader "OTT Labs/Bottle Glass PC"
 
         [Header(Crown Cap)]
         _CapOff   ("Cap Removed (script-driven)", Range(0, 1)) = 0
+        [ToggleUI] _CapIsCork ("Stopper is Cork (the tagged geometry shades as cork)", Float) = 0
         _CapColor ("Cap Metal", Color) = (0.42, 0.46, 0.40, 1)
         _CapGloss ("Cap Gloss", Range(0, 2)) = 1.15
         _CapF0    ("Cap Metal F0 (metal is 0.8 to 0.95)", Range(0.2, 1)) = 0.92
@@ -145,6 +146,8 @@ Shader "OTT Labs/Bottle Glass PC"
 
         [Header(Liquid State shared with the liquid material)]
         _BoundsY ("Cavity Bounds (y bottom, y top, radius, unused)", Vector) = (-0.08, 0.08, 0.035, 0)
+        [NoScaleOffset] _ProfileTex ("Vessel Profile (r, top-for, exponent; from BottleShapeGen)", 2D) = "white" {}
+        _ProfileOn ("Vessel Profile from the texture (0 = the analytic shoulder)", Float) = 0
         _NeckStartY ("Taper Start (object Y)", Float) = 0
         _NeckY      ("Taper End (object Y)", Float) = 0
         _NeckRadius ("Neck Radius (object units)", Float) = 0
@@ -234,7 +237,7 @@ Shader "OTT Labs/Bottle Glass PC"
             float _ClingRound, _ClingLens, _ClingWhite, _ClingSpin;
             float _ClingGlintAA;
             float4 _ClingLightDir;
-            float _CapOff, _CapGloss, _CapF0, _CapBlur, _CapAmbient, _CapRidge;
+            float _CapOff, _CapGloss, _CapF0, _CapBlur, _CapAmbient, _CapRidge, _CapIsCork;
             float4 _HeelBand;
             float _HeelRibs, _HeelDepth, _SeamDepth, _SeamWidth;
             float _PuntRadius, _PuntDepth, _PuntRing, _PuntRings, _PuntRingDepth;
@@ -610,6 +613,9 @@ Shader "OTT Labs/Bottle Glass PC"
                     float3 nProfO = normalize(float3(pO.x / rXZ, -slope, pO.z / rXZ));
                     float3 Nr    = UnityObjectToWorldNormal(nProfO);
                     half   capW  = smoothstep(0.25, 0.6, axial - abs(nProfO.y));
+                    // a square section has flat faces the round profile knows
+                    // nothing about: there the mesh normal is the right one
+                    capW = max(capW, smoothstep(2.0, 3.0, VesselProfile(pO.y).y));
                     Nr = normalize(lerp(Nr, N, capW));
                     Nr *= (dot(Nr, N) < 0.0) ? -1.0 : 1.0;
                     float3 NpIn = normalize(Nr + (T * clN.x + B * clN.y)
@@ -896,6 +902,30 @@ Shader "OTT Labs/Bottle Glass PC"
                 float3 camPos = _WorldSpaceCameraPos.xyz;
             #endif
                 float3 V = normalize(camPos - i.wp);
+                if (_CapIsCork > 0.5)
+                {
+                    // A cork stopper: matt granulated bark, the recipe the neck's cork
+                    // band uses, on the stopper's own geometry. Cylindrical grain on
+                    // the side, planar on the top disc where the angle degenerates.
+                    float3 pC  = i.objPos.xyz;
+                    float3 nO  = normalize(mul((float3x3)unity_WorldToObject, N));
+                    float  hC  = max(_ProjectY.y - _ProjectY.x, 1e-4);
+                    float2 cuvS = float2(atan2(pC.z, pC.x) * 0.15915494 + 0.5, pC.y / hC) * float2(9.0, 26.0);
+                    float2 cuvT = (pC.xz / hC + 0.5) * 26.0;
+                    half   ckS = tex2Dlod(_WearTex, float4(cuvS, 0, 1.5)).r;
+                    half   ckT = tex2Dlod(_WearTex, float4(cuvT, 0, 1.5)).r;
+                    half   ck  = lerp(ckS, ckT, smoothstep(0.6, 0.9, abs(nO.y)));
+                    half   ndvC = saturate(dot(N, V));
+                    half3  ambC = texCUBElod(_EnvCube, float4(N, 4)).rgb;
+                    half3  cork = _CorkColor.rgb * ambC * (0.55 + 0.45 * ndvC)
+                                * lerp(1.0, 0.45 + 1.1 * ck, saturate(_CorkGrain));
+                    // a whisper of the probe at grazing, the sheen of a waxed cork
+                    cork += texCUBElod(_EnvCube, float4(reflect(-V, N), 6)).rgb * pow(1.0 - ndvC, 5) * 0.08;
+                    if (_Bloom < 0.5) cork = saturate(cork);
+                    half4 cc = half4(cork, 1);
+                    UNITY_APPLY_FOG(i.fogCoord, cc);
+                    return cc;
+                }
                 // Pressed steel, shaded the way the foil is rather than as a grey
                 // surface with a highlight added: no diffuse term, because a metal's
                 // colour IS its tinted reflection; a high F0 so it mirrors at every

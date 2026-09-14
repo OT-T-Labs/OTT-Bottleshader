@@ -482,6 +482,12 @@ public class BottleLiquidDriver : UdonSharpBehaviour
         _glassMpb.SetFloat("_NeckStartY", mat.GetFloat("_NeckStartY"));
         _glassMpb.SetFloat("_NeckY", mat.GetFloat("_NeckY"));
         _glassMpb.SetFloat("_NeckRadius", mat.GetFloat("_NeckRadius"));
+        _glassMpb.SetFloat("_ProfileOn", mat.GetFloat("_ProfileOn"));
+        Texture profile = mat.GetTexture("_ProfileTex");
+        if (profile != null)
+        {
+            _glassMpb.SetTexture("_ProfileTex", profile);
+        }
         _glassMpb.SetFloat("_SloshOmega", _omega);
         _glassMpb.SetFloat("_SloshDamp", _damp);
         _glassMpb.SetFloat("_MaxSlope", _maxSlope);

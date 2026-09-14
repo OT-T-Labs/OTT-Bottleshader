@@ -195,6 +195,8 @@ Shader "OTT Labs/Bottle Liquid PC"
 
         [Header(Geometry)]
         _BoundsY ("Cavity Bounds (y bottom, y top, radius, unused)", Vector) = (-0.08, 0.08, 0.035, 0)
+        [NoScaleOffset] _ProfileTex ("Vessel Profile (r, top-for, exponent; from BottleShapeGen)", 2D) = "white" {}
+        _ProfileOn ("Vessel Profile from the texture (0 = the analytic shoulder)", Float) = 0
         _NeckStartY ("Taper Start (object Y; body radius below)", Float) = 0
         _NeckY      ("Taper End (object Y; straight neck above; 0 = taper to top)", Float) = 0
         _NeckRadius ("Neck Radius (object units; 0 = no taper)", Float) = 0
@@ -605,7 +607,7 @@ Shader "OTT Labs/Bottle Liquid PC"
         // for the light to run across.
         float FoamDomeFactor (float3 q)
         {
-            float rr = length(q.xz) / max(VesselRadius(q.y), 1e-4);
+            float rr = VesselRho(q);
             return 1.0 + _FoamDome * (1.0 - saturate(rr * rr));
         }
 
@@ -1508,8 +1510,7 @@ Shader "OTT Labs/Bottle Liquid PC"
                 half4 lab = tex2Dlod(_LabelTex, float4(luv, 0, _LabelBackBlur));
                 // only where the ray really left through the SIDE wall: a chord that
                 // ends on the floor or the surface has no label on it
-                half side = smoothstep(0.80, 0.96,
-                                       length(exitOs.xz) / max(VesselRadius(exitOs.y), 1e-5));
+                half side = smoothstep(0.80, 0.96, VesselRho(exitOs));
                 seen = lerp(seen, lab.rgb * lightIn * _LabelBack, lab.a * side);
             }
             else
@@ -1790,7 +1791,7 @@ Shader "OTT Labs/Bottle Liquid PC"
                 float  tP0 = (abs(dn) > 1e-5) ? (dP - dot(nW, i.rayO)) / dn : -1.0;
                 float3 pS0 = i.rayO + rd * tP0;
                 float3 pS0o = mul(unity_WorldToObject, float4(pS0, 1)).xyz;
-                float  rVessel = VesselRadius(pS0o.y);
+                float  rVessel = VesselRadiusAt(pS0o);
 
                 // Validity is decided on the LIQUID plane, which is a clean
                 // ray-plane hit that covers the whole cross-section. The head top is
@@ -1811,7 +1812,7 @@ Shader "OTT Labs/Bottle Liquid PC"
                 float  nominal  = FoamNominal(agit, fizz);
                 float  headFull = FoamHead(pS0o, upS, agit, fizz);
                 float  head = min(headFull,
-                                  max(VesselTopFor(length(pS0o.xz)) - pS0o.y, 0)
+                                  max(VesselTopForAt(pS0o) - pS0o.y, 0)
                                   * i.envA.z);
 
                 // The head top is a shift of head/dn along the ray from the liquid
@@ -1847,7 +1848,7 @@ Shader "OTT Labs/Bottle Liquid PC"
                 // test whenever the ray lies near the bottle's axis. It then writes
                 // SV_Depth in FRONT of the glass, the glass fails ZTest and is thrown
                 // away, and the foam draws straight over the label.
-                bool onTop = length(pSo.xz) <= VesselRadius(pSo.y) * 1.02
+                bool onTop = length(pSo.xz) <= VesselRadiusAt(pSo) * 1.02
                     && pSo.y >= _BoundsY.x - 1e-4 && pSo.y <= _BoundsY.y + 1e-4
                     && tP > 0 && tP <= tFrag;
 
