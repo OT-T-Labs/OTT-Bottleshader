@@ -88,6 +88,7 @@ Material:
     - _BubbleStrength: 0
     - _BubbleWhite: 0.12
     - _Carbonation: 0
+    - _EnvProbe: 0
     - _Fill: 0.6
     - _FizzSettle: 0.12
     - _FoamBreak: 0.003
