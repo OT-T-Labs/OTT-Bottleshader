@@ -2209,7 +2209,9 @@ Shader "OTT Labs/Bottle Liquid PC"
                         // inside the head the far wall is backed by the shell of
                         // foam; residue on an empty wall is backed by the room
                         half3 backW = _ColorDeep.rgb * lightIn;
-                        if (residOnly)
+                        // the room behind the far glass, whatever the band leaves uncovered:
+                        // a still spirit has no band, and painting the wall above its line
+                        // in _ColorDeep drew an opaque strip along the surface of a clear flask
                         {
                             if (_SeeThrough > 0.5 && _VRChatMirrorMode == 0)
                             {

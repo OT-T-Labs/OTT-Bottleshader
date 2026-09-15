@@ -2343,7 +2343,13 @@ section's own implicit form now (ten steps, the profile read at the ray's height
 cylinder-of-the-local-radius solve ran its chord through the thin side out to twice
 the flask's thickness. One thing no material can fix: the grab holds what was drawn
 before queue 2501, so a bottle held against a transparent-queue surface (the sea)
-shows the sky through the pour, not the sea. Against anything opaque it is right. The colours are long transmit distances and low scatter, because a
+shows the sky through the pour, not the sea. Against anything opaque it is right.
+
+And the last dark thing on a clear flask: the far wall ABOVE the liquid line. That
+strip of the far glass belongs to the foam band, and behind whatever the band leaves
+uncovered the surface pass painted `_ColorDeep`, which a beer never shows through its
+head and a still spirit shows as an opaque bar along its surface. The far wall takes
+the see-through backdrop there now, unconditionally, the way the residue already did. The colours are long transmit distances and low scatter, because a
 spirit is clear: light crosses the whole bottle and comes out coloured, it does not
 milk.
 
