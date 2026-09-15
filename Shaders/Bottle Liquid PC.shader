@@ -143,6 +143,7 @@ Shader "OTT Labs/Bottle Liquid PC"
         _FoamWarp       ("Foam Tile Break (domain warp)", Range(0, 0.06)) = 0
         _FoamCling      ("Foam Cling Above Line (object units)", Range(0, 0.08)) = 0.03
         _FoamDrip       ("Foam Drip Raggedness", Range(0, 1)) = 0.35
+        _LegsDrain      ("Legs Drain Rate (1/s; the film of a still spirit)", Range(0.2, 10)) = 3
         _FoamLightInfluence ("Foam Light Influence (0 = own colour)", Range(0, 1)) = 0.55
         _FoamHeight     ("Head Height above the waterline (m)", Range(0, 0.06)) = 0.006
         _FoamHeightAgit ("Head Height Agitation Bonus (m)", Range(0, 0.08)) = 0.02
@@ -283,7 +284,7 @@ Shader "OTT Labs/Bottle Liquid PC"
         float _FoamBreak, _FoamBreakSoft;
         float _FoamMoundScale, _FoamDome;
         float _FoamBreakup;
-        float _FoamCling, _FoamDrip, _FoamResidueThick, _FoamResidueLace;
+        float _FoamCling, _FoamDrip, _FoamResidueThick, _FoamResidueLace, _LegsDrain;
         float4 _FoamKeyDir;
         float _FoamKey, _FoamSceneLight;
         float _BubbleScale, _BubbleRise, _BubbleStrength;
@@ -539,7 +540,7 @@ Shader "OTT Labs/Bottle Liquid PC"
                           float head, out half thick)
         {
             float fEp  = UNITY_ACCESS_INSTANCED_PROP(Props, _FoamUpEpoch);
-            float gate = FoamFillGate();
+            float gate = FoamFillGate() * saturate((_FoamHeight + _FoamHeightAgit) / 0.0005);
             thick = 0;
             if (fEp < 0 || _Time.y < fEp || gate < 0.05) return 0;
             float age = saturate((_Time.y - fEp) / max(_FoamClingDrain, 1e-3));
@@ -1773,7 +1774,14 @@ Shader "OTT Labs/Bottle Liquid PC"
                     half  legsNz = tex2Dlod(_BubbleTex,
                                    float4(FoamUVWall(qF, nF, _FoamTexScale * 0.09) * float2(1.0, 0.12), 0, 2)).g;
                     half  legs = saturate((legsNz - 0.30) * 2.5);
-                    half  film = (1.0 - headGate) * foam * FoamFreshGate() * legs;
+                    // the film drains on its own clock, from the last shake, and
+                    // its wet mark recedes toward the line as it goes: the slosh
+                    // envelope it sits under is kept up by every twitch of the hand
+                    float agEp  = UNITY_ACCESS_INSTANCED_PROP(Props, _AgitationEpoch);
+                    half  drainL = (agEp >= 0 && _Time.y >= agEp) ? exp(-_LegsDrain * (_Time.y - agEp)) : 0.0;
+                    half  topL   = i.still.y * drainL;
+                    half  film = (1.0 - headGate) * foam * FoamFreshGate() * legs * drainL
+                               * (1.0 - smoothstep(max(topL - 0.002, 0.0), topL + 1e-4, hStill));
                     half3 tintF = lerp(half3(1, 1, 1), _TransmitColor.rgb, 0.3);
                     half  sheen = pow(1.0 - saturate(dot(N, V)), 3.0) * 0.4;
                     col = lerp(col, body * tintF + refl * sheen, film);

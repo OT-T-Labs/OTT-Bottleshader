@@ -2303,8 +2303,12 @@ bottle is untouched. Where it is 0 the same wall gets a FILM instead: the glass 
 slosh reached stays wet and drains back in streaks, the legs of a swirled whisky.
 Transparent, so the pour behind it shows through tinted a shade, a sheen where the
 film faces the light, streaked by the bubble noise read through the wall unwrap
-stretched along the bottle, and gone with the slosh envelope it rode up on, which is
-a couple of seconds. The colours are long transmit distances and low scatter, because a
+stretched along the bottle. It drains on its own clock: `_LegsDrain` (3 per second)
+off the last agitation stamp, with the wet mark receding toward the line as it goes,
+because the slosh envelope it sits under is kept up by every twitch of the hand and
+was far too slow a clock for it. The residue lace was the last foam standing: its
+thickness came from the residue constants alone, so a shaken whisky laced its wall
+with foam it never had; it takes the same gate now. The colours are long transmit distances and low scatter, because a
 spirit is clear: light crosses the whole bottle and comes out coloured, it does not
 milk.
 
