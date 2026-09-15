@@ -2505,7 +2505,9 @@ mode** there: `_AgitationEpoch` 0 and `_AgitationDecay` 0 make `AgitationNow()` 
 `exp(0)`), `_FizzSettle` 0 does the same for `Fizz()`, and `_FoamSettle` 0 switches the
 head's settling envelope off (nothing would ever restamp it). An animator then drives
 `_AgitationAmp` directly (a PhysBone accelerometer for shaking, a clip for the pop on
-opening), `_Fill` from a radial, `_Opened` and `_CapOff` from a toggle. The slosh has no
+opening), `_Fill` from a
+radial that a contact receiver on the lip (the avatar's own Head sender) drains through
+parameter drivers, which is the drinking, `_Opened` and `_CapOff` from a toggle. The slosh has no
 such mode: its state is an oscillator advanced from its epoch, and nothing on an avatar
 produces the two-axis slope that would feed a direct one (a PhysBone gives an angle, not a
 direction), so an avatar bottle's surface follows gravity instantly. The VRCFury prefabs
