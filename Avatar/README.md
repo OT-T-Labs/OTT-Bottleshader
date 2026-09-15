@@ -21,9 +21,10 @@ and a lip that drinks when you tip it to your mouth. PC avatars, built-in RP.
 
 ## What you get
 
-`Avatar/Prefabs/OTT Bottle - <name>.prefab`, nineteen of them, one per bottle in the
-package (the two worn originals, the seven drinks, the six shapes and the four whiskies).
-Each is:
+`Avatar/Prefabs/OTT Bottle - <name>.prefab`, twenty-six of them: one per world pickup
+prefab (the two worn originals, the seven drinks, the six shapes and the four whiskies)
+and one per brand that only exists as a test-rig bottle (Isle Lager, Whalegate White
+Ale, Otter Beer, Isle Red Wine, Isle Rose, Isle White, Federweisser). Each is:
 
 ```
 OTT Bottle - Beer Bottle Worn     VRCFury: Armature Link, Toggle x4, Full Controller

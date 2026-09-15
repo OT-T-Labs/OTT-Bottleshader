@@ -53,10 +53,25 @@ def mesh_bounds(mesh_rel):
     c = [float(m.group(i)) for i in (1, 2, 3)]; e = [float(m.group(i)) for i in (4, 5, 6)]
     return c, e
 
+# The brands that only exist as test-rig bottles (no world pickup prefab of their own),
+# named the way the world prefabs are: the label's title. Rig prefabs whose material
+# pair a world prefab already uses are skipped.
+RIG_NAMES = {
+    "Beer": "Isle Lager",
+    "Pale": "Whalegate White Ale",
+    "Otter": "Otter Beer",
+    "Red Wine": "Isle Red Wine",
+    "Rose Wine": "Isle Rose",
+    "White Wine": "Isle White",
+    "Feder": "Federweisser",
+}
+
 bottles = []
-for p in sorted(glob.glob(LIQ + "/Prefabs/*.prefab")):
+seen_pairs = set()
+for p in sorted(glob.glob(LIQ + "/Prefabs/*.prefab")) + sorted(glob.glob(LIQ + "/Testing/Rig/*.prefab")):
     t = open(p, encoding="utf-8").read()
     name = os.path.splitext(os.path.basename(p))[0]
+    is_rig = "/Testing/" in p.replace("\\", "/")
     objs = {}
     for block in t.split("--- !u!")[1:]:
         m_go = re.search(r"m_GameObject: \{fileID: (\d+)\}", block)
@@ -71,6 +86,14 @@ for p in sorted(glob.glob(LIQ + "/Prefabs/*.prefab")):
             objs.setdefault(go, {})["mat"] = gm[m.group(1)]
     glass = [o for o in objs.values() if "mat" in o and "Glass" in o["mat"]][0]
     liquid = [o for o in objs.values() if "mat" in o and "Liquid" in o["mat"]][0]
+    pair = (glass["mat"], liquid["mat"])
+    if pair in seen_pairs:
+        continue
+    seen_pairs.add(pair)
+    if is_rig:
+        if name not in RIG_NAMES:
+            continue
+        name = RIG_NAMES[name]
     bottles.append(dict(name=name, glass=glass, liquid=liquid))
 
 # ---------------------------------------------------------------- materials
