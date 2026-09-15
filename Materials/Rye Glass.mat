@@ -130,16 +130,16 @@ Material:
     - _ReflectStrength: 1
     - _RefractStrength: 0.7
     - _ScratchFrost: 0.12
-    - _ScratchGlint: 0.25
+    - _ScratchGlint: 0.2
     - _SeamDepth: 0
     - _SeamWidth: 0.006
     - _SloshDamp: 1
     - _SloshEpoch: -1
     - _SloshOmega: 15
     - _SmudgeHaze: 6
-    - _SmudgeStrength: 1.3
+    - _SmudgeStrength: 1
     - _WearRough: 2.5
-    - _WearStrength: 0.75
+    - _WearStrength: 0.6
     m_Colors:
     - _BoundsY: {r: 0.004, g: 0.17, b: 0.0395, a: 0}
     - _CapColor: {r: 0.30588236, g: 0.10980392, b: 0.14117648, a: 1}
@@ -149,7 +149,7 @@ Material:
     - _FoamUpPrev: {r: 0, g: 1, b: 0, a: 0}
     - _FoilBand: {r: 0, g: 0, b: 0, a: 0}
     - _FoilColor: {r: 0.30588236, g: 0.10980392, b: 0.14117648, a: 1}
-    - _GlassTint: {r: 0.9098039, g: 0.8784314, b: 0.83137256, a: 0.039215688}
+    - _GlassTint: {r: 0.4627451, g: 0.44705883, b: 0.41568628, a: 0}
     - _HeelBand: {r: 0, g: 0, b: 0, a: 0}
     - _LabelLight: {r: 1, g: 1, b: 1, a: 1}
     - _LiquidGlowColor: {r: 0.72156864, g: 0.3137255, b: 0.1254902, a: 1}

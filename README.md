@@ -2308,7 +2308,19 @@ off the last agitation stamp, with the wet mark receding toward the line as it g
 because the slosh envelope it sits under is kept up by every twitch of the hand and
 was far too slow a clock for it. The residue lace was the last foam standing: its
 thickness came from the residue constants alone, so a shaken whisky laced its wall
-with foam it never had; it takes the same gate now. The colours are long transmit distances and low scatter, because a
+with foam it never had; it takes the same gate now.
+
+The last "foam" on a whisky was not foam and not the liquid: it was the GLASS. The
+four whisky glasses had been given a near-white `_GlassTint`, and that colour is what
+the grime and the fresnel composite over everything inside: `glass = tint + refl *
+fres` at an alpha of `_GlassTint.a + fres + wear * 0.12 + smudge * 0.35 + scratch *
+0.3`, so a white tint turns every smudge and every grazing angle into a milky veil,
+and a dark pour seen at a grazing angle from below became a light grey haze with the
+surface's meniscus as its rim. Hiding the glass renderer showed the liquid black, as
+it should be. Clear glass keeps the tint MID GREY, the way the beer glasses do
+(`#6A6A6A` at alpha 0): the veil is then a faint grime, and the brightness of glass
+comes from its reflections, not from its tint. Coloured glass (the shapes, at alpha
+0.06 to 0.12) is a deliberate veil in the glass's colour. The colours are long transmit distances and low scatter, because a
 spirit is clear: light crosses the whole bottle and comes out coloured, it does not
 milk.
 
