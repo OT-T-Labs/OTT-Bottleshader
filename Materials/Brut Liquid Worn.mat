@@ -57,18 +57,18 @@ Material:
     - _Bloom: 0
     - _BloomIntensity: 1.5
     - _BubbleBurst: 0.6
-    - _BubbleCore: 0.06
+    - _BubbleCore: 0.14
     - _BubbleEta: 1.2
     - _BubbleFineMix: 0.6
     - _BubbleFineRise: 0.42
     - _BubbleFineScale: 2.4
     - _BubbleFresnel: 3
-    - _BubbleGlint: 2.2
+    - _BubbleGlint: 3
     - _BubbleGloss: 18
     - _BubbleHold: 0.6
-    - _BubbleInner: 0.7
+    - _BubbleInner: 1.5
     - _BubbleInnerRise: 1.6
-    - _BubbleInnerScale: 0.8
+    - _BubbleInnerScale: 0.65
     - _BubbleLens: 0.4
     - _BubbleLift: 0.05
     - _BubblePile: 0.8
@@ -76,7 +76,7 @@ Material:
     - _BubbleRefract: 0.035
     - _BubbleRelease: 0.15
     - _BubbleRelief: 22
-    - _BubbleRim: 1.1
+    - _BubbleRim: 1.7
     - _BubbleRise: 0.012
     - _BubbleRound: 1
     - _BubbleScale: 7
@@ -85,7 +85,7 @@ Material:
     - _BubbleSloshLift: 0.35
     - _BubbleStick: 0.25
     - _BubbleStreams: 0.3
-    - _BubbleStrength: 0.9
+    - _BubbleStrength: 1.08
     - _BubbleWhite: 0.12
     - _Carbonation: 0.95
     - _Fill: 0.8
@@ -156,7 +156,7 @@ Material:
     - _NeckRadius: 0.010059
     - _NeckStartY: 0.126
     - _NeckY: 0.196
-    - _OpenFizz: 0.7
+    - _OpenFizz: 0.8
     - _Opened: 1
     - _ProfileOn: 0
     - _ReflectStrength: 0.22

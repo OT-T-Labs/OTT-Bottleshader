@@ -35,6 +35,10 @@ Material:
         m_Texture: {fileID: 2800000, guid: 20b90d9a05364457991c6acdc681c719, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
+    - _ProfileTex:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     - _RippleTex:
         m_Texture: {fileID: 2800000, guid: 2660d256b1ef7aa4988e6de2c3c8d2db, type: 3}
         m_Scale: {x: 1, y: 1}
@@ -53,18 +57,18 @@ Material:
     - _Bloom: 0
     - _BloomIntensity: 1.5
     - _BubbleBurst: 0.6
-    - _BubbleCore: 0.06
+    - _BubbleCore: 0.14
     - _BubbleEta: 1.2
     - _BubbleFineMix: 0.6
     - _BubbleFineRise: 0.42
     - _BubbleFineScale: 2.4
     - _BubbleFresnel: 3
-    - _BubbleGlint: 2.2
+    - _BubbleGlint: 3
     - _BubbleGloss: 18
     - _BubbleHold: 0.6
-    - _BubbleInner: 0.7
+    - _BubbleInner: 1.5
     - _BubbleInnerRise: 1.6
-    - _BubbleInnerScale: 0.8
+    - _BubbleInnerScale: 0.65
     - _BubbleLens: 0.4
     - _BubbleLift: 0.05
     - _BubblePile: 0.8
@@ -72,7 +76,7 @@ Material:
     - _BubbleRefract: 0.035
     - _BubbleRelease: 0.15
     - _BubbleRelief: 22
-    - _BubbleRim: 1.1
+    - _BubbleRim: 1.7
     - _BubbleRise: 0.012
     - _BubbleRound: 1
     - _BubbleScale: 7
@@ -81,7 +85,7 @@ Material:
     - _BubbleSloshLift: 0.35
     - _BubbleStick: 0.25
     - _BubbleStreams: 0.3
-    - _BubbleStrength: 0.8
+    - _BubbleStrength: 0.96
     - _BubbleWhite: 0.12
     - _Carbonation: 0.65
     - _Fill: 0.75
@@ -134,6 +138,7 @@ Material:
     - _FoamWidth: 0.0006
     - _FoamWidthAgit: 0.004
     - _FresnelPower: 4
+    - _Glow: 0
     - _ImpulseAmp: 0
     - _ImpulseDamp: 2.5
     - _ImpulseEpoch: -1
@@ -144,14 +149,16 @@ Material:
     - _LabelBack: 0.5
     - _LabelBackBlur: 1.5
     - _LabelRotate: 0
+    - _LegsDrain: 3
     - _MaxSlope: 0.5
     - _MeniscusGain: 0.6
     - _MeniscusWidth: 0.0015
     - _NeckRadius: 0.010059
     - _NeckStartY: 0.126
     - _NeckY: 0.196
-    - _OpenFizz: 0.5
+    - _OpenFizz: 0.8
     - _Opened: 0
+    - _ProfileOn: 0
     - _ReflectStrength: 0.22
     - _RefractEta: 0.766
     - _RefractMip: 2
@@ -184,6 +191,7 @@ Material:
     - _FoamColor: {r: 1, g: 0.95686275, b: 0.8862745, a: 1}
     - _FoamKeyDir: {r: 0.6, g: 0.55, b: 0.45, a: 0}
     - _FoamUpPrev: {r: 0, g: 1, b: 0, a: 0}
+    - _GlowColor: {r: 0, g: 0, b: 0, a: 1}
     - _ProjectY: {r: 0, g: 0.24, b: 0, a: 0}
     - _ScatterColor: {r: 1, g: 0.87, b: 0.66, a: 1}
     - _SloshState: {r: 0, g: 0, b: 0, a: 0}

@@ -692,6 +692,16 @@ Staged on rig station 01 (opened, agitation held): the wall rings stay sharp wit
 their glints, and behind them larger, softer, pour-tinted discs sit at depth; turning
 the view moves the two sets against each other.
 
+Tuned up on 2026-09-15 across the fifteen carbonated liquids, because the interior
+bubbles were hardly there at rest: an opened bottle's steady fizz is `_Carbonation *
+_OpenFizz`, and at 0.5 x 0.5 the interior gain was a quarter of what the sliders
+suggested. `_OpenFizz` is 0.8 now (0.6 on the stout), `_BubbleInner` 1.5,
+`_BubbleInnerScale` 0.65 (bigger bubbles read at a distance), `_BubbleRim` 1.7,
+`_BubbleCore` 0.14, `_BubbleGlint` 3.0, `_BubbleStrength` up a fifth. To go further:
+`_BubbleInner` for the ones inside the pour, `_BubbleStrength` for the ones on the
+glass, `_OpenFizz` for how much an opened bottle keeps giving off, and a longer
+`_TransmitDistance` if a dark pour swallows them a few millimetres in.
+
 ## Bubbles: three planes, and two sizes that move at different speeds
 
 **The rise is what made a third plane awkward.** Bubbles travel in Y, so the two
