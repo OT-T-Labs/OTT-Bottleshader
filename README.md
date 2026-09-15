@@ -2320,7 +2320,17 @@ surface's meniscus as its rim. Hiding the glass renderer showed the liquid black
 it should be. Clear glass keeps the tint MID GREY, the way the beer glasses do
 (`#6A6A6A` at alpha 0): the veil is then a faint grime, and the brightness of glass
 comes from its reflections, not from its tint. Coloured glass (the shapes, at alpha
-0.06 to 0.12) is a deliberate veil in the glass's colour. The colours are long transmit distances and low scatter, because a
+0.06 to 0.12) is a deliberate veil in the glass's colour.
+
+The surface disc used to be backed by a flat `_ColorDeep`, which on a beer nobody sees
+(a 15 cm column transmits nothing) and on a clear spirit is an opaque pool floating in
+a see-through pour. It takes the walls' backdrop now: from above, the refracted ray is
+run to the far wall with `VesselExit`, that exit is projected into the grab and the
+sample handed to `LiquidRadiance` as the backdrop, so the pour's depth still tints it;
+from below, the ray refracted out through the surface is run through the air pocket
+to the glass and the grab sampled there, the room beyond rather than the baked probe.
+Mirrors and `_SeeThrough` 0 keep the cube. `_LegsDrain` defaults to 4 per second; it
+is the "Legs Drain Rate" slider on each still liquid's material. The colours are long transmit distances and low scatter, because a
 spirit is clear: light crosses the whole bottle and comes out coloured, it does not
 milk.
 

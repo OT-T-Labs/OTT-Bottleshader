@@ -143,7 +143,7 @@ Shader "OTT Labs/Bottle Liquid PC"
         _FoamWarp       ("Foam Tile Break (domain warp)", Range(0, 0.06)) = 0
         _FoamCling      ("Foam Cling Above Line (object units)", Range(0, 0.08)) = 0.03
         _FoamDrip       ("Foam Drip Raggedness", Range(0, 1)) = 0.35
-        _LegsDrain      ("Legs Drain Rate (1/s; the film of a still spirit)", Range(0.2, 10)) = 3
+        _LegsDrain      ("Legs Drain Rate (1/s; the film of a still spirit)", Range(0.2, 10)) = 4
         _FoamLightInfluence ("Foam Light Influence (0 = own colour)", Range(0, 1)) = 0.55
         _FoamHeight     ("Head Height above the waterline (m)", Range(0, 0.06)) = 0.006
         _FoamHeightAgit ("Head Height Agitation Bonus (m)", Range(0, 0.08)) = 0.02
@@ -1996,9 +1996,24 @@ Shader "OTT Labs/Bottle Liquid PC"
                         float3 rdOut = refract(rd, -nS, 1.0 / _RefractEta);
                         if (dot(rdOut, rdOut) > 1e-6)
                         {
-                            col = texCUBElod(_EnvCube,
-                                             float4(normalize(rdOut), _RefractMip * 0.5)).rgb;
-                            if (_Bloom > 0.5) col *= _BloomIntensity;
+                            // through the surface into the air above it and out of the glass:
+                            // the room beyond, from the grab where there is one
+                            float3 rdOutN = normalize(rdOut);
+                            float3 pSoU = mul(unity_WorldToObject, float4(pSh, 1)).xyz;
+                            float3 rdOoU = normalize(mul((float3x3)unity_WorldToObject, rdOutN));
+                            float3 exitU = pSh + rdOutN * (VesselExit(pSoU, rdOoU) * i.envA.z);
+                            float4 espU = ComputeScreenPos(UnityWorldToClipPos(exitU));
+                            float2 suvU = i.grabPos.xy / max(i.grabPos.w, 1e-4);
+                            float2 guvU = saturate(lerp(suvU, (espU.w > 1e-4) ? espU.xy / espU.w : suvU, _SeeThroughRefract));
+                            if (_SeeThrough > 0.5 && _VRChatMirrorMode == 0)
+                            {
+                                col = UNITY_SAMPLE_SCREENSPACE_TEXTURE(_GrabTexture, guvU).rgb;
+                            }
+                            else
+                            {
+                                col = texCUBElod(_EnvCube, float4(rdOutN, _RefractMip * 0.5)).rgb;
+                                if (_Bloom > 0.5) col *= _BloomIntensity;
+                            }
                         }
                         else
                         {
@@ -2012,8 +2027,19 @@ Shader "OTT Labs/Bottle Liquid PC"
                         // split against the mirror by Schlick instead of adding a sheen
                         float3 rdIn = refract(rd, nS, _RefractEta);
                         rdIn = (dot(rdIn, rdIn) > 1e-6) ? normalize(rdIn) : rd;
-                        half3 below = LiquidRadiance(pSh - nW * 1e-4, rdIn, nW, dP, i.envA.z,
-                                                     _ColorDeep.rgb * lightIn, lightIn);
+                        // what lies beyond the pour along the refracted ray: the far wall's
+                        // projection in the grab, the way the body pass does it. A flat deep
+                        // colour here made the surface an opaque pool floating in a clear spirit.
+                        float3 pSoD = mul(unity_WorldToObject, float4(pSh, 1)).xyz;
+                        float3 rdIoD = normalize(mul((float3x3)unity_WorldToObject, rdIn));
+                        float3 exitD = pSh + rdIn * (VesselExit(pSoD, rdIoD) * i.envA.z);
+                        float4 espD = ComputeScreenPos(UnityWorldToClipPos(exitD));
+                        float2 suvD = i.grabPos.xy / max(i.grabPos.w, 1e-4);
+                        float2 guvD = saturate(lerp(suvD, (espD.w > 1e-4) ? espD.xy / espD.w : suvD, _SeeThroughRefract));
+                        half3 backD = (_SeeThrough > 0.5 && _VRChatMirrorMode == 0)
+                                    ? UNITY_SAMPLE_SCREENSPACE_TEXTURE(_GrabTexture, guvD).rgb
+                                    : texCUBElod(_EnvCube, float4(rdIn, _RefractMip)).rgb;
+                        half3 below = LiquidRadiance(pSh - nW * 1e-4, rdIn, nW, dP, i.envA.z, backD, lightIn);
                         col = lerp(below, refl, saturate(F * _SurfaceGloss));
                     }
 
