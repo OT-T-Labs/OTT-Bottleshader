@@ -434,14 +434,23 @@ field above the backdrop sample, because the grab is read before the bubbles exi
 the sphere normal now bends `guv` by `_BubbleRefract`. That is what turns the rings
 from decals into things with a pour visible through them.
 
-**Bubbles on the glass cling, then let go.** They do not climb steadily. The wall
-layer runs a fade CYCLE on each bubble's own phase: it holds, fades out, and a new
-one fades in where it was, and neighbouring bubbles release at different moments
-instead of the whole wall breathing at once. The phase is a random number per
-bubble stored in the wall's own map (see "The wall bubbles have their own map"); it
-used to be a smooth field of the wall, and a smooth phase wraps along contour lines.
-The sheet no longer lifts before it goes. The fine layer never really sticks and just drifts up
-at `_BubbleRise`, slow enough to cross the pour in about fifteen seconds.
+**Bubbles on the glass nucleate, grow, then let go.** They do not climb steadily. The
+wall layer runs a CYCLE on each bubble's own phase (`BubbleCycle`): the bubble starts
+at a third of its size, grows as the square root of time the way a diffusing gas
+pocket does, and over the last tenth of the cycle shrinks upward and is gone, and a
+new one nucleates where it was. Neighbouring bubbles release at different moments
+instead of the whole wall breathing at once. The map makes the growth possible: its
+B and A channels are the shell normal's xy, and for a hemisphere that is the point's
+own place inside its bubble in radii, so a disc can be redrawn at any size about a
+centre the shader never has to know. The detach is a disc of radius 1-k centred k
+radii up the footprint, which stays inside the footprint exactly, tangent at the top:
+nothing ever leaves its own texels, so there is nothing to clip and no contour to
+snap along. An earlier version faded the full disc in and out in place, which read as
+bubbles blinking rather than releasing; the version before that lifted the sheet
+along a smooth phase field and drew wood grain. The phase is a random number per
+bubble stored in the wall's own map (see "The wall bubbles have their own map"). The
+fine layer never really sticks and just drifts up at `_BubbleRise`, slow enough to
+cross the pour in about fifteen seconds.
 
 An earlier attempt made the whole stream pulse by varying its SPEED. Worth recording
 why that is a trap: a varying rate has to be INTEGRATED, because rate times elapsed
@@ -708,9 +717,12 @@ and the beer in front of it.
 already refracts the view ray into the liquid to find where the grab sample leaves;
 the same ray now carries three samples, at 12, 42 and 72 percent of the chord to
 wherever it leaves the pour (far wall or surface). Each reads a POINT field, and the
-field is analytic: a jittered grid of spheres, one cell per `_BubbleInnerScale` of the
-wall scale (0.8, so they are a little bigger), each cell hashed for its bubble's place,
-size and presence, and two such grids half a cell apart so the lattice never shows. A
+field is analytic: a jittered grid of spheres, each cell hashed for its bubble's place,
+size and presence, and two such grids half a cell apart so the lattice never shows.
+The cell is one bubble SPACING, a 22nd of a map tile at `_BubbleInnerScale` of the wall
+scale, and the spheres take the map's own radii (3.2 to 11 px of 1024): the first cut
+made the cell a whole tile with a sphere a third of it across, and centimetres of gas
+rose up the glass. A
 bubble keeps its radius clear of every face of its cell, so a sample surface cutting it
 always draws a circle and nothing is ever clipped square. They rise at
 `_BubbleInnerRise` times the wall rate (1.6, free bubbles are larger and faster than the

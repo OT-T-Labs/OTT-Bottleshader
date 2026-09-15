@@ -734,9 +734,39 @@ Shader "OTT Labs/Bottle Liquid PC"
             return tex2D(_WallBubbleTex, uv);
         }
 
-        // phase: the release phase of the bubble under this point, from the map,
-        // constant over each bubble - the reason the wall has a map of its own
-        half4 BubbleLayer (float3 qb, float scale, float rise, half3 tw, out half phase)
+        // One sheet's disc under its release cycle. The map's B and A are the
+        // shell normal's xy, and for a hemisphere that IS the point's place inside
+        // its own bubble in radii: 0 at the centre, 1 at the rim. So a bubble can
+        // be redrawn at any size about its own centre without knowing where that
+        // centre is. Nucleated small, it grows as the square root (diffusion), and
+        // over the last tenth of the cycle it SHRINKS UPWARD - a disc of radius
+        // 1-k centred k radii up its footprint stays inside the footprint exactly,
+        // tangent at the top - so it goes as a bubble that let go, not as one that
+        // faded. The old cycle faded the full disc in and out in place, and the
+        // lift before that was shared along a smooth field's contours, which is
+        // what drew the wood grain. Here nothing leaves its own footprint.
+        // rate 0 = no cycle: the map as drawn. slide 0 = shrink in place, for
+        // the sheet that faces along the rise.
+        half BubbleCycle (half4 t, float rate, half slide, inout half2 u)
+        {
+            half c = t.r;
+            if (rate > 0.0)
+            {
+                float ph   = frac(_Time.y * rate + t.g);
+                half  grow = saturate(ph / 0.9);
+                half  k    = saturate((ph - 0.9) / 0.1);
+                half  g    = max(lerp(0.35, 1.0, sqrt(grow)) * (1.0 - k), 0.05);
+                u.y -= k * slide;
+                u   /= g;
+                c    = min(c, 1.0 - smoothstep(0.75, 1.0, length(u)));
+            }
+            // no normal outside the disc: a shrunken bubble's footprint would
+            // otherwise hand its steep slopes to whatever the other layer has there
+            u *= saturate(c * 4.0);
+            return c;
+        }
+
+        half4 BubbleLayer (float3 qb, float scale, float rise, half3 tw, float rate)
         {
             float2 uvA = float2(qb.z, qb.y - rise) * scale;
             float2 uvB = float2(qb.x, qb.y - rise * 0.83) * scale;
@@ -748,13 +778,17 @@ Shader "OTT Labs/Bottle Liquid PC"
             half4  xz  = lerp(BubbleFetch(uvC),
                               BubbleFetch(uvC + float2(0.37, 0.61)), frac(t));
 
-            half3 c = half3(zy.r, xz.r, xy.r);
-            half3 b = saturate(4.0 * c * (1.0 - c));
             // the shell normal's x and y, stored in the map (0.5 = flat); each
             // sheet's u is horizontal and its v is up, so they blend as one frame
-            half3 nx = half3(zy.b, xz.b, xy.b) * 2.0 - 1.0;
-            half3 ny = half3(zy.a, xz.a, xy.a) * 2.0 - 1.0;
-            phase = dot(half3(zy.g, xz.g, xy.g), tw);
+            half2 uZY = zy.ba * 2.0 - 1.0;
+            half2 uXZ = xz.ba * 2.0 - 1.0;
+            half2 uXY = xy.ba * 2.0 - 1.0;
+            half3 c = half3(BubbleCycle(zy, rate, 1.0, uZY),
+                            BubbleCycle(xz, rate, 0.0, uXZ),
+                            BubbleCycle(xy, rate, 1.0, uXY));
+            half3 b = saturate(4.0 * c * (1.0 - c));
+            half3 nx = half3(uZY.x, uXZ.x, uXY.x);
+            half3 ny = half3(uZY.y, uXZ.y, uXY.y);
             return half4(dot(c, tw), dot(b, tw), dot(nx, tw), dot(ny, tw));
         }
 
@@ -1390,22 +1424,17 @@ Shader "OTT Labs/Bottle Liquid PC"
             // old second octave was finer AND faster, which is backwards, and it
             // is what made the fizz read as one sheet sliding past rather than as
             // two populations moving through each other.
-            // The ones ON THE GLASS cling, let go and are gone, and a new one
-            // takes the spot: a fade cycle on each bubble's OWN phase, read from
+            // The ones ON THE GLASS nucleate, grow, let go and are gone, and a new
+            // one takes the spot: a cycle on each bubble's OWN phase, read from
             // the map with the bubble, so neighbours release at different moments
-            // and no two points of one bubble ever disagree. The phase used to be a
-            // smooth field of the wall times 7.3, which wrapped along that field's
-            // iso-lines: seven contours per blob of snapped, fading bubbles, nested
-            // and creeping with the cycle - the "wood grain" and "fingerprint"
-            // reported over the pour. The sheet no longer lifts before it goes;
-            // a lift shared along a contour was the snap that drew the lines.
-            half  phC, phF;
-            half4 coarse = BubbleLayer(qb, _BubbleScale, 0.0, tw, phC);
-            float ph   = frac(_Time.y * _BubbleRelease + phC);
-            half  live = smoothstep(0.0, 0.07, ph) * (1.0 - smoothstep(0.85, 1.0, ph));
-            coarse *= live;
+            // and no two points of one bubble ever disagree (see BubbleCycle). The
+            // phase used to be a smooth field of the wall times 7.3, which wrapped
+            // along that field's iso-lines: seven contours per blob of snapped,
+            // fading bubbles, nested and creeping with the cycle - the "wood grain"
+            // and "fingerprint" reported over the pour.
+            half4 coarse = BubbleLayer(qb, _BubbleScale, 0.0, tw, _BubbleRelease);
             half4 fine   = BubbleLayer(qb, _BubbleScale * _BubbleFineScale,
-                                       rise * _BubbleFineRise, tw, phF);
+                                       rise * _BubbleFineRise, tw, 0.0);
             // Bubbles COLLECT under the surface. Every bubble in the column rises
             // the height of the pour and then arrives at the plane, where it sits
             // until it bursts through into the head - so the last centimetre under
@@ -1694,7 +1723,12 @@ Shader "OTT Labs/Bottle Liquid PC"
                 Cin = max(Cin, 0.0);
                 float3 sigSI, sigTI;
                 LiquidCoeffs(pOgI, sigSI, sigTI);
-                float  scI   = _BubbleScale * _BubbleInnerScale;
+                // The cell is one bubble SPACING, not one map tile: the map holds
+                // 520 bubbles of 3.2 to 11 px in 1024, a spacing of about a
+                // 22nd of the tile, and the spheres take the map's own radii in
+                // those cells. A cell the size of the tile put a sphere a third of
+                // it across, centimetres of gas rising up the glass.
+                float  scI   = _BubbleScale * _BubbleInnerScale * 22.0;
                 float  riseI = _Time.y * _BubbleRise * _BubbleInnerRise * scI;
                 half   agI   = saturate(agit);
                 // cells per pixel at the wall: softens the rim to the pixel and
@@ -1736,7 +1770,7 @@ Shader "OTT Labs/Bottle Liquid PC"
                         half mskC = saturate((strC - _BubbleStreams) / max(1 - _BubbleStreams, 1e-3));
                         half prob = lerp(mskC, 1.0, agI) * 0.6;
                         half here = step(h.w, prob);
-                        half r    = lerp(0.16, 0.30, saturate(h.w / max(prob, 1e-4)));
+                        half r    = lerp(0.07, 0.24, saturate(h.w / max(prob, 1e-4)));
                         // the centre keeps its radius clear of every face of the cell
                         float3 c  = 0.5 + (h.xyz - 0.5) * (1.0 - 2.0 * r);
                         float3 lp = float3(cg.x - id.x, yy - id.y, cg.z - id.z) - c;
