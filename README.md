@@ -13,16 +13,31 @@ PC only (D3D11).
 | `Audio/Bottle Drink Loop.wav` | Seamless glug loop played while pouring (CC0, see `Audio/LICENSES.md`) |
 | `Shaders/Bottle Glass PC.shader` | Companion vessel: fresnel glass with one shared named GrabPass refraction (`_OTTBottleGrab`), cubemap fallback in mirrors, plus cylindrically projected label / seam / grime maps |
 | `Shaders/BottleLiquidCommon.cginc` | The surface solve, carbonation and head height, shared by both shaders so they cannot disagree about the waterline |
-| `Editor/BottleCapGen.cs` | Welds the crown cap onto the glass mesh, and fits the liquid cavity to the glass (`SetLiquidRadius`) |
-| `Editor/BottleShapeGen.cs` | Lathes whole bottles from a radius profile: glass with a cork stopper, cavity, and the profile texture the shaders read (see Bottle shapes) |
 | `Textures/BottleTextureGen.py` | Generates the glass texture set (label, normal, wear). Re-run it to change the label |
 | `Udon/BottleLiquidDriver.cs` | UdonSharp driver: ~12 Hz delayed loop (idle ticks early-out after a cheap moved-check) that samples the transform and stamps oscillator state, plus the fill / opened API for drinking scripts; no Update() |
 | `Udon/BottleLiquidSync.cs` | The manually synced fill / opened state on a child object, so late joiners land on the current pour (see Setup) |
-| `Udon/BottleFoamRig.cs` | Drives the foam rig's stations in play mode (`Bottle Foam Rig`, EditorOnly) |
 | `Avatar/` | The same bottles as VRCFury avatar props: prefabs, avatar materials, the pop and shake and drink animations, and the generator. Needs VRCFury; see `Avatar/README.md` and Avatars below |
 | `Prefabs/*.prefab` | Nine ready bottles, all worn: drop one into a world and it works (see Prefabs) |
 | `Textures/Bottle Label Template.ora` | The GIMP template for a label of your own, written by the generator's `--template` |
 | `Textures/Fonts/` | The three IBM Plex Serif faces the generator prints with (OFL, licence alongside) |
+
+### What is not in the package
+
+The tools that BUILD the bottles, and the rigs that test them, are development
+tooling rather than something a consumer needs, so they live in the world project
+(`Assets/OTT Labs/Liquids Tools/` in Cyrus_Construct) and not here:
+
+| Moved | Was | Purpose |
+|---|---|---|
+| `Liquids Tools/Editor/BottleShapeGen.cs` | `Editor/` | Lathes whole bottles from a radius profile: glass with a cork stopper, cavity, and the profile texture the shaders read (see Bottle shapes) |
+| `Liquids Tools/Editor/BottleCapGen.cs` | `Editor/` | Welds the crown cap onto the glass mesh, and fits the liquid cavity to the glass (`SetLiquidRadius`) |
+| `Liquids Tools/Udon/BottleFoamRig.cs` | `Udon/` | Drives the foam rig's stations in play mode (`Bottle Foam Rig`, EditorOnly) |
+| `Liquids Tools/Testing/` | `Testing/` | The static test rig, the eight driven `Rig/*.prefab` variants, the `TEST *` materials and `No Label.png` |
+
+The meshes, prefabs and textures those tools produced DO ship: the package carries
+the results, not the machinery. The sections below are a development log and still
+refer to these files by their original paths.
+
 
 ## How it works
 
