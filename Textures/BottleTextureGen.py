@@ -164,6 +164,38 @@ BRANDS = [
          arc="MOONWELL", title="GLOW TONIC",
          sub="BOTTLED LIGHT OF THE MOONWELL", foot="EST. 2026   .   330 ML",
          neck="MOONWELL"),
+    # The whiskies. Each sits on a BottleShapeGen shape (`shape`), so its band is
+    # given in that shape's own v (height over lip plus stopper) and its paper is a
+    # FRONT label (`paper_u`) rather than a band round the bottle, with the artwork
+    # narrowed (`front_half`) to the face it sits on.
+    dict(suffix=" Bourbon", shape="Decanter", emblem="otter", damage=0.70, tear=0.35,
+         body=(0.215, 0.51), paper_u=(0.39, 0.61), front_half=100,
+         paper=(240, 230, 200), paper_d=(206, 190, 150),
+         ink=(58, 36, 18), accent=(184, 140, 50),
+         arc="WALLFOOT", title="BOURBON",
+         sub="AGED FOUR YEARS", foot="EST. 1888   .   750 ML",
+         neck=None),
+    dict(suffix=" Peat", shape="Scotch", emblem="moon", damage=0.80, tear=0.50,
+         body=(0.16, 0.48), paper_u=(0.33, 0.67),
+         paper=(232, 228, 216), paper_d=(196, 190, 174),
+         ink=(30, 42, 36), accent=(58, 106, 96),
+         arc="MOONHORN", title="ISLAND PEAT",
+         sub="PEATED SINGLE MALT", foot="EST. 1824   .   700 ML",
+         neck=None),
+    dict(suffix=" Blend", shape="Flask", emblem="gate", damage=0.85, tear=0.60,
+         body=(0.157, 0.607), paper_u=(0.35, 0.65), front_half=120,
+         paper=(216, 200, 160), paper_d=(180, 162, 120),
+         ink=(42, 30, 20), accent=(138, 42, 32),
+         arc="WHALEGATE", title="OLD BLEND",
+         sub="BLENDED SCOTCH WHISKY", foot="EST. 1901   .   200 ML",
+         neck=None),
+    dict(suffix=" Rye", shape="Dumpy", emblem="otter", damage=0.75, tear=0.45,
+         body=(0.12, 0.516), paper_u=(0.32, 0.68),
+         paper=(42, 36, 32), paper_d=(26, 22, 20),
+         ink=(232, 220, 192), accent=(200, 154, 64),
+         arc="SALT HOUSE", title="STRAIGHT RYE",
+         sub="CASK STRENGTH", foot="EST. 1911   .   700 ML",
+         neck=None),
 ]
 
 # The SHAPES from BottleShapeGen carry no paper: their decoration is moulded into
@@ -181,6 +213,11 @@ SHAPES = {
                               ("dots",   dict(v=(0.54, 0.73), nu=26, rows=4, amp=0.8, rd=0.40))]),
     "Turban":  dict(patterns=[("flutes", dict(v=(0.0, 0.21), n=22, amp=1.0)),
                               ("rings",  dict(v=(0.37, 0.56), n=5, amp=0.8))]),
+    # the whisky shapes: cut glass on the decanter, the rest plain
+    "Decanter": dict(patterns=[("quilt", dict(v=(0.04, 0.62), nu=12, nv=6, amp=0.9))]),
+    "Scotch":   dict(patterns=[]),
+    "Flask":    dict(patterns=[]),
+    "Dumpy":    dict(patterns=[]),
 }
 
 B = BRANDS[0]
@@ -475,6 +512,42 @@ def age_label(rgb, a, top, bot, damage, tear, r):
     return rgb, a
 
 
+def draw_emblem(kind, size=112):
+    """The brand emblem on a square of paper, drawn at the beer's size (radius 44)
+    and scaled by the caller for a narrower front."""
+    tmp = Image.new("RGBA", (size, size), PAPER + (255,))
+    d = ImageDraw.Draw(tmp)
+    ex = ey = size // 2
+    er = 44
+    if kind == "moon":
+        # crescent over waves: a disc with a second disc carved out of it
+        d.ellipse([ex - er, ey - er, ex + er, ey + er], outline=INK + (255,), width=3)
+        d.ellipse([ex - 27, ey - 27, ex + 27, ey + 27], fill=INK + (255,))
+        d.ellipse([ex - 13, ey - 32, ex + 41, ey + 22], fill=PAPER + (255,))
+    elif kind == "gate":
+        # a gate: an arch on two piers, carved the same way so the opening is paper
+        d.ellipse([ex - er, ey - er, ex + er, ey + er], outline=INK + (255,), width=3)
+        d.pieslice([ex - 30, ey - 26, ex + 30, ey + 34], 180, 360, fill=INK + (255,))
+        d.rectangle([ex - 30, ey + 4, ex + 30, ey + 30], fill=INK + (255,))
+        d.pieslice([ex - 17, ey - 13, ex + 17, ey + 21], 180, 360, fill=PAPER + (255,))
+        d.rectangle([ex - 17, ey + 4, ex + 17, ey + 30], fill=PAPER + (255,))
+    else:
+        # an otter head, chin clear of the waves below so they read as the water it
+        # is swimming in; ears small and set wide, which is what separates the
+        # silhouette from a bear's
+        d.ellipse([ex - er, ey - er, ex + er, ey + er], outline=INK + (255,), width=3)
+        for sx in (-1, 1):
+            d.ellipse([ex + sx * 22 - 8, ey - 30, ex + sx * 22 + 8, ey - 14],
+                      fill=INK + (255,))
+        d.ellipse([ex - 30, ey - 30, ex + 30, ey + 16], fill=INK + (255,))
+        d.ellipse([ex - 17, ey - 6, ex + 17, ey + 15], fill=PAPER + (255,))
+        d.ellipse([ex - 5, ey - 5, ex + 5, ey + 3], fill=INK + (255,))
+        for sx in (-1, 1):
+            d.ellipse([ex + sx * 13 - 4, ey - 18, ex + sx * 13 + 4, ey - 10],
+                      fill=PAPER + (255,))
+    return tmp
+
+
 def build_label(dst=None, aged=True):
     """RGBA: the paper labels. Alpha is coverage, so 0 is bare glass."""
     # RGB is paper everywhere, only alpha carries coverage: leaving it black off
@@ -504,10 +577,22 @@ def build_label(dst=None, aged=True):
         np.clip(np.asarray(img.getchannel("A"), np.int16)
                 - np.asarray(edge, np.int16), 0, 255).astype(np.uint8), "L"))
 
+    # a FRONT label rather than a band: the paper stops at the sides too
+    if "paper_u" in B:
+        u0, u1 = B["paper_u"]
+        xs = (np.arange(SIZE) + 0.5) / SIZE
+        um = np.clip((xs - u0) * SIZE / 3.0, 0, 1) * np.clip((u1 - xs) * SIZE / 3.0, 0, 1)
+        a0 = np.asarray(img.getchannel("A"), np.float32)
+        yt, yb = v_to_y(body_band[1]), v_to_y(body_band[0])
+        a0[yt - 12:yb + 12] *= um[None, :]
+        img.putalpha(Image.fromarray(a0.astype(np.uint8), "L"))
+
     # --- body label artwork, centred on the front (u 0.5) ---
     cx = SIZE // 2
     top, bot = v_to_y(body_band[1]), v_to_y(body_band[0])
-    fh = FRONT_HALF
+    fh = B.get("front_half", FRONT_HALF)
+    # a narrower front than the beer's scales the arc and the emblem with it
+    kh = min(1.0, fh / float(FRONT_HALF))
     # The artwork below is placed at FIXED offsets from the TOP while the foot is
     # placed from the BOTTOM, so on any band shorter than the one they were spaced
     # against the two walk into each other and print on top of one another - and
@@ -520,40 +605,17 @@ def build_label(dst=None, aged=True):
     d.rectangle([cx - fh, top + 18, cx + fh, bot - 18], outline=INK + (255,), width=5)
     d.rectangle([cx - fh + 11, top + 29, cx + fh - 11, bot - 29], outline=ink(0.38), width=2)
 
-    arc_text(d, B["arc"], cx, top + int(212 * kv), 150, font("IBMPlexSerif-Bold.ttf", 34),
-             INK + (255,), 82)
+    arc_text(d, B["arc"], cx, top + int(212 * kv), int(150 * kh),
+             font("IBMPlexSerif-Bold.ttf", int(34 * max(kh, 0.7))), INK + (255,), 82)
 
-    ex, ey, er = cx, top + int(148 * kv), 44
-    if B["emblem"] == "moon":
-        # crescent over waves: a disc with a second disc carved out of it
-        d.ellipse([ex - er, ey - er, ex + er, ey + er], outline=INK + (255,), width=3)
-        d.ellipse([ex - 27, ey - 27, ex + 27, ey + 27], fill=INK + (255,))
-        d.ellipse([ex - 13, ey - 32, ex + 41, ey + 22], fill=PAPER + (255,))
-    elif B["emblem"] == "gate":
-        # a gate: an arch on two piers, carved the same way so the opening is paper
-        d.ellipse([ex - er, ey - er, ex + er, ey + er], outline=INK + (255,), width=3)
-        d.pieslice([ex - 30, ey - 26, ex + 30, ey + 34], 180, 360, fill=INK + (255,))
-        d.rectangle([ex - 30, ey + 4, ex + 30, ey + 30], fill=INK + (255,))
-        d.pieslice([ex - 17, ey - 13, ex + 17, ey + 21], 180, 360, fill=PAPER + (255,))
-        d.rectangle([ex - 17, ey + 4, ex + 17, ey + 30], fill=PAPER + (255,))
-    else:
-        # an otter head, chin clear of the waves below so they read as the water it
-        # is swimming in; ears small and set wide, which is what separates the
-        # silhouette from a bear's
-        d.ellipse([ex - er, ey - er, ex + er, ey + er], outline=INK + (255,), width=3)
-        for sx in (-1, 1):
-            d.ellipse([ex + sx * 22 - 8, ey - 30, ex + sx * 22 + 8, ey - 14],
-                      fill=INK + (255,))
-        d.ellipse([ex - 30, ey - 30, ex + 30, ey + 16], fill=INK + (255,))
-        d.ellipse([ex - 17, ey - 6, ex + 17, ey + 15], fill=PAPER + (255,))
-        d.ellipse([ex - 5, ey - 5, ex + 5, ey + 3], fill=INK + (255,))
-        for sx in (-1, 1):
-            d.ellipse([ex + sx * 13 - 4, ey - 18, ex + sx * 13 + 4, ey - 10],
-                      fill=PAPER + (255,))
-    for k, yy in enumerate((ey + 20, ey + 30)):
-        pts = [(ex - 32 + i * 4, yy + 3.5 * np.sin(i * 0.55 + k * 1.6)) for i in range(17)]
+    ex, ey = cx, top + int(148 * kv)
+    em = draw_emblem(B["emblem"])
+    if kh < 1.0:
+        em = em.resize((int(em.width * kh), int(em.height * kh)), Image.LANCZOS)
+    img.paste(em, (ex - em.width // 2, ey - em.height // 2))
+    for k, yy in enumerate((ey + 20 * kh, ey + 30 * kh)):
+        pts = [(ex - 32 * kh + i * 4 * kh, yy + 3.5 * kh * np.sin(i * 0.55 + k * 1.6)) for i in range(17)]
         d.line(pts, fill=ACCENT + (255,), width=2)
-
     # the title is set to the frame, not to a fixed size: a wider name than the
     # first three happened to be runs straight over the border and onto bare glass
     px = 52
@@ -564,9 +626,13 @@ def build_label(dst=None, aged=True):
     d.text((cx, top + int(268 * kv)), B["title"], font=f_big, fill=INK + (255,), anchor="mm")
 
     d.line([cx - fh + 40, top + int(302 * kv), cx + fh - 40, top + int(302 * kv)], fill=ACCENT + (255,), width=3)
-    f_sm = font("IBMPlexSerif-Medium.ttf", 20)
-    d.text((cx, top + int(326 * kv)), B["sub"], font=f_sm, fill=ink(0.12), anchor="mm")
-    d.text((cx, bot - int(40 * kv)), B["foot"], font=f_sm, fill=ink(0.28), anchor="mm")
+    for text, yy, tone in ((B["sub"], top + int(326 * kv), 0.12), (B["foot"], bot - int(40 * kv), 0.28)):
+        px = 20
+        f_sm = font("IBMPlexSerif-Medium.ttf", px)
+        while px > 11 and d.textlength(text, font=f_sm) > 2 * (fh - 16):
+            px -= 1
+            f_sm = font("IBMPlexSerif-Medium.ttf", px)
+        d.text((cx, yy), text, font=f_sm, fill=ink(tone), anchor="mm")
 
     # --- neck band, if this bottle carries one ---
     if B["neck"]:
@@ -676,8 +742,9 @@ def build_shape_normal(key):
     print("wrote Bottle Glass Normal %s.png" % key)
 
 
-def build_normal(label_alpha, dst=None):
-    """Mould seams, the step where the paper sits, and glass waviness."""
+def build_normal(label_alpha, dst=None, shape=None):
+    """Mould seams, the step where the paper sits, and glass waviness. On a shape,
+    the shape's moulded pattern under the paper instead of the longneck's rings."""
     h = np.zeros((SIZE, SIZE), np.float32)
     x = np.arange(SIZE)
 
@@ -686,10 +753,17 @@ def build_normal(label_alpha, dst=None):
         d = np.minimum(np.abs(x - u * SIZE), SIZE - np.abs(x - u * SIZE))
         h += np.exp(-(d / 3.0) ** 2)[None, :] * 0.85
 
-    # heel ring and the ring under the neck
-    yy = np.arange(SIZE)[:, None]
-    for v, amp, wdt in ((HEEL_V, 0.7, 5.0), (NECK_RING, 0.55, 4.0)):
-        h += np.exp(-((yy - v_to_y(v)) / wdt) ** 2) * amp
+    if shape is None:
+        # heel ring and the ring under the neck
+        yy = np.arange(SIZE)[:, None]
+        for v, amp, wdt in ((HEEL_V, 0.7, 5.0), (NECK_RING, 0.55, 4.0)):
+            h += np.exp(-((yy - v_to_y(v)) / wdt) ** 2) * amp
+    else:
+        vv, uu = np.mgrid[0:SIZE, 0:SIZE].astype(np.float32)
+        uu = (uu + 0.5) / SIZE
+        vv = 1.0 - (vv + 0.5) / SIZE
+        for kind, P in SHAPES[shape]["patterns"]:
+            h += pattern_height(kind, P, uu, vv).astype(np.float32) * (1.0 - label_alpha)
 
     # glass is not optically flat: slow waviness, wrapped
     wav = Image.fromarray(
@@ -938,7 +1012,7 @@ if __name__ == "__main__":
         if only and brand["suffix"].strip().lower() not in only:
             continue
         apply_brand(brand)
-        build_normal(build_label())
+        build_normal(build_label(), shape=brand.get("shape"))
         print("wrote Bottle Label%s.png, Bottle Glass Normal%s.png"
               % (brand["suffix"], brand["suffix"]))
     if not only:

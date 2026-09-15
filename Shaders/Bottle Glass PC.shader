@@ -613,9 +613,11 @@ Shader "OTT Labs/Bottle Glass PC"
                     float3 nProfO = normalize(float3(pO.x / rXZ, -slope, pO.z / rXZ));
                     float3 Nr    = UnityObjectToWorldNormal(nProfO);
                     half   capW  = smoothstep(0.25, 0.6, axial - abs(nProfO.y));
-                    // a square section has flat faces the round profile knows
+                    // a square or a flat section has faces the round profile knows
                     // nothing about: there the mesh normal is the right one
-                    capW = max(capW, smoothstep(2.0, 3.0, VesselProfile(pO.y).y));
+                    float3 prG = VesselProfile(pO.y);
+                    capW = max(capW, max(smoothstep(2.0, 3.0, prG.y),
+                                         1.0 - smoothstep(0.9, 0.98, prG.z)));
                     Nr = normalize(lerp(Nr, N, capW));
                     Nr *= (dot(Nr, N) < 0.0) ? -1.0 : 1.0;
                     float3 NpIn = normalize(Nr + (T * clN.x + B * clN.y)

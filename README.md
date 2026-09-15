@@ -2267,6 +2267,53 @@ cavity (a gourd at fill 0.5 is half way up, not half full by volume), and
 `VesselExit` still solves a chord against the local radius, so the transport through
 a waist is a little short, which on a 2.5 mm wall no one will see.
 
+### A section can be flat, too
+
+The profile's fourth channel is the section's ASPECT, the z half width over the x
+one: the section is |x/R|^n + |z/(kR)|^n = 1, and `VesselShape(xz, n, k)` returns
+how far out the wall is in a direction relative to R, so a hip flask is a superellipse
+of exponent 5 and aspect 0.42 that goes to 2 and 1 across its shoulder. The cavity's
+aspect is not the glass's: the wall is inset in z as well as in x, so the generator
+hands the shaders `(k r - wall) / (r - wall)`. The glass takes the mesh normal for
+refraction below aspect 0.98 the way it does above exponent 2, and the cylindrical
+projection puts u 0.5 on +x, which on a flask is the narrow edge: its material turns
+the print onto the flat face with `_LabelRotate` -90, and the driver carries that to
+the pour with the label.
+
+## Whisky: still spirits, and the bottles they come in
+
+Whisky does not foam. A shaken spirit beads for a second and is clear again; it has
+no head, nothing soaks below its waterline, nothing clings to the glass above it and
+no bubbles rise through it. So every whisky liquid carries the same set, and so do
+the two malts that were on the shelf before (`Malt Liquid Worn`, `Quilted Liquid`,
+which had kept half a millimetre of head): `_FoamHeight` 0, `_FoamHeightAgit` 0,
+`_FoamWidth` 0.0002 (the soak's smoothstep has a floor, but 0.2 mm is nothing and
+keeps clear of it), `_FoamWidthAgit` 0, `_FoamCling` 0, `_FoamResidual` 0,
+`_Carbonation` 0, `_OpenFizz` 0, `_BubbleStrength` 0, `_Sediment` 0, `_Turbidity` 0.
+What is left is the pour, its meniscus and its ripple, which is what a glass of
+whisky has. The colours are long transmit distances and low scatter, because a
+spirit is clear: light crosses the whole bottle and comes out coloured, it does not
+milk.
+
+Four whiskies on four shapes of their own, all worn, corked, real sizes, with a FRONT
+label rather than a band (the paper stops at the sides, `paper_u`, and the artwork
+narrows to the face it sits on, `front_half`, which scales the arc and the emblem
+with it; the small lines shrink to the frame like the title does):
+
+| Shape | Bottle | Profile | Label | Pour |
+|---|---|---|---|---|
+| `Decanter` | Wallfoot Bourbon | 66 mm square body with a heavy base, superellipse 8 rounding to 2 over a 22 mm shoulder, a wide 13 mm neck; cut-glass quilting under the paper | on the front face, u 0.39 to 0.61, artwork half width 100 px | deep amber red, 50 mm transmit |
+| `Scotch` | Moonhorn Peat | the tall round bottle: 74 mm body, quarter-ellipse shoulders over 40 mm, 13.5 mm neck, 279 mm with the cork | front, u 0.33 to 0.67 | pale gold, 80 mm transmit |
+| `Dumpy` | Salt House Rye | a squat round bottle, 84 mm body, a rounded shoulder | front, u 0.32 to 0.68, black paper with cream print | dark mahogany, 35 mm transmit |
+| `Flask` | Whalegate Flask | a hip flask, 96 x 40 mm, exponent 5 and aspect 0.42 into a round 10 mm neck | on the flat face (`_LabelRotate` -90), u 0.35 to 0.65, half width 120 px | light amber, 60 mm transmit |
+
+Brands on a shape name it (`shape` in `BRANDS`): the band is then given in the
+shape's own v, and `build_normal` bakes the shape's moulded pattern under the paper
+(masked by the label's coverage) instead of the longneck's heel and neck rings. The
+materials are `<Suffix> Glass` / `<Suffix> Liquid` (Bourbon, Peat, Rye, Blend),
+the prefabs carry the bottle names, the shelf has the four in a row in FRONT of the
+worn bottles with the labels to the open side, and the rig has rows 22 to 25.
+
 ## Glowing liquids
 
 A pour can emit. `_GlowColor` (HDR) times `_Glow` is the emission per unit length,
@@ -2296,7 +2343,8 @@ clamp to LDR and still read as a lit drink, just without the halo.
 ## Prefabs
 
 `Prefabs/` holds one prefab per worn bottle: `Beer Bottle Worn`, `Isle Red Wine Worn`,
-the seven drinks above and the six shapes (see Bottle shapes). Each is the complete pickup: root with CapsuleCollider, Rigidbody,
+the seven drinks above, the six shapes and the four whiskies (see Bottle shapes and
+Whisky). Each is the complete pickup: root with CapsuleCollider, Rigidbody,
 VRC Pickup, VRC ObjectSync and the driver (`_syncMethod` Continuous, which the network
 events need), the `Beer Bottle Glass` and `Beer Bottle Liquid` renderers on the variant's
 materials, the `Liquid Sync` child (Manual) and the drink audio. Drop one into a scene,

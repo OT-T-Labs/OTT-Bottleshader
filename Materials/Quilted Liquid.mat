@@ -96,7 +96,7 @@ Material:
     - _FoamBump: 2.5
     - _FoamBumpLight: 1
     - _FoamBumpStep: 0.0006
-    - _FoamCling: 0.03
+    - _FoamCling: 0
     - _FoamClingDrain: 4
     - _FoamClingLag: 1.5
     - _FoamCluster: 0.7
@@ -109,8 +109,8 @@ Material:
     - _FoamDrip: 0.35
     - _FoamFillFactor: 1
     - _FoamGain: 1.5
-    - _FoamHeight: 0.0005
-    - _FoamHeightAgit: 0.0015
+    - _FoamHeight: 0
+    - _FoamHeightAgit: 0
     - _FoamKey: 0.85
     - _FoamLightInfluence: 0.5
     - _FoamLightMip: 2.5
@@ -122,7 +122,7 @@ Material:
     - _FoamMoundStep: 0.004
     - _FoamRelief: 0.007
     - _FoamReliefShade: 0.5
-    - _FoamResidual: 0.07
+    - _FoamResidual: 0
     - _FoamResidueLace: 0.35
     - _FoamResidueThick: 0.5
     - _FoamRun: 0.006
@@ -135,8 +135,8 @@ Material:
     - _FoamWetClear: 0.72
     - _FoamWetTint: 0.8
     - _FoamWhiten: 1.1
-    - _FoamWidth: 0.0004
-    - _FoamWidthAgit: 0.002
+    - _FoamWidth: 0.0002
+    - _FoamWidthAgit: 0
     - _FresnelPower: 4
     - _Glow: 0
     - _ImpulseAmp: 0
