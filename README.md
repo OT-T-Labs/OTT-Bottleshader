@@ -707,18 +707,27 @@ and the beer in front of it.
 `_BubbleInner` adds a second population that is sampled INSIDE the pour. The body pass
 already refracts the view ray into the liquid to find where the grab sample leaves;
 the same ray now carries three samples, at 12, 42 and 72 percent of the chord to
-wherever it leaves the pour (far wall or surface). Each reads a POINT field: the same
-bubble map on the two vertical sheets, `zy` and `xy`, both scrolled by the same rise,
-and a bubble exists where BOTH have one at that height, which turns two sets of tubes
-into a sparse cloud of blobs. They rise at `_BubbleInnerRise` times the wall rate (1.6,
-free bubbles are larger and faster than the ones nursing on the glass), at
-`_BubbleInnerScale` of the wall scale (0.8, so they are a little bigger), in their own
-columns from the same stream mask, carried by the slosh with the same two-halves carry
-the wall uses. Each sample is lit by what reaches its depth and seen through the beer
-in front of it: `exp(-sigmaT * t)` along the ray from the transport's own
-coefficients, so the deep ones fade into the pour and a dark beer shows only the ones
-just behind the glass. They are applied before the wall population, which stays in
-front. Nine taps per fragment of the body pass, gated off wherever the fizz is.
+wherever it leaves the pour (far wall or surface). Each reads a POINT field, and the
+field is analytic: a jittered grid of spheres, one cell per `_BubbleInnerScale` of the
+wall scale (0.8, so they are a little bigger), each cell hashed for its bubble's place,
+size and presence, and two such grids half a cell apart so the lattice never shows. A
+bubble keeps its radius clear of every face of its cell, so a sample surface cutting it
+always draws a circle and nothing is ever clipped square. They rise at
+`_BubbleInnerRise` times the wall rate (1.6, free bubbles are larger and faster than the
+ones nursing on the glass), each column at its own pace, in their own columns from the
+same stream mask (read at the column's centre, so presence is constant over a bubble
+and the mask never cuts one), carried by the slosh with the same two-halves carry the
+wall uses. Each sample is lit by what reaches its depth and seen through the beer in
+front of it: `exp(-sigmaT * t)` along the ray from the transport's own coefficients, so
+the deep ones fade into the pour and a dark beer shows only the ones just behind the
+glass. They are applied before the wall population, which stays in front. Six mip-5
+taps per fragment of the body pass, gated off wherever the fizz is, and the cloud fades
+out with distance once a bubble is a speck.
+
+The first version read the bubble map on the two upright sheets, `zy` and `xy`, and
+took a bubble where BOTH had one. That is the intersection of two unrelated flat-topped
+discs, which is a lens with two corners, a wedge or a sliver far more often than it is
+a disc: the blocky chevrons and kites that rose from the base of every carbonated pour.
 
 Staged on rig station 01 (opened, agitation held): the wall rings stay sharp with
 their glints, and behind them larger, softer, pour-tinted discs sit at depth; turning

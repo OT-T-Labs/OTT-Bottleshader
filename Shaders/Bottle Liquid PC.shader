@@ -720,6 +720,15 @@ Shader "OTT Labs/Bottle Liquid PC"
         // bubble in the seam was drawn as a ring across its whole disc, cut open
         // wherever the other sheet's bubbles overlapped it - D shapes and nested
         // arcs that crept with the release cycle, on the diagonals of every bottle.
+        // Cell hash for the interior cloud (Hoskins, no sine: the sine form
+        // falls apart once the rise has carried the cells a few thousand units).
+        float4 BubbleHash (float3 p)
+        {
+            float4 p4 = frac(p.xyzx * float4(0.1031, 0.1030, 0.0973, 0.1099));
+            p4 += dot(p4, p4.wzxy + 33.33);
+            return frac((p4.xxyz + p4.yzzw) * p4.zywx);
+        }
+
         half4 BubbleFetch (float2 uv)
         {
             return tex2D(_WallBubbleTex, uv);
@@ -1660,11 +1669,19 @@ Shader "OTT Labs/Bottle Liquid PC"
             // read as a wet decal however it was shaded. A pour is a volume, and the
             // eye knows a bubble is inside it by parallax and by the beer in front
             // of it. So: three samples along the refracted ray through the pour,
-            // each reading a POINT field - the intersection of the two vertical
-            // sheets, a bubble where both have one at that height, which is a
-            // sparse cloud of blobs instead of tubes - rising at their own rate in
-            // their own columns, carried by the slosh like the wall ones, lit by
-            // what reaches their depth and seen through the beer in front of them.
+            // each reading a POINT field, rising in their own columns, carried by
+            // the slosh like the wall ones, lit by what reaches their depth and
+            // seen through the beer in front of them.
+            //
+            // The point field is ANALYTIC: a jittered grid of spheres, two grids
+            // half a cell apart so the lattice does not show, each cell hashed for
+            // its bubble's place, size and presence, each column for its pace. It
+            // used to be the map read on the two upright sheets and the bubble
+            // taken where BOTH had one - the intersection of two unrelated
+            // flat-topped discs, which is a lens with two corners, a wedge or a
+            // sliver far more often than a disc: the blocky chevrons that rose
+            // from the base. A sphere cut by the sample surface is always a circle,
+            // and it stays inside its own cell, so nothing is ever clipped square.
             // Applied before the wall bubbles, so those stay in front.
             if (_BubbleInner > 0.001 && fizz > 0.001 && depthB > 0.0)
             {
@@ -1677,9 +1694,15 @@ Shader "OTT Labs/Bottle Liquid PC"
                 Cin = max(Cin, 0.0);
                 float3 sigSI, sigTI;
                 LiquidCoeffs(pOgI, sigSI, sigTI);
-                float  riseI = _Time.y * _BubbleRise * _BubbleInnerRise;
                 float  scI   = _BubbleScale * _BubbleInnerScale;
-                half   gI    = fizz * _BubbleStrength * _BubbleInner;
+                float  riseI = _Time.y * _BubbleRise * _BubbleInnerRise * scI;
+                half   agI   = saturate(agit);
+                // cells per pixel at the wall: softens the rim to the pixel and
+                // fades the cloud out once a bubble is a speck, the same yardstick
+                // the lens and the glint give up by
+                float  pxI   = length(fwidth(i.wpH.xyz)) * scI;
+                half   gI    = fizz * _BubbleStrength * _BubbleInner
+                             * (1.0 - smoothstep(0.35, 1.0, pxI));
                 [unroll]
                 for (int bi = 0; bi < 3; bi++)
                 {
@@ -1690,24 +1713,44 @@ Shader "OTT Labs/Bottle Liquid PC"
                     float  swI = saturate(1 - dI / cavH);
                     qI.xz -= slosh * _BubbleSlosh * swI;
                     qI.y  -= dot(slosh, qI.xz) * swI * _BubbleSloshLift;
-                    // its own column: a bubble born inside the pour still rises in a
-                    // stream from wherever it nucleated
-                    half  strI = saturate((tex2Dlod(_BubbleTex,
-                                    float4(qI.xz * _BubbleScale * 6, 0, 5)).g - 0.50) / 0.38);
-                    half  mskI = saturate((strI - _BubbleStreams) / max(1 - _BubbleStreams, 1e-3));
-                    half3 zyI  = tex2D(_BubbleTex, float2(qI.z, qI.y - riseI) * scI).rgb;
-                    half3 xyI  = tex2D(_BubbleTex, float2(qI.x, qI.y - riseI) * scI).rgb;
-                    // the band on the unmasked coverage, the mask on the presence:
-                    // masked coverage reads as an edge to 4c(1-c)
-                    half  cI    = min(zyI.r, xyI.r);
-                    half  covI  = cI * lerp(mskI, 1.0, saturate(agit));
+                    float3 cq = qI * scI;
+                    half   cI = 0.0;
+                    [unroll]
+                    for (int gi = 0; gi < 2; gi++)
+                    {
+                        float3 cg  = cq + float3(0.5, 0.37, 0.5) * gi;
+                        float2 col = floor(cg.xz);
+                        float4 hc  = BubbleHash(float3(col.x, 7.0 + 13.0 * gi, col.y));
+                        // its own column, its own pace: a stream is one file of
+                        // bubbles, and neighbouring streams do not keep step
+                        float  yy  = cg.y - riseI * (0.7 + 0.6 * hc.x);
+                        float3 id  = float3(col.x, floor(yy), col.y);
+                        float4 h   = BubbleHash(id + 29.0 * gi);
+                        // a bubble born inside the pour still rises in a stream
+                        // from wherever it nucleated: presence per COLUMN from the
+                        // same mask the wall uses, read at the column's centre so
+                        // it is constant over the bubble and never cuts one
+                        half strC = saturate((tex2Dlod(_BubbleTex,
+                                        float4((col + 0.5) / scI * _BubbleScale * 6, 0, 5)).g
+                                        - 0.50) / 0.38);
+                        half mskC = saturate((strC - _BubbleStreams) / max(1 - _BubbleStreams, 1e-3));
+                        half prob = lerp(mskC, 1.0, agI) * 0.6;
+                        half here = step(h.w, prob);
+                        half r    = lerp(0.16, 0.30, saturate(h.w / max(prob, 1e-4)));
+                        // the centre keeps its radius clear of every face of the cell
+                        float3 c  = 0.5 + (h.xyz - 0.5) * (1.0 - 2.0 * r);
+                        float3 lp = float3(cg.x - id.x, yy - id.y, cg.z - id.z) - c;
+                        float  d  = length(lp) / r;
+                        half   w  = max(0.25, pxI / r);
+                        cI = max(cI, here * (1.0 - smoothstep(1.0 - w, 1.0, d)));
+                    }
                     half  bandI = saturate(4 * cI * (1 - cI));
                     half  rimI  = pow(bandI, _BubbleFresnel);
                     half  darkI = saturate(pow(bandI, _BubbleFresnel * 0.4) - rimI);
                     half3 Ti   = exp(-sigTI * ti);
                     half3 litI = lightIn * (0.35 + 0.65 * exp(-sigTI * dI));
-                    body *= 1.0 - Ti * darkI * covI * _BubbleShade * 0.5 * gI;
-                    body += Ti * covI * (rimI * _BubbleRim + _BubbleCore * 3.0) * bubTint * litI * gI;
+                    body *= 1.0 - Ti * darkI * cI * _BubbleShade * 0.5 * gI;
+                    body += Ti * cI * (rimI * _BubbleRim + _BubbleCore * 3.0) * bubTint * litI * gI;
                 }
             }
 
