@@ -507,7 +507,7 @@ MonoBehaviour:
         localTransitionTimeIn: 0
         localTransitionTimeOut: 0
         simpleOutTransition: 0
-        defaultSliderValue: 0.85
+        defaultSliderValue: 0.7
         useGlobalParam: 1
         globalParam: OTTBottleFill
         holdButton: 0

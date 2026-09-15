@@ -41,7 +41,7 @@ The menu it adds:
 |---|---|---|
 | `Bottle` | toggle, saved | Shows the bottle in the right hand. Off by default. |
 | `Bottle/Open` | toggle, saved | Pops the crown cap, or pulls the cork on the corked bottles (`_CapOff` on the glass, `_Opened` on both materials), and the pour fizzes and throws a head for three seconds. Off again puts the cap back and the fizz dies. |
-| `Bottle/Fill` | radial, saved, 85 % | The level: 0 is empty, 1 is full to the brim, head included. |
+| `Bottle/Fill` | radial, saved | The level: 0 is empty, 1 is full to the brim, head included. Each prefab starts at its world bottle's own fill (0.75 for the beer, 0.5 for the flask, and so on), so the same radial value is the same level as in a world. |
 | `Bottle/Drop` | toggle | VRCFury World Drop: the bottle stays where it is in the world when you let go of the toggle; off again snaps it back to the hand. |
 
 And two things with no menu item: swing the bottle and the pour foams up and fizzes,
@@ -77,7 +77,7 @@ start from it:
 | Fill and opened state synced by the driver | VRChat syncs the menu parameters. Everyone sees the same level and cap. |
 | Drinking: an opened bottle tilted past the pour angle drains at `drinkRate` | **The mouth receiver**: a sphere of 6 cm on the lip (`Mouth`, `allowSelf`, tag `Head`, Constant). The drink layer in the controller loops two `Sip` states 0.1 s apart, each with a VRC Avatar Parameter Driver that adds -0.012 to `OTTBottleFill` (local only; the sync carries it to everyone), while `OTTBottleDrink` is above 0.5, `OTTBottleOpen` is on and the fill is above 0.012; a `Last Drop` state sets it to 0. The world's tilt test is not needed: the lip only reaches the head when the bottle is tipped to it. |
 | Environment cube = the world's baked probe asset | `_EnvProbe` 1: the shaders sample `unity_SpecCube0`, the reflection probe the avatar is standing in. No cubemap to assign. |
-| `_Fill` 0.75 in the material | `_Fill` 0 in the avatar materials, because a VRCFury radial runs from the material's rest value to the action's value. So the bottle looks empty in the editor scene; the built avatar rests at the radial's 85 % default. |
+| `_Fill` 0.75 in the material | `_Fill` 0 in the avatar materials, because a VRCFury radial runs from the material's rest value to the action's value. So the bottle looks empty in the editor scene; the built avatar rests at the radial's default, the world material's fill. |
 
 Materials are copies of the world ones (`Avatar/Materials/<name> Avatar.mat`) with only those
 rest values changed; colours, labels and wear are the world's. The GrabPass cost is the

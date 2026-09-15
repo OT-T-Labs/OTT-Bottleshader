@@ -85,8 +85,11 @@ AVATAR_FLOATS = {
     "_FoamSettle": "0",      # the standing head never settles (nothing restamps the epoch)
 }
 mat_guid = {}
+world_fill = {}
 def make_material(src_rel):
     src = open(LIQ + "/" + src_rel, encoding="utf-8").read()
+    m = re.search(r"^    - _Fill: ([-0-9.e]+)", src, re.M)
+    world_fill[src_rel] = float(m.group(1)) if m else 0.7
     base = os.path.splitext(os.path.basename(src_rel))[0]
     new_name = base + " Avatar"
     src = src.replace("m_Name: " + base + "\n", "m_Name: " + new_name + "\n")
@@ -567,9 +570,11 @@ def make_prefab(b):
         + mat_prop_action(open_in[2], glass, "_Opened", 1)
         + clip_action(open_in[3], anim_guid["Bottle Open Pop.anim"]))
 
+    # The radial's default is the world material's own _Fill, so the avatar bottle starts
+    # at the level its world prefab starts at (0.75 for the beer, 0.5 for the flask...).
     fill_on = [r("fill.l"), r("fill.g")]
     fill_toggle = vrcfury_component(comp["fill"], root, r("fill"),
-        toggle_feature(r("fill"), "Bottle/Fill", fill_on, saved=1, slider=1, default_slider=0.85, global_param="OTTBottleFill")
+        toggle_feature(r("fill"), "Bottle/Fill", fill_on, saved=1, slider=1, default_slider=world_fill[b["liquid"]["mat"]], global_param="OTTBottleFill")
         + mat_prop_action(fill_on[0], liquid, "_Fill", 1)
         + mat_prop_action(fill_on[1], glass, "_Fill", 1))
 
