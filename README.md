@@ -19,6 +19,7 @@ PC only (D3D11).
 | `Udon/BottleLiquidDriver.cs` | UdonSharp driver: ~12 Hz delayed loop (idle ticks early-out after a cheap moved-check) that samples the transform and stamps oscillator state, plus the fill / opened API for drinking scripts; no Update() |
 | `Udon/BottleLiquidSync.cs` | The manually synced fill / opened state on a child object, so late joiners land on the current pour (see Setup) |
 | `Udon/BottleFoamRig.cs` | Drives the foam rig's stations in play mode (`Bottle Foam Rig`, EditorOnly) |
+| `Avatar/` | The same bottles as VRCFury avatar props: prefabs, avatar materials, the pop and shake and drink animations, and the generator. Needs VRCFury; see `Avatar/README.md` and Avatars below |
 | `Prefabs/*.prefab` | Nine ready bottles, all worn: drop one into a world and it works (see Prefabs) |
 | `Textures/Bottle Label Template.ora` | The GIMP template for a label of your own, written by the generator's `--template` |
 | `Textures/Fonts/` | The three IBM Plex Serif faces the generator prints with (OFL, licence alongside) |
@@ -2510,9 +2511,10 @@ radial that a contact receiver on the lip (the avatar's own Head sender) drains 
 parameter drivers, which is the drinking, `_Opened` and `_CapOff` from a toggle. The slosh has no
 such mode: its state is an oscillator advanced from its epoch, and nothing on an avatar
 produces the two-axis slope that would feed a direct one (a PhysBone gives an angle, not a
-direction), so an avatar bottle's surface follows gravity instantly. The VRCFury prefabs
-that do all this are the sibling package `de.ott-labs.ott-bottleshader-avatar`
-(OTT-Labs/OTT-Bottleshader-Avatar), which depends on this one.
+direction), so an avatar bottle's surface follows gravity instantly. The VRCFury
+prefabs that do all this ship in `Avatar/` (since 1.2.0): one per bottle, with a `Mouth`
+contact receiver that drinks it, documented in `Avatar/README.md`. In a world project they
+show missing VRCFury scripts, which is harmless; nothing there references them.
 
 ## Setup
 
