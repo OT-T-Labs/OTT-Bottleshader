@@ -1270,6 +1270,12 @@ Shader "OTT Labs/Bottle Liquid PC"
             float  hStill = i.still.x;
             float  headS  = FoamHead(qF, FoamUpStill(), agit, fizz);
             float  bandTop = FoamClingTop(qF, nF, headS, agit) + i.still.y;
+            // What this pour can foam AT ALL. The band above the line was drawn a
+            // full head thick whatever the head was, and so was the dip of a slosh,
+            // so a still spirit with no head threw up foam wherever the slosh
+            // reached. A material that cannot raise half a millimetre of head gets
+            // no foam on the wall; it gets the film below instead.
+            half   headGate = saturate((_FoamHeight + _FoamHeightAgit) / 0.0005);
             half   thickR;
             half   resid   = FoamResidue(qF, nF, hStill, i.anchor.w, bandTop, headS, thickR);
             bool   oldOnly = (hStill > bandTop) && (resid > 0.5);
@@ -1734,7 +1740,7 @@ Shader "OTT Labs/Bottle Liquid PC"
                 // lying there as a full raft until the line finally passes it.
                 // half wet: fully wet took the pour's colour and the puddle read as
                 // a dark pool of beer rather than the tan foam it is
-                half   thickB = 1.0;
+                half   thickB = headGate;
                 if (hStill < 0.0)
                 {
                     // Below the still level and above the pour: the floor of a
@@ -1746,7 +1752,7 @@ Shader "OTT Labs/Bottle Liquid PC"
                     // wall between dry foam above and wet foam below, wherever the
                     // pour had swung away from it.
                     half fresh = FoamFreshGate();
-                    thickB = lerp(saturate(headS / max(_FoamHeight, 1e-5)), 1.0, fresh);
+                    thickB = lerp(saturate(headS / max(_FoamHeight, 1e-5)), headGate, fresh);
                     wet    = lerp(_FoamWet * 0.5, wet, fresh);
                 }
                 half   cylF = FoamCylFor(nF);
@@ -1755,6 +1761,23 @@ Shader "OTT Labs/Bottle Liquid PC"
                                         oldOnly ? thickR : thickB);
                 // premultiplied, so what the curd does not cover keeps the pour
                 col = lerp(body, fv.rgb + body * (1 - fv.a), foam);
+
+                // A still spirit leaves no head on the glass; it leaves a FILM. The
+                // wall the slosh reached stays wet and drains back in streaks, the
+                // legs of a swirled whisky: transparent, the pour behind it tinted
+                // a shade, a sheen where the film faces the light, read through the
+                // wall unwrap stretched along the bottle so it runs rather than
+                // sits, and gone with the envelope it rode up on.
+                if (headGate < 0.999 && !oldOnly)
+                {
+                    half  legsNz = tex2Dlod(_BubbleTex,
+                                   float4(FoamUVWall(qF, nF, _FoamTexScale * 0.09) * float2(1.0, 0.12), 0, 2)).g;
+                    half  legs = saturate((legsNz - 0.30) * 2.5);
+                    half  film = (1.0 - headGate) * foam * FoamFreshGate() * legs;
+                    half3 tintF = lerp(half3(1, 1, 1), _TransmitColor.rgb, 0.3);
+                    half  sheen = pow(1.0 - saturate(dot(N, V)), 3.0) * 0.4;
+                    col = lerp(col, body * tintF + refl * sheen, film);
+                }
             }
 
             col = Dither8(ApplyBloomClamp(col), i.pos.xy);
@@ -2136,13 +2159,13 @@ Shader "OTT Labs/Bottle Liquid PC"
                         float3 dOs = normalize(mul((float3x3)unity_WorldToObject, MarchDir(i.wpH.xyz, rd)));
                         half wetW = residOnly ? _FoamWet
                                   : _FoamWet * (1.0 - saturate(i.wpH.w / max(headW, 1e-5)));
-                        half thickBW = 1.0;
+                        half thickBW = saturate((_FoamHeight + _FoamHeightAgit) / 0.0005);
                         if (hStillW < 0.0)
                         {
                             // same split as the near wall: floor ring, or the dip
                             // of a slosh wetted from the live line
                             half freshW = FoamFreshGate();
-                            thickBW = lerp(saturate(headW / max(_FoamHeight, 1e-5)), 1.0, freshW);
+                            thickBW = lerp(saturate(headW / max(_FoamHeight, 1e-5)), thickBW, freshW);
                             wetW    = lerp(_FoamWet * 0.5, wetW, freshW);
                         }
                         half   cylW2 = FoamCylFor(nW2);

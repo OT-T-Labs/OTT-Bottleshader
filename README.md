@@ -2291,7 +2291,20 @@ which had kept half a millimetre of head): `_FoamHeight` 0, `_FoamHeightAgit` 0,
 keeps clear of it), `_FoamWidthAgit` 0, `_FoamCling` 0, `_FoamResidual` 0,
 `_Carbonation` 0, `_OpenFizz` 0, `_BubbleStrength` 0, `_Sediment` 0, `_Turbidity` 0.
 What is left is the pour, its meniscus and its ripple, which is what a glass of
-whisky has. The colours are long transmit distances and low scatter, because a
+whisky has.
+
+Zero was not enough on its own. The wall band above the live line was drawn a full
+head THICK whatever the head was (the thickness only ever varied below the still
+level), and the dip of a slosh had been set to the band's full thickness to cure the
+horizon, so a shaken whisky threw up foam wherever the slosh reached. Both now scale
+by what the material can foam at all, `saturate((_FoamHeight + _FoamHeightAgit) /
+0.5 mm)`: 1 for every drink that has a head, 0 for a still spirit, and every existing
+bottle is untouched. Where it is 0 the same wall gets a FILM instead: the glass the
+slosh reached stays wet and drains back in streaks, the legs of a swirled whisky.
+Transparent, so the pour behind it shows through tinted a shade, a sheen where the
+film faces the light, streaked by the bubble noise read through the wall unwrap
+stretched along the bottle, and gone with the slosh envelope it rode up on, which is
+a couple of seconds. The colours are long transmit distances and low scatter, because a
 spirit is clear: light crosses the whole bottle and comes out coloured, it does not
 milk.
 
