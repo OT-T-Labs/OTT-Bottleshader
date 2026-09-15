@@ -147,29 +147,32 @@ float VesselTopForAt (float3 p)
 // a vessel diagonal, not a distance to the horizon.
 float VesselExit (float3 ro, float3 rd)
 {
-    float t = 2.0 * (_BoundsY.y - _BoundsY.x) + 4.0 * _BoundsY.z;
-    float a = dot(rd.xz, rd.xz);
-    if (a > 1e-8)
+    // The caps first: the floor and the mouth bound every ray.
+    float tCap = 2.0 * (_BoundsY.y - _BoundsY.x) + 4.0 * _BoundsY.z;
+    if (rd.y < -1e-6) tCap = min(tCap, (_BoundsY.x - ro.y) / rd.y);
+    if (rd.y >  1e-6) tCap = min(tCap, (_BoundsY.y - ro.y) / rd.y);
+    // The wall is BISECTED on the section's own implicit form, |x/R|^n + |z/(kR)|^n
+    // = 1, read at the ray's height at every step, so a shoulder, a square body or a
+    // flat flask all exit where their wall is. A cylinder of the local radius refined
+    // once at the midpoint, which is what this was, ran a chord through a flask's
+    // thin side out to twice its thickness, and the pour behind that chord was the
+    // sky tinted to opacity. The section is taken 2% wide so a start point a hair
+    // outside the profile (the mesh and the profile disagree by that much) still
+    // counts as inside and gets its chord; a ray that never leaves the section exits
+    // through a cap.
+    float lo = 0.0, hi = tCap;
+    [unroll]
+    for (int it = 0; it < 10; it++)
     {
-        float b = dot(ro.xz, rd.xz);
-        // a square section is solved as the round one of the radius the wall has
-        // in the exit's direction: the start's direction first, the exit's once
-        // there is an estimate of it
-        float3 pr  = VesselProfile(ro.y);
-        float2 dir = (dot(ro.xz, ro.xz) > 1e-10) ? ro.xz : rd.xz;
-        float R = pr.x * VesselShape(dir, pr.y, pr.z);
-        float c = min(dot(ro.xz, ro.xz) - R * R, 0.0);
-        float disc = b * b - a * c;
-        t = (-b + sqrt(disc)) / a;
-        pr = VesselProfile(ro.y + rd.y * t * 0.5);
-        R  = pr.x * VesselShape(ro.xz + rd.xz * t, pr.y, pr.z);
-        c = min(dot(ro.xz, ro.xz) - R * R, 0.0);
-        disc = b * b - a * c;
-        t = (-b + sqrt(disc)) / a;
+        float  tm = 0.5 * (lo + hi);
+        float3 p  = ro + rd * tm;
+        float3 pr = VesselProfile(p.y);
+        float2 q  = abs(p.xz) / max(pr.x * 1.02, 1e-5);
+        q.y /= max(pr.z, 0.05);
+        float  F  = pow(q.x, pr.y) + pow(q.y, pr.y) - 1.0;
+        if (F > 0.0) hi = tm; else lo = tm;
     }
-    if (rd.y < -1e-6) t = min(t, (_BoundsY.x - ro.y) / rd.y);
-    if (rd.y >  1e-6) t = min(t, (_BoundsY.y - ro.y) / rd.y);
-    return max(t, 0);
+    return max(0.5 * (lo + hi), 0.0);
 }
 
 float AgitationNow ()

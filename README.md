@@ -2330,7 +2330,20 @@ sample handed to `LiquidRadiance` as the backdrop, so the pour's depth still tin
 from below, the ray refracted out through the surface is run through the air pocket
 to the glass and the grab sampled there, the room beyond rather than the baked probe.
 Mirrors and `_SeeThrough` 0 keep the cube. `_LegsDrain` defaults to 4 per second; it
-is the "Legs Drain Rate" slider on each still liquid's material. The colours are long transmit distances and low scatter, because a
+is the "Legs Drain Rate" slider on each still liquid's material.
+
+A clear spirit is CLEAR: the whiskies had inherited the malt's scatter density and side
+light, and in-scatter at that strength against a bright sky reads as oil. They run at
+`_ScatterDensity` 0.25, `_SideLight` 0.4, transmit distances of 50 to 120 mm, and the
+surface at `_SurfaceGloss` 0.45 with `_ReflectStrength` 0.12, because the disc's
+mirror term reflects the baked probe, and at a grazing angle a full-strength probe
+of a sunset sky is a sheet of orange over the pour. `VesselExit` is bisected on the
+section's own implicit form now (ten steps, the profile read at the ray's height, a
+2% tolerance for a start point a hair outside the wall), which the flask needed: the
+cylinder-of-the-local-radius solve ran its chord through the thin side out to twice
+the flask's thickness. One thing no material can fix: the grab holds what was drawn
+before queue 2501, so a bottle held against a transparent-queue surface (the sea)
+shows the sky through the pour, not the sea. Against anything opaque it is right. The colours are long transmit distances and low scatter, because a
 spirit is clear: light crosses the whole bottle and comes out coloured, it does not
 milk.
 

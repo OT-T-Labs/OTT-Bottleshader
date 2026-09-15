@@ -159,7 +159,7 @@ Material:
     - _OpenFizz: 0
     - _Opened: 0
     - _ProfileOn: 1
-    - _ReflectStrength: 0.22
+    - _ReflectStrength: 0.12
     - _RefractEta: 0.766
     - _RefractMip: 2
     - _RippleFizz: 0.3
@@ -167,20 +167,20 @@ Material:
     - _RippleSpeed: 0.04
     - _RippleStrength: 0.18
     - _ScatterAniso: 0.25
-    - _ScatterDensity: 1.4
+    - _ScatterDensity: 0.25
     - _ScatterStrength: 3.2
     - _Sediment: 0
     - _SedimentFalloff: 6
     - _SeeThrough: 1
     - _SeeThroughRefract: 0.65
-    - _SideLight: 1.2
+    - _SideLight: 0.4
     - _SloshDamp: 1
     - _SloshEpoch: -1
     - _SloshOmega: 15
     - _SurfaceF0: 0.02
-    - _SurfaceGloss: 1
+    - _SurfaceGloss: 0.45
     - _Translucency: 0.45
-    - _TransmitDistance: 0.035
+    - _TransmitDistance: 0.05
     - _Turbidity: 0
     - _TurbidityScale: 7
     m_Colors:
