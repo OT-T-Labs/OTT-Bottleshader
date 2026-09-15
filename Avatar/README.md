@@ -36,6 +36,15 @@ OTT Bottle - Beer Bottle Worn     VRCFury: Armature Link, Toggle x4, Full Contro
   └ Mouth                          VRC Contact Receiver on the lip, parameter OTTBottleDrink
 ```
 
+Ten of them also have an `OTT Bottle - <name> Low` beside them: the same prop, the same
+rig, the same menu, on the low poly meshes. They are prefab VARIANTS of the full ones, so
+everything above is inherited and only the two mesh references differ; if you are wearing
+a bottle rather than looking at one on a shelf, wear that one. Glass and pour together,
+the full Wallfoot Bourbon is 48 192 triangles, which spends VRChat's whole 32 000 for an
+Excellent PC rating on one bottle and half of Good; the Low variant is 2944. Only the ten
+lathed shapes have one: the beer-bottle-shaped brands are 1612 triangles already. See A
+low tier in the package README.
+
 The menu it adds:
 
 | Item | Kind | What it does |

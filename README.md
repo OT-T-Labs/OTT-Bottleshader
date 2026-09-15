@@ -2306,6 +2306,79 @@ projection puts u 0.5 on +x, which on a flask is the narrow edge: its material t
 the print onto the flat face with `_LabelRotate` -90, and the driver carries that to
 the pour with the label.
 
+### A low tier, because a lathe has no sense of proportion
+
+A fixed 1.5 mm ladder of 64 to 96 segment rings is what the profile says, not what the
+bottle needs: it spends 160 rings on the Scotch's straight body, which one band would
+have drawn, and 12 772 vertices on a decanter that is 33 mm wide. Every shape therefore
+also builds `Meshes/<Shape> Glass Low.asset` and `Meshes/<Shape> Liquid Low.asset`,
+same profile, same creases, same UV2 cork tag, 8 to 19 times fewer vertices:
+
+| Key | Glass | Liquid | Key | Glass | Liquid |
+|---|---|---|---|---|---|
+| `Gourd` | 7300 -> 1132 | 6530 -> 842 | `Decanter` | 12772 -> 964 | 11714 -> 642 |
+| `Spire` | 7428 -> 580 | 6658 -> 314 | `Scotch` | 12484 -> 928 | 11778 -> 618 |
+| `Hobnail` | 6660 -> 604 | 5954 -> 338 | `Flask` | 9796 -> 1028 | 8546 -> 610 |
+| `Quilted` | 10468 -> 868 | 9122 -> 482 | `Dumpy` | 8452 -> 784 | 7682 -> 496 |
+| `Onion` | 7108 -> 892 | 6210 -> 578 | `Turban` | 7812 -> 844 | 7106 -> 554 |
+
+Two things change, and both are error driven rather than fixed:
+
+- Rings go where the profile BENDS. The generator takes the longest run whose straight
+  band still tracks the real surface to within `LowTol`, a quarter of a millimetre,
+  measured on the section at the axis, the diagonal and the side so a shoulder that
+  squares off or flattens is sampled as closely as one that only narrows. A cylindrical
+  body collapses to one band and the saving is spent on the shoulder. Crease heights
+  are landed on, never stepped over, so every hard edge survives.
+- Section samples go where the section TURNS. Sampling a superellipse of exponent 8 at
+  32 even angles cuts its corners off and the bottle reads as an octagon, so the low
+  tier picks its angles by arc length plus half the turning, which pulls samples into
+  the corners of the Quilted and the Decanter and into the ends of the Flask's oval.
+  One table serves every ring of a shape, so rings whose section changes with height
+  still meet quad for quad. A round shape samples evenly, as before.
+
+The segment count per shape is `lowSeg`: 24 by default, 26 to 28 for the two big round
+spirits and 32 for the three that are not round. It is set against the ring tolerance,
+so the chord error round the section lands at the same quarter millimetre.
+
+The low meshes are a SKIN of the same profile, not a shape of their own. They share the
+shape's `Profile <Shape>.asset` and every material number, because the full tier is what
+computes them and the low tier is forbidden to move `_BoundsY.z`: the shaders keep
+solving against the true analytic radius, and the polygon is inscribed inside it, so the
+pour can only ever clip short of the wall rather than through it. Glass and cavity use
+the same angle table and the same segment count, so the pour cannot poke out between two
+vertices either. Colliders are capsules and do not care.
+
+Both sides ship them as prefabs. `BottleLowPrefabGen` (`OTT Labs > Liquids > Rebuild Low
+Poly Prefabs`) walks `Prefabs/` and `Avatar/Prefabs/`, and for every bottle whose meshes
+have a low tier it saves a prefab VARIANT with the two mesh references swapped and
+nothing else touched: ten world pickups `Prefabs/<Bottle> Low.prefab` and ten avatar
+props `Avatar/Prefabs/OTT Bottle - <Bottle> Low.prefab`. A variant rather than a copy, so
+the materials, the collider, the driver, the sync child and the whole VRCFury rig keep
+coming from the bottle they were authored on and a fix to the original reaches the cheap
+one for free. The nine beer-shaped bottles have no low tier and get no variant.
+
+`OTT Labs > Liquids > Verify Low Poly Prefabs` walks each variant against its original
+component for component and field for field, and reports any reference the original holds
+and the variant does not. Prefab variants of prefabs carrying UdonSharp or VRCFury
+components are exactly where serialized references go missing quietly, so the check is
+not academic: run it after regenerating.
+
+Regenerating the AVATAR half needs VRCFury loadable in whatever project you run it in, or
+its components cannot be instantiated. The generator refuses rather than saving a stripped
+prefab, and the verifier says "not checkable here" rather than reporting every field as
+lost, so a world project without VRCFury simply does the world half. Two things to know
+before installing VRCFury into a world project to get the other half: it moves `Assets/XR`
+into a generated `Packages/com.vrcfury.temp` and turns on Enter Play Mode Options in
+`EditorSettings`, both of which want putting back afterwards; and the two package copies
+are only interchangeable below `Avatar/` if their GUIDs agree, which for an install made
+from a release zip they may not, so a variant built against one copy's base prefabs cannot
+simply be dropped into the other.
+
+A `LODGroup` is still nobody's default here. Swapping the prefab is the whole decision
+for a bottle that is only ever seen across a room, and two renderers plus two GrabPasses
+per LOD level is not a trade the shelf needs.
+
 ## Whisky: still spirits, and the bottles they come in
 
 Whisky does not foam. A shaken spirit beads for a second and is clear again; it has
@@ -2437,7 +2510,8 @@ clamp to LDR and still read as a lit drink, just without the halo.
 
 `Prefabs/` holds one prefab per worn bottle: `Beer Bottle Worn`, `Isle Red Wine Worn`,
 the seven drinks above, the six shapes and the four whiskies (see Bottle shapes and
-Whisky). Each is the complete pickup: root with CapsuleCollider, Rigidbody,
+Whisky), plus a `<Bottle> Low` variant of each of the ten lathed ones (see A low tier).
+Each is the complete pickup: root with CapsuleCollider, Rigidbody,
 VRC Pickup, VRC ObjectSync and the driver (`_syncMethod` Continuous, which the network
 events need), the `Beer Bottle Glass` and `Beer Bottle Liquid` renderers on the variant's
 materials, the `Liquid Sync` child (Manual) and the drink audio. Drop one into a scene,
