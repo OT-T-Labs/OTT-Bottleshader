@@ -149,7 +149,7 @@ Material:
     - _LabelBack: 0.5
     - _LabelBackBlur: 1.5
     - _LabelRotate: -90
-    - _LegsDrain: 4
+    - _LegsDrain: 6
     - _MaxSlope: 0.5
     - _MeniscusGain: 0.6
     - _MeniscusWidth: 0.0015

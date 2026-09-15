@@ -35,6 +35,10 @@ Material:
         m_Texture: {fileID: 2800000, guid: faf6731a9564f5b4f991c77d0a56063d, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
+    - _ProfileTex:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     - _RippleTex:
         m_Texture: {fileID: 2800000, guid: 2660d256b1ef7aa4988e6de2c3c8d2db, type: 3}
         m_Scale: {x: 1, y: 1}
@@ -145,6 +149,7 @@ Material:
     - _LabelBack: 0.5
     - _LabelBackBlur: 1.5
     - _LabelRotate: 0
+    - _LegsDrain: 6
     - _MaxSlope: 0.5
     - _MeniscusGain: 0.6
     - _MeniscusWidth: 0.0015
@@ -153,6 +158,7 @@ Material:
     - _NeckY: 0.196
     - _OpenFizz: 0.5
     - _Opened: 1
+    - _ProfileOn: 0
     - _ReflectStrength: 0.22
     - _RefractEta: 0.766
     - _RefractMip: 2
