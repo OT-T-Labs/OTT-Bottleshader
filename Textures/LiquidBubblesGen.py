@@ -20,6 +20,10 @@ uses it lattices into a visible quilt, worst on a bottle lying down where the he
 is widest. No shader trick fixes that; the fix is feature DENSITY at the source.
 Both channels are periodic, so the tile is seamless in both axes.
 
+Both maps import UNCOMPRESSED (the .meta files carry it). Coverage, phase and the
+normal ramps are read back exactly by design; BC7 requantises them in 4x4 blocks and
+the wall bubbles came out with ragged rims, jagged glints and a blocky fade-in.
+
 Run: python LiquidBubblesGen.py
 Developed by Cyrie.
 """

@@ -600,6 +600,22 @@ Now `CompressedHQ` (BC7 on desktop - same 4x4 blocks, far more endpoint precisio
 modes) at 1024. If square dots survive that, this map wants `Uncompressed`: it is one
 texture and precision is the whole reason the channel exists.
 
+They survived it. Reported as "bubbles sometimes create weird blocky patterns when they
+emerge from the base", and measured on the wall map by reading the IMPORTED texture back
+(`texture/export` hands it back sRGB-encoded, so decode before comparing): inside the discs
+BC7 puts the release phase (G, constant over a bubble by construction) up to 56/255 off,
+1.5 s of the 6.7 s cycle, and one texel in ten is more than 0.08 s off during a fade-in
+that lasts 0.47 s; the normal's x and y are off by 19/255 at the 95th percentile and up
+to 70/255; the coverage is 23/255 off at the 95th percentile along the disc edge, where
+`4c(1-c)` reads it. All of it in 4x4 blocks, which is exactly what it looked like on the
+glass: rims drawn as ragged rings, the glint as a jagged polygon rather than a highlight,
+and a bubble fading in arriving block by block as each block's phase reached its own
+moment. The same import with `Uncompressed` reads back exact (max error 1/255, the
+readback's own rounding) and the same bubbles render as smooth domes with one soft
+highlight. So both maps import `Uncompressed` now, 1024 RGBA32 with mips, 5.3 MB each.
+That is the price of a channel that must come back exactly, and the map is shared by
+every bottle in the scene.
+
 Worth checking the same way before trusting any other map that gets differentiated
 rather than displayed.
 
@@ -3106,7 +3122,9 @@ site, it is per contour.
 
 So the wall bubbles read `Liquid Wall Bubbles.png` (`_WallBubbleTex`): the same discs
 as the shared map, R coverage, B and A the sphere normal, and G a random release
-phase per bubble, constant over its disc. `BubbleLayer` hands the phase back with the
+phase per bubble, constant over its disc. Imported `Uncompressed`, like the shared map:
+a per-bubble constant is the last thing a block compressor keeps (see "The bubble map
+cannot be block compressed"). `BubbleLayer` hands the phase back with the
 fetch, the fade cycle runs on it, and no two points of one bubble can disagree. The
 lift is gone with it (`_BubbleLift`, `_BubbleHold`): a lift shared along a contour was
 the snap that drew the lines, and a bubble that holds, fades and is replaced reads as
