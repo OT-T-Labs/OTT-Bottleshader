@@ -2291,7 +2291,9 @@ which had kept half a millimetre of head): `_FoamHeight` 0, `_FoamHeightAgit` 0,
 keeps clear of it), `_FoamWidthAgit` 0, `_FoamCling` 0, `_FoamResidual` 0,
 `_Carbonation` 0, `_OpenFizz` 0, `_BubbleStrength` 0, `_Sediment` 0, `_Turbidity` 0.
 What is left is the pour, its meniscus and its ripple, which is what a glass of
-whisky has.
+whisky has. The colours are long transmit distances and low scatter, because a
+spirit is clear: light crosses the whole bottle and comes out coloured, it does not
+milk.
 
 Zero was not enough on its own. The wall band above the live line was drawn a full
 head THICK whatever the head was (the thickness only ever varied below the still
@@ -2303,7 +2305,7 @@ bottle is untouched. Where it is 0 the same wall gets a FILM instead: the glass 
 slosh reached stays wet and drains back in streaks, the legs of a swirled whisky.
 Transparent, so the pour behind it shows through tinted a shade, a sheen where the
 film faces the light, streaked by the bubble noise read through the wall unwrap
-stretched along the bottle. It drains on its own clock: `_LegsDrain` (3 per second)
+stretched along the bottle. It drains on its own clock: `_LegsDrain`
 off the last agitation stamp, with the wet mark receding toward the line as it goes,
 because the slosh envelope it sits under is kept up by every twitch of the hand and
 was far too slow a clock for it. The residue lace was the last foam standing: its
@@ -2329,8 +2331,8 @@ run to the far wall with `VesselExit`, that exit is projected into the grab and 
 sample handed to `LiquidRadiance` as the backdrop, so the pour's depth still tints it;
 from below, the ray refracted out through the surface is run through the air pocket
 to the glass and the grab sampled there, the room beyond rather than the baked probe.
-Mirrors and `_SeeThrough` 0 keep the cube. `_LegsDrain` defaults to 4 per second; it
-is the "Legs Drain Rate" slider on each still liquid's material.
+Mirrors and `_SeeThrough` 0 keep the cube. `_LegsDrain` defaults to 4 per second and the
+non-beers carry 6; it is the "Legs Drain Rate" slider on each liquid's material.
 
 A clear spirit is CLEAR: the whiskies had inherited the malt's scatter density and side
 light, and in-scatter at that strength against a bright sky reads as oil. They run at
@@ -2349,9 +2351,16 @@ And the last dark thing on a clear flask: the far wall ABOVE the liquid line. Th
 strip of the far glass belongs to the foam band, and behind whatever the band leaves
 uncovered the surface pass painted `_ColorDeep`, which a beer never shows through its
 head and a still spirit shows as an opaque bar along its surface. The far wall takes
-the see-through backdrop there now, unconditionally, the way the residue already did. The colours are long transmit distances and low scatter, because a
-spirit is clear: light crosses the whole bottle and comes out coloured, it does not
-milk.
+the see-through backdrop there now, unconditionally, the way the residue already did.
+
+The film's streaks run down GRAVITY, whichever way the bottle is held: they are read
+in a wall frame of the horizontal tangent and the still up, not the bottle's own
+unwrap, which ran the legs sideways along a bottle on its side. And the wet mark is
+the whole band top, the slosh envelope plus the splash the agitation throws up
+(`_FoamCling`, 30 mm on the still spirits, ragged by the wall noise), so a shake
+straight along the axis, which sloshes nothing, wets the wall too. Knobs: `_LegsDrain`
+(how fast it goes), `_FoamCling` (how far up a shake splashes), and in the film block
+of the body pass the streak scale (`_FoamTexScale * 0.6`) and threshold (0.34).
 
 Four whiskies on four shapes of their own, all worn, corked, real sizes, with a FRONT
 label rather than a band (the paper stops at the sides, `paper_u`, and the artwork
