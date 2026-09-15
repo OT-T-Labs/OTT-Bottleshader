@@ -96,7 +96,7 @@ Material:
     - _FoamBump: 2.5
     - _FoamBumpLight: 1
     - _FoamBumpStep: 0.0006
-    - _FoamCling: 0
+    - _FoamCling: 0.03
     - _FoamClingDrain: 4
     - _FoamClingLag: 1.5
     - _FoamCluster: 0.7

@@ -1766,20 +1766,28 @@ Shader "OTT Labs/Bottle Liquid PC"
                 // A still spirit leaves no head on the glass; it leaves a FILM. The
                 // wall the slosh reached stays wet and drains back in streaks, the
                 // legs of a swirled whisky: transparent, the pour behind it tinted
-                // a shade, a sheen where the film faces the light, read through the
-                // wall unwrap stretched along the bottle so it runs rather than
-                // sits, and gone with the envelope it rode up on.
+                // a shade, a sheen where the film faces the light, streaked DOWN
+                // GRAVITY whichever way the bottle is held (a wall frame of the
+                // horizontal tangent and the still up, not the bottle's own unwrap,
+                // which ran the legs sideways on a bottle on its side), and gone
+                // on its own clock.
                 if (headGate < 0.999 && !oldOnly)
                 {
-                    half  legsNz = tex2Dlod(_BubbleTex,
-                                   float4(FoamUVWall(qF, nF, _FoamTexScale * 0.09) * float2(1.0, 0.12), 0, 2)).g;
-                    half  legs = saturate((legsNz - 0.30) * 2.5);
+                    float3 tL = cross(upS, nF);
+                    tL = (dot(tL, tL) > 1e-6) ? normalize(tL) : float3(1, 0, 0);
+                    // centimetre streaks, eight times longer than wide
+                    float2 legsUV = float2(dot(qF, tL), dot(qF, upS) * 0.12) * _FoamTexScale * 0.6;
+                    half  legsNz = tex2Dlod(_BubbleTex, float4(legsUV, 0, 2)).g;
+                    half  legs = saturate((legsNz - 0.34) * 2.5);
                     // the film drains on its own clock, from the last shake, and
                     // its wet mark recedes toward the line as it goes: the slosh
                     // envelope it sits under is kept up by every twitch of the hand
                     float agEp  = UNITY_ACCESS_INSTANCED_PROP(Props, _AgitationEpoch);
                     half  drainL = (agEp >= 0 && _Time.y >= agEp) ? exp(-_LegsDrain * (_Time.y - agEp)) : 0.0;
-                    half  topL   = i.still.y * drainL;
+                    // the wet mark is the whole band top: the slosh envelope plus
+                    // the splash the agitation threw up (_FoamCling), so a shake
+                    // straight along the axis, which sloshes nothing, wets the wall too
+                    half  topL   = max(bandTop, 0.0) * drainL;
                     half  film = (1.0 - headGate) * foam * FoamFreshGate() * legs * drainL
                                * (1.0 - smoothstep(max(topL - 0.002, 0.0), topL + 1e-4, hStill));
                     half3 tintF = lerp(half3(1, 1, 1), _TransmitColor.rgb, 0.3);
