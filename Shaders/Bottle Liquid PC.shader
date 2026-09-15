@@ -145,6 +145,8 @@ Shader "OTT Labs/Bottle Liquid PC"
         _FoamCling      ("Foam Cling Above Line (object units)", Range(0, 0.08)) = 0.03
         _FoamDrip       ("Foam Drip Raggedness", Range(0, 1)) = 0.35
         _LegsDrain      ("Legs Drain Rate (1/s; the film of a still spirit)", Range(0.2, 10)) = 4
+        _LegsTint       ("Legs Film Tint (how much of the pour's colour the film carries)", Range(0, 1)) = 0.12
+        _LegsSheen      ("Legs Film Sheen (grazing reflection of the wet film)", Range(0, 1)) = 0.15
         _FoamLightInfluence ("Foam Light Influence (0 = own colour)", Range(0, 1)) = 0.55
         _FoamHeight     ("Head Height above the waterline (m)", Range(0, 0.06)) = 0.006
         _FoamHeightAgit ("Head Height Agitation Bonus (m)", Range(0, 0.08)) = 0.02
@@ -287,6 +289,7 @@ Shader "OTT Labs/Bottle Liquid PC"
         float _FoamMoundScale, _FoamDome;
         float _FoamBreakup;
         float _FoamCling, _FoamDrip, _FoamResidueThick, _FoamResidueLace, _LegsDrain;
+        float _LegsTint, _LegsSheen;
         float4 _FoamKeyDir;
         float _FoamKey, _FoamSceneLight;
         float _BubbleScale, _BubbleRise, _BubbleStrength;
@@ -1184,9 +1187,26 @@ Shader "OTT Labs/Bottle Liquid PC"
             float3 rdO = normalize(mul((float3x3)unity_WorldToObject, rdW));
             float  C   = VesselExit(pO, rdO) * objScale;
 
-            float d0 = max(dP - dot(nW, pW), 0);
+            float d0raw = dP - dot(nW, pW);
+            float d0 = max(d0raw, 0);
             float dn = dot(nW, rdW);
-            if (dn > 1e-5) C = min(C, d0 / dn);
+            if (d0raw >= 0)
+            {
+                if (dn > 1e-5) C = min(C, d0raw / dn);
+            }
+            else
+            {
+                // The point is on the wall ABOVE the pour: the band the slosh
+                // wetted, or the dip it left. The ray is in air there, and it is
+                // in the liquid only from where it crosses the plane going down
+                // to where it leaves the vessel. Taken from the wall point for the
+                // whole vessel chord, which is what this did, every ray that ran
+                // level or upward shaded the air gap as a full column of pour, so
+                // a bottle on its side wore liquid-coloured curd standing above
+                // its line up to the band top, coming and going with the slosh.
+                if (dn >= -1e-5) C = 0;
+                else             C = max(C - d0raw / dn, 0);
+            }
 
             // Sampled at the shaded point, NOT at the chord midpoint. The midpoint
             // slides along the ray as the view turns, so the murk swims about and
@@ -1889,8 +1909,11 @@ Shader "OTT Labs/Bottle Liquid PC"
                     half  topL   = max(bandTop, 0.0) * drainL;
                     half  film = (1.0 - headGate) * foam * FoamFreshGate() * legs * drainL
                                * (1.0 - smoothstep(max(topL - 0.002, 0.0), topL + 1e-4, hStill));
-                    half3 tintF = lerp(half3(1, 1, 1), _TransmitColor.rgb, 0.3);
-                    half  sheen = pow(1.0 - saturate(dot(N, V)), 3.0) * 0.4;
+                    // a film, not a layer: a few hundredths of a millimetre of
+                    // spirit on the glass tints what is behind it barely and shows
+                    // mostly as a sheen where it faces the light
+                    half3 tintF = lerp(half3(1, 1, 1), _TransmitColor.rgb, _LegsTint);
+                    half  sheen = pow(1.0 - saturate(dot(N, V)), 3.0) * _LegsSheen;
                     col = lerp(col, body * tintF + refl * sheen, film);
                 }
             }

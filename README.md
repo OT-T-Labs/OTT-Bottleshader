@@ -2495,8 +2495,23 @@ unwrap, which ran the legs sideways along a bottle on its side. And the wet mark
 the whole band top, the slosh envelope plus the splash the agitation throws up
 (`_FoamCling`, 30 mm on the still spirits, ragged by the wall noise), so a shake
 straight along the axis, which sloshes nothing, wets the wall too. Knobs: `_LegsDrain`
-(how fast it goes), `_FoamCling` (how far up a shake splashes), and in the film block
-of the body pass the streak scale (`_FoamTexScale * 0.6`) and threshold (0.34).
+(how fast it goes), `_FoamCling` (how far up a shake splashes), `_LegsTint` (how much
+of the pour's colour the film carries, 0.12) and `_LegsSheen` (its grazing reflection,
+0.15), and in the film block of the body pass the streak scale (`_FoamTexScale * 0.6`)
+and threshold (0.34). The film is thin on purpose: a few hundredths of a millimetre of
+spirit on the glass, so it barely tints what is behind it and reads mostly as a sheen.
+
+**The band above the line was shaded as a full column of pour.** The wall between the
+live line and the band top is drawn by the body pass, and its transport took the chord
+from the wall point for the whole vessel: right for a point under the liquid, but a
+point above it is in AIR, and the ray is in the liquid only from where it crosses the
+plane going down. Every ray that ran level or slightly upward, which is most of them
+on a bottle lying on its side seen from beside it, therefore painted the air gap as
+liquid up to the curd-shaped band top: liquid-coloured blobs standing above the line
+of a shaken whisky, coming and going with each swing. `LiquidRadiance` now starts the
+chord at the plane crossing for a point above the pour and takes no chord at all when
+the ray never comes down to it, so the band shows the room, or the pour behind the gap,
+with the film over it.
 
 Four whiskies on four shapes of their own, all worn, corked, real sizes, with a FRONT
 label rather than a band (the paper stops at the sides, `paper_u`, and the artwork
