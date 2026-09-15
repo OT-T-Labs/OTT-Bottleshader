@@ -81,6 +81,7 @@ Shader "OTT Labs/Bottle Liquid PC"
         _RefractMip   ("Refraction Blur (cube mip)", Range(0, 7)) = 3
         _FresnelPower ("Fresnel Power", Range(0.5, 8)) = 4
         _ReflectStrength ("Reflection Strength", Range(0, 1)) = 0.3
+        [ToggleUI] _EnvProbe ("Environment from the Reflection Probe (off = the cube below)", Float) = 0
         [NoScaleOffset] _EnvCube ("Environment Cube", Cube) = "" {}
 
         [Header(Triplanar)]
@@ -247,6 +248,7 @@ Shader "OTT Labs/Bottle Liquid PC"
             "RenderType"      = "TransparentCutout"
             "IgnoreProjector" = "True"
             "DisableBatching" = "True"   // object-space cavity + fill math per object
+            "VRCFallback"     = "Hidden"  // avatars: with the shader blocked by safety settings draw nothing, not a white blob
         }
         LOD 200
 
@@ -302,6 +304,26 @@ Shader "OTT Labs/Bottle Liquid PC"
         float _Bloom, _BloomIntensity;
         float _SeeThrough, _SeeThroughRefract;
         samplerCUBE _EnvCube;
+        float _EnvProbe;
+        // The environment cube, or the reflection probe the renderer is lit by when
+        // _EnvProbe is on. A world's own probe is what its bottles should be seeing
+        // anyway, and an avatar has no cubemap of the world to assign at all, so this
+        // is what the avatar materials use: unity_SpecCube0 is the probe blend Unity
+        // hands every renderer, decoded through that probe's HDR settings. A uniform
+        // branch, so the cost is one sample either way.
+        half3 EnvCube (float3 dir, float mip)
+        {
+            half3 env;
+            UNITY_BRANCH
+            if (_EnvProbe > 0.5)
+            {
+                half4 c = UNITY_SAMPLE_TEXCUBE_LOD(unity_SpecCube0, dir, mip);
+                env = DecodeHDR(c, unity_SpecCube0_HDR);
+            }
+            else env = texCUBElod(_EnvCube, float4(dir, mip)).rgb;
+            return env;
+        }
+
         UNITY_DECLARE_SCREENSPACE_TEXTURE(_GrabTexture);
 
         // center-eye position (shadertrixx, d4rkpl4y3r): both eyes must agree on
@@ -738,7 +760,7 @@ Shader "OTT Labs/Bottle Liquid PC"
 
         half3 SurfaceLight (float3 nW)
         {
-            return texCUBElod(_EnvCube, float4(nW, 6)).rgb * _SurfaceLight.rgb + GlowLight() * 0.5;
+            return EnvCube(nW, 6) * _SurfaceLight.rgb + GlowLight() * 0.5;
         }
 
         // Foam takes its own, SHARPER fetch. SurfaceLight reads mip 6, which is so
@@ -747,7 +769,7 @@ Shader "OTT Labs/Bottle Liquid PC"
         // on the curved wall and vanished on the flat top.
         half3 FoamLight (float3 nW)
         {
-            return texCUBElod(_EnvCube, float4(nW, _FoamLightMip)).rgb * _SurfaceLight.rgb;
+            return EnvCube(nW, _FoamLightMip) * _SurfaceLight.rgb;
         }
 
         // The head under the sky it is actually in. The cube is baked and fixed,
@@ -1522,7 +1544,7 @@ Shader "OTT Labs/Bottle Liquid PC"
             }
             else
             {
-                seen = texCUBElod(_EnvCube, float4(refract(rd, N, _RefractEta), _RefractMip)).rgb;
+                seen = EnvCube(refract(rd, N, _RefractEta), _RefractMip);
             }
             // Looking UP through the pour, what lies beyond it is not the world
             // behind the bottle: it is the UNDERSIDE of the head. The transport
@@ -1697,7 +1719,7 @@ Shader "OTT Labs/Bottle Liquid PC"
             body += spec * _BubbleGlint * fizz * _BubbleStrength * lightIn;
 
             half fres = pow(1 - saturate(dot(N, V)), _FresnelPower);
-            half3 refl = texCUBElod(_EnvCube, float4(reflect(-V, N), _RefractMip * 0.5)).rgb;
+            half3 refl = EnvCube(reflect(-V, N), _RefractMip * 0.5);
             if (_Bloom > 0.5) refl *= _BloomIntensity;
             body += refl * fres * _ReflectStrength * (oldOnly ? 0.0 : 1.0);
 
@@ -1982,7 +2004,7 @@ Shader "OTT Labs/Bottle Liquid PC"
                     g += i.envA.y * cos(_ImpulseK * wallDist) * rdirW.xz * _ImpulseStrength;
                     float3 nS = normalize(nW + float3(g.x, 0, g.y));
 
-                    half3 refl = texCUBElod(_EnvCube, float4(reflect(rd, nS), _RefractMip * 0.5)).rgb;
+                    half3 refl = EnvCube(reflect(rd, nS), _RefractMip * 0.5);
                     if (_Bloom > 0.5) refl *= _BloomIntensity;
 
                     half F = _SurfaceF0 + (1 - _SurfaceF0) * pow(1 - saturate(dot(nS, -rd)), 5);
@@ -2019,7 +2041,7 @@ Shader "OTT Labs/Bottle Liquid PC"
                             }
                             else
                             {
-                                col = texCUBElod(_EnvCube, float4(rdOutN, _RefractMip * 0.5)).rgb;
+                                col = EnvCube(rdOutN, _RefractMip * 0.5);
                                 if (_Bloom > 0.5) col *= _BloomIntensity;
                             }
                         }
@@ -2046,7 +2068,7 @@ Shader "OTT Labs/Bottle Liquid PC"
                         float2 guvD = saturate(lerp(suvD, (espD.w > 1e-4) ? espD.xy / espD.w : suvD, _SeeThroughRefract));
                         half3 backD = (_SeeThrough > 0.5 && _VRChatMirrorMode == 0)
                                     ? UNITY_SAMPLE_SCREENSPACE_TEXTURE(_GrabTexture, guvD).rgb
-                                    : texCUBElod(_EnvCube, float4(rdIn, _RefractMip)).rgb;
+                                    : EnvCube(rdIn, _RefractMip);
                         half3 below = LiquidRadiance(pSh - nW * 1e-4, rdIn, nW, dP, i.envA.z, backD, lightIn);
                         col = lerp(below, refl, saturate(F * _SurfaceGloss));
                     }
@@ -2228,7 +2250,7 @@ Shader "OTT Labs/Bottle Liquid PC"
                             }
                             else
                             {
-                                backW = texCUBElod(_EnvCube, float4(rd, _RefractMip)).rgb;
+                                backW = EnvCube(rd, _RefractMip);
                             }
                         }
                         col = fv.rgb + backW * (1 - fv.a);

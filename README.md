@@ -2430,8 +2430,8 @@ world are instances of these prefabs, and the new rig rows were instantiated fro
 
 One outward reference: the materials point `_EnvCube` at this world's baked reflection
 probe (`Cyrus Construct/ReflectionProbe-0.exr`). In another world, assign that world's
-probe or any cubemap on both materials of a pair, or mirrors and the foam's key light go
-black. The older `Testing/Rig/*.prefab` assets still carry Manual sync on their roots
+probe or any cubemap on both materials of a pair, or turn on `_EnvProbe` (see Avatars), or
+mirrors and the foam's key light go black. The older `Testing/Rig/*.prefab` assets still carry Manual sync on their roots
 from before the driver moved to `NoVariableSync`; instances of those need `_syncMethod`
 set to Continuous, the `Prefabs/` ones do not.
 
@@ -2473,12 +2473,44 @@ V clamp.
 The `Liquids` folder is its own git repository and a VPM package,
 `de.ott-labs.ott-bottleshader` (OTT-Labs/OTT-Bottleshader on git.ott-labs.de), pulled
 into this world as a submodule at `Assets/OTT Labs/Liquids` like the other OTT Labs
-packages. It depends on `com.vrchat.worlds` (the driver is UdonSharp) and on nothing
-else: the fonts the generator prints with ship in `Textures/Fonts` (OFL), the Python
+packages. It declares no VPM dependency (since 1.1.0; see Avatars for how the UdonSharp
+driver gets by without one): the fonts the generator prints with ship in `Textures/Fonts` (OFL), the Python
 side needs Pillow and numpy. Release like the siblings: bump `version` in
 `package.json`, commit, tag `vX.Y.Z`, push the tag; the Forgejo workflow builds the zip,
 creates the release and uploads to the `ott-labs` bucket, and the OTT Labs listing picks
 it up on its hourly sync.
+
+## Avatars
+
+Since 1.1.0 the package installs in an avatar project: it declares no VPM dependency any
+more, and the three UdonSharp scripts in `Udon/` are wrapped in `#if UDONSHARP`, a
+scripting define the Worlds SDK adds to the project and the Avatars SDK does not, so
+they compile to nothing there and the shaders, meshes, textures and materials are all
+usable. The `Udon/*.asset` program assets and the world prefabs show missing scripts in
+an avatar project, which is harmless. Two shader features exist for it:
+
+- `_EnvProbe` (both shaders): on, the shaders sample `unity_SpecCube0`, the reflection
+  probe the renderer is lit by, decoded with that probe's HDR settings, instead of
+  `_EnvCube`. An avatar has no cubemap of the world it will stand in, and a world's own
+  probe is what its bottles should be seeing anyway; the world materials keep `_EnvCube`
+  (the baked probe) because the probe blend a moving pickup gets is not always the room
+  it is in. One `UNITY_BRANCH` on a material float, one sample either way.
+- `VRCFallback = Hidden` in both SubShaders' tags: with the shader blocked by a viewer's
+  safety settings, VRChat draws nothing rather than the Standard fallback it would pick
+  from the RenderType, which for these materials is a white blob. Worlds ignore the tag.
+
+Nothing on an avatar can stamp an epoch, so the script-driven state runs in a **direct
+mode** there: `_AgitationEpoch` 0 and `_AgitationDecay` 0 make `AgitationNow()` hand back
+`_AgitationAmp` unchanged (the epoch test passes from the first frame, the decay is
+`exp(0)`), `_FizzSettle` 0 does the same for `Fizz()`, and `_FoamSettle` 0 switches the
+head's settling envelope off (nothing would ever restamp it). An animator then drives
+`_AgitationAmp` directly (a PhysBone accelerometer for shaking, a clip for the pop on
+opening), `_Fill` from a radial, `_Opened` and `_CapOff` from a toggle. The slosh has no
+such mode: its state is an oscillator advanced from its epoch, and nothing on an avatar
+produces the two-axis slope that would feed a direct one (a PhysBone gives an angle, not a
+direction), so an avatar bottle's surface follows gravity instantly. The VRCFury prefabs
+that do all this are the sibling package `de.ott-labs.ott-bottleshader-avatar`
+(OTT-Labs/OTT-Bottleshader-Avatar), which depends on this one.
 
 ## Setup
 

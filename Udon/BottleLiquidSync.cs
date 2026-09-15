@@ -1,3 +1,7 @@
+// UDONSHARP is a scripting define the VRChat Worlds SDK adds to the project; the
+// Avatars SDK does not, so this file compiles to nothing in an avatar project and the
+// shaders, meshes and materials of the package stay usable there (see README, Avatars).
+#if UDONSHARP
 using UdonSharp;
 using UnityEngine;
 using VRC.SDKBase;
@@ -76,3 +80,4 @@ public class BottleLiquidSync : UdonSharpBehaviour
         }
     }
 }
+#endif

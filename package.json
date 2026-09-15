@@ -1,16 +1,14 @@
 {
   "name": "de.ott-labs.ott-bottleshader",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "displayName": "OTT Bottle Shader",
-  "description": "Half-Life:Alyx style liquid in a bottle for VRChat worlds (PC, built-in RP): plane-clipped sloshing pour with head, carbonation, wall bubbles and glow, a fresnel glass shader with refraction, label, cork, cap and wear, an UdonSharp pickup driver with networked fill and opened state, nine worn bottle prefabs, and the Python generators for the label, wear and bubble maps including a GIMP template for labels of your own.",
+  "description": "Half-Life:Alyx style liquid in a bottle for VRChat worlds and avatars (PC, built-in RP): plane-clipped sloshing pour with head, carbonation, wall bubbles and glow, a fresnel glass shader with refraction, label, cork, cap and wear, an UdonSharp pickup driver with networked fill and opened state, nine worn bottle prefabs, and the Python generators for the label, wear and bubble maps including a GIMP template for labels of your own.",
   "unity": "2022.3",
   "license": "MIT",
   "author": {
     "name": "OT&T Labs",
     "url": "https://ott-labs.de"
   },
-  "vpmDependencies": {
-    "com.vrchat.worlds": ">=3.10.4"
-  },
+  "vpmDependencies": {},
   "url": "https://s3.ott-labs.de/ott-labs/de.ott-labs.ott-bottleshader/1.0.0/de.ott-labs.ott-bottleshader-1.0.0.zip"
 }

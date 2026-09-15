@@ -59,6 +59,7 @@ Shader "OTT Labs/Bottle Glass PC"
         _GlassIOR        ("Glass Refractive Index (glass 1.52, water 1.33)", Range(1, 2.2)) = 1.52
         _ReflectStrength ("Reflection Strength", Range(0, 2)) = 0.7
         _ReflectMip      ("Reflection Blur (cube mip)", Range(0, 7)) = 1
+        [ToggleUI] _EnvProbe ("Environment from the Reflection Probe (off = the cube below)", Float) = 0
         [NoScaleOffset] _EnvCube ("Environment Cube", Cube) = "" {}
         [ToggleUI] _GrabRefraction ("Screen Refraction (off = cubemap only)", Float) = 1
         _RefractStrength ("Refraction (0 straight, 1 full lens)", Range(0, 1)) = 0.7
@@ -189,6 +190,7 @@ Shader "OTT Labs/Bottle Glass PC"
             "RenderType"      = "Transparent"
             "IgnoreProjector" = "True"
             "DisableBatching" = "True"   // object-space projection per object
+            "VRCFallback"     = "Hidden"  // avatars: with the shader blocked by safety settings draw nothing, not a white blob
         }
         LOD 200
 
@@ -260,6 +262,26 @@ Shader "OTT Labs/Bottle Glass PC"
             float _LabelLightInfluence, _LabelRotate;
             float4 _ProjectY;
             samplerCUBE _EnvCube;
+        float _EnvProbe;
+        // The environment cube, or the reflection probe the renderer is lit by when
+        // _EnvProbe is on. A world's own probe is what its bottles should be seeing
+        // anyway, and an avatar has no cubemap of the world to assign at all, so this
+        // is what the avatar materials use: unity_SpecCube0 is the probe blend Unity
+        // hands every renderer, decoded through that probe's HDR settings. A uniform
+        // branch, so the cost is one sample either way.
+        half3 EnvCube (float3 dir, float mip)
+        {
+            half3 env;
+            UNITY_BRANCH
+            if (_EnvProbe > 0.5)
+            {
+                half4 c = UNITY_SAMPLE_TEXCUBE_LOD(unity_SpecCube0, dir, mip);
+                env = DecodeHDR(c, unity_SpecCube0_HDR);
+            }
+            else env = texCUBElod(_EnvCube, float4(dir, mip)).rgb;
+            return env;
+        }
+
             sampler2D _LabelTex, _BumpMap, _WearTex;
             UNITY_DECLARE_SCREENSPACE_TEXTURE(_GrabTexture);
             uniform float _VRChatMirrorMode;
@@ -493,7 +515,7 @@ Shader "OTT Labs/Bottle Glass PC"
                                     + smudge   * _WearRoughMix.y
                                     + scratch  * _WearRoughMix.z);
                 half reflMip = min(_ReflectMip + rough * _WearRough, 7.0);
-                half3 refl = texCUBElod(_EnvCube, float4(reflect(-V, Np), reflMip)).rgb;
+                half3 refl = EnvCube(reflect(-V, Np), reflMip);
                 refl *= lerp(1.0, 0.25, wear);   // grime kills the mirror too
                 if (_Bloom > 0.5) refl *= _BloomIntensity;
 
@@ -688,7 +710,7 @@ Shader "OTT Labs/Bottle Glass PC"
                     // outside. Scattering toward the ambient the surface already sees
                     // stands in for a blurred grab; a real blur would want mips the
                     // GrabPass does not have.
-                    half3 haze = texCUBElod(_EnvCube, float4(Np, _SmudgeHaze)).rgb;
+                    half3 haze = EnvCube(Np, _SmudgeHaze);
                     if (_Bloom > 0.5) haze *= _BloomIntensity;
                     // a scuff frosts the glass along its groove as well as catching
                     // light, so it costs transmission the same way a smudge does
@@ -702,7 +724,7 @@ Shader "OTT Labs/Bottle Glass PC"
                     // trench and flares far past the surrounding glass, which no
                     // normal perturbation on a 4 percent fresnel will ever do.
                     glass += scratch * _ScratchGlint
-                           * texCUBElod(_EnvCube, float4(reflect(-V, Np), 1.0)).rgb;
+                           * EnvCube(reflect(-V, Np), 1.0);
                     // Composited, not blended. Blending leaves the refracted image
                     // at whatever alpha the glass happens to have, about a quarter,
                     // and a quarter-strength refraction is no refraction at all. The
@@ -737,7 +759,7 @@ Shader "OTT Labs/Bottle Glass PC"
                     half ck = tex2Dgrad(_WearTex, uv * float2(9.0, 26.0),
                                         dx * float2(9.0, 26.0),
                                         dy * float2(9.0, 26.0)).r;
-                    half3 ckAmb = texCUBElod(_EnvCube, float4(Np, 4)).rgb;
+                    half3 ckAmb = EnvCube(Np, 4);
                     // diffuse and matt: it takes the probe along its own normal and
                     // turns away at the silhouette like any cylinder, and it gets none
                     // of the glass's mirror - that is added back over the top
@@ -753,7 +775,7 @@ Shader "OTT Labs/Bottle Glass PC"
                 // printed paper is its own colour first and lit second: taking a
                 // strongly coloured probe straight makes a cream label read as
                 // whatever the sky happens to be doing
-                half3 amb = texCUBElod(_EnvCube, float4(Np, 5)).rgb;
+                half3 amb = EnvCube(Np, 5);
                 half3 lightIn = lerp(half3(1, 1, 1), amb, _LabelLightInfluence)
                               * _LabelLight.rgb * _LabelGain;
                 half3 paper = label.rgb * lightIn + refl * fres * _LabelGloss;
@@ -877,7 +899,7 @@ Shader "OTT Labs/Bottle Glass PC"
                     float3 foilN = normalize(T * fn.x + B * fn.y + Np * fn.z);
                     half fndv = saturate(dot(foilN, V));
                     half fF = _FoilF0 + (1 - _FoilF0) * pow(1 - fndv, 5);
-                    half3 mRefl = texCUBElod(_EnvCube, float4(reflect(-V, foilN), _FoilBlur)).rgb;
+                    half3 mRefl = EnvCube(reflect(-V, foilN), _FoilBlur);
                     if (_Bloom > 0.5) mRefl *= _BloomIntensity;
                     half3 foil = _FoilColor.rgb * (mRefl * fF * _FoilGloss + amb * _FoilAmbient);
                     col = lerp(col, foil, foilMask);
@@ -918,11 +940,11 @@ Shader "OTT Labs/Bottle Glass PC"
                     half   ckT = tex2Dlod(_WearTex, float4(cuvT, 0, 1.5)).r;
                     half   ck  = lerp(ckS, ckT, smoothstep(0.6, 0.9, abs(nO.y)));
                     half   ndvC = saturate(dot(N, V));
-                    half3  ambC = texCUBElod(_EnvCube, float4(N, 4)).rgb;
+                    half3  ambC = EnvCube(N, 4);
                     half3  cork = _CorkColor.rgb * ambC * (0.55 + 0.45 * ndvC)
                                 * lerp(1.0, 0.45 + 1.1 * ck, saturate(_CorkGrain));
                     // a whisper of the probe at grazing, the sheen of a waxed cork
-                    cork += texCUBElod(_EnvCube, float4(reflect(-V, N), 6)).rgb * pow(1.0 - ndvC, 5) * 0.08;
+                    cork += EnvCube(reflect(-V, N), 6) * pow(1.0 - ndvC, 5) * 0.08;
                     if (_Bloom < 0.5) cork = saturate(cork);
                     half4 cc = half4(cork, 1);
                     UNITY_APPLY_FOG(i.fogCoord, cc);
@@ -954,8 +976,8 @@ Shader "OTT Labs/Bottle Glass PC"
 
                 half ndv = saturate(dot(Nc, V));
                 half capF = _CapF0 + (1 - _CapF0) * pow(1 - ndv, 5);
-                half3 refl = texCUBElod(_EnvCube, float4(reflect(-V, Nc), _CapBlur)).rgb;
-                half3 amb = texCUBElod(_EnvCube, float4(Nc, 5)).rgb;
+                half3 refl = EnvCube(reflect(-V, Nc), _CapBlur);
+                half3 amb = EnvCube(Nc, 5);
                 if (_Bloom > 0.5) refl *= _BloomIntensity;
                 half3 metal = _CapColor.rgb * (refl * capF * _CapGloss + amb * _CapAmbient);
                 if (_Bloom < 0.5) metal = saturate(metal);
