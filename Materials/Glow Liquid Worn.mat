@@ -88,6 +88,7 @@ Material:
     - _BubbleStrength: 1.44
     - _BubbleWhite: 0.12
     - _Carbonation: 0.7
+    - _EnvProbe: 0
     - _Fill: 0.75
     - _FizzSettle: 0.12
     - _FoamBreak: 0.007
@@ -150,6 +151,8 @@ Material:
     - _LabelBackBlur: 1.5
     - _LabelRotate: 0
     - _LegsDrain: 6
+    - _LegsSheen: 0.15
+    - _LegsTint: 0.12
     - _MaxSlope: 0.5
     - _MeniscusGain: 0.6
     - _MeniscusWidth: 0.0015

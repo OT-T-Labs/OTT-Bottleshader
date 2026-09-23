@@ -1780,7 +1780,11 @@ to front is what an alpha-blended two-sided vessel needs.
 Back faces arrive with their normal pointing away, which reads as pure grazing angle
 and mirrors the sky at full strength, so `VFACE` flips them back toward the viewer in
 both passes. Seeing the reverse of the far label faintly through the neck is not a
-bug, it is what a real bottle does; the pour occludes it below the waterline.
+bug, it is what a real bottle does. On the grab path, though, none of the far pass
+reaches the eye: the near pass composites the grab at alpha 1, and that grab was taken
+before either glass pass. The reverse of the far label you do see, through the pour and
+through the air above it, is drawn by the pour (see "The far wall's LABEL"
+under Tuning).
 
 ## Glass and liquid are coupled
 
@@ -2876,22 +2880,32 @@ the refilled level, no errors.
   bottle blinks dark as it moves. Only something you could get your head inside can
   be looked at from within. A dark flicker tied to how CLOSE the bottle is, rather
   than to the frame, is this and not the GrabPass.
-- The far wall's LABEL is painted by the pour, not by the glass. The label is opaque
-  paper, but the glass draws its far pass after the pour has written depth, so it is
-  ZTested away wherever the pour covers it, and the pour's grab is taken before any
-  of the glass - so left alone the beer shows whatever is standing BEHIND the bottle
-  straight through the print. The body pass therefore samples `_LabelTex` at the
-  point where the refracted ray LEAVES the pour, on the same cylindrical projection
-  the glass uses, and puts the back of the paper there as the backdrop the transport
-  then absorbs. It is dim (`_LabelBack`, what the sheet transmits) and it carries the
-  print, because a thin sheet transmits through the ink too. The mirroring comes for
-  free: the exit is on the far side, so the projection hands back that side's u.
-  Three details are not optional. The mip is EXPLICIT (`_LabelBackBlur`) because the
-  exit point jumps between neighbouring pixels wherever the chord does and `atan2`
-  wraps at the back, so gradients here pick the smallest mip and smear the seam - and
-  a little blur is wanted anyway for print seen through a couple of centimetres of
-  beer. The `side` mask keeps it off chords that end on the floor or the surface,
-  where there is no label. And `_LabelTex` / `_LabelRotate` / `_ProjectY` are mirrored
+- The far wall's LABEL is painted by the pour, not by the glass, above the line as
+  well as through it. The label is opaque paper, but the glass draws its far pass
+  after the pour has written depth, so it is ZTested away wherever the pour covers
+  it, and on the grab path the near pass REPLACES the grab at alpha 1, a grab taken
+  before either glass pass, so nothing the far pass draws ever reaches the eye; the
+  pour's own grab was taken before any of the glass. Left alone, the beer showed
+  whatever stood BEHIND the bottle straight through the print, and the empty part of
+  the bottle showed no label at all: seen from the back, the print was there through
+  the pour and gone above the line. `FarLabel` therefore samples `_LabelTex` at the
+  point where the ray LEAVES the cavity, on the same cylindrical projection the glass
+  uses, and puts the back of the paper there: in the body pass at the exit of the
+  refracted chord, as the backdrop the transport then absorbs; in the surface pass on
+  the far wall, under the head's far side and its residue, and on the BARE far wall
+  above the band, which used to be clipped whole and is now kept wherever the paper
+  covers (the rest still clips, so the room there stays the glass near pass's own,
+  newer grab); at the exit of the ray refracted down through the disc; and at the
+  exit of the ray refracted up out of the surface from below. It is dim
+  (`_LabelBack`, what the sheet transmits) and it carries the print, because a thin
+  sheet transmits through the ink too. The mirroring comes for free: the exit is on
+  the far side, so the projection hands back that side's u. Three details are not
+  optional. The mip is EXPLICIT (`_LabelBackBlur`) because the exit point jumps
+  between neighbouring pixels wherever the chord does and `atan2` wraps at the back,
+  so gradients here pick the smallest mip and smear the seam - and a little blur is
+  wanted anyway for print seen through a couple of centimetres of beer. The `side`
+  mask keeps it off exits on the floor or the mouth, where there is no label. And
+  `_LabelTex` / `_LabelRotate` / `_ProjectY` are mirrored
   onto the pour from the GLASS material by the driver at init, so the two can never
   disagree about which print it is or where it is wrapped; the values on the liquid
   material are only there for the edit-mode preview.

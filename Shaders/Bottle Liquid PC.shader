@@ -809,6 +809,29 @@ Shader "OTT Labs/Bottle Liquid PC"
             return EnvCube(nW, 6) * _SurfaceLight.rgb + GlowLight() * 0.5;
         }
 
+        // The back of the far wall's label at a point where a ray leaves the cavity,
+        // and how much of it covers there. Nothing but the pour can put it in the
+        // picture: the glass draws its far pass after the pour has written depth,
+        // and its near pass REPLACES the grab, which was taken before either, so
+        // whatever the far glass draws never reaches the eye - through the pour or
+        // through the air above it alike. The sheet is dim (_LabelBack, what paper
+        // transmits), still carries the print, and comes out mirrored on its own
+        // because the exit is on the far side. The mip is explicit: the exit jumps
+        // between neighbouring pixels wherever the chord does and atan2 wraps at
+        // the back, so gradients would pick the smallest mip and smear the seam.
+        // `side` keeps it off the floor and the mouth, where there is no label.
+        half3 FarLabel (float3 exitOs, half3 lightIn, out half w)
+        {
+            float2 luv;
+            luv.x = atan2(exitOs.z, exitOs.x) * 0.15915494 + 0.5
+                  + _LabelRotate * (1.0 / 360.0);
+            luv.y = (exitOs.y - _ProjectY.x) / max(_ProjectY.y - _ProjectY.x, 1e-4);
+            half4 lab  = tex2Dlod(_LabelTex, float4(luv, 0, _LabelBackBlur));
+            half  side = smoothstep(0.80, 0.96, VesselRho(exitOs));
+            w = lab.a * side;
+            return lab.rgb * lightIn * _LabelBack;
+        }
+
         // Foam takes its own, SHARPER fetch. SurfaceLight reads mip 6, which is so
         // blurred that it is very nearly a constant over direction: perturbing a
         // normal against it changes almost nothing, which is why lump relief showed
@@ -1573,32 +1596,11 @@ Shader "OTT Labs/Bottle Liquid PC"
                                       + bn.xy * (_BubbleRefract * cov * fizz * lensRes));
                 seen = UNITY_SAMPLE_SCREENSPACE_TEXTURE(_GrabTexture, guv).rgb;
 
-                // The far wall's label is OPAQUE PAPER, and nothing else is going to
-                // put it there. The glass draws its far pass AFTER the pour has
-                // written depth, so it is ZTested away wherever the pour covers it,
-                // and this grab was taken before any of the glass anyway - so left
-                // alone the beer shows whatever is standing BEHIND the bottle
-                // straight through the print. Stand the back of the paper up at the
-                // point where the ray leaves the pour instead. It is dim, because
-                // what reaches the inside is only what the sheet transmits, and it
-                // still carries the print, because a thin sheet transmits through
-                // the ink too. It comes out mirrored on its own: the exit is on the
-                // far side, so the projection hands back that side's u.
-                float3 exitOs = mul(unity_WorldToObject, float4(exitW, 1)).xyz;
-                float2 luv;
-                luv.x = atan2(exitOs.z, exitOs.x) * 0.15915494 + 0.5
-                      + _LabelRotate * (1.0 / 360.0);
-                luv.y = (exitOs.y - _ProjectY.x) / max(_ProjectY.y - _ProjectY.x, 1e-4);
-                // An explicit mip, not gradients: the exit point jumps between
-                // neighbouring pixels wherever the chord does, and atan2 wraps at
-                // the back, so derivatives here pick the smallest mip and smear the
-                // seam. A little blur is wanted anyway - this is print seen through
-                // a couple of centimetres of beer.
-                half4 lab = tex2Dlod(_LabelTex, float4(luv, 0, _LabelBackBlur));
-                // only where the ray really left through the SIDE wall: a chord that
-                // ends on the floor or the surface has no label on it
-                half side = smoothstep(0.80, 0.96, VesselRho(exitOs));
-                seen = lerp(seen, lab.rgb * lightIn * _LabelBack, lab.a * side);
+                // the back of the far wall's label, where the ray leaves the pour
+                half  labB;
+                half3 paperB = FarLabel(mul(unity_WorldToObject, float4(exitW, 1)).xyz,
+                                        lightIn, labB);
+                seen = lerp(seen, paperB, labB);
             }
             else
             {
@@ -2144,6 +2146,11 @@ Shader "OTT Labs/Bottle Liquid PC"
                                 col = EnvCube(rdOutN, _RefractMip * 0.5);
                                 if (_Bloom > 0.5) col *= _BloomIntensity;
                             }
+                            // the far wall's label, where the ray leaves the air pocket
+                            half  labU;
+                            half3 paperU = FarLabel(mul(unity_WorldToObject, float4(exitU, 1)).xyz,
+                                                    lightIn, labU);
+                            col = lerp(col, paperU, labU);
                         }
                         else
                         {
@@ -2158,8 +2165,9 @@ Shader "OTT Labs/Bottle Liquid PC"
                         float3 rdIn = refract(rd, nS, _RefractEta);
                         rdIn = (dot(rdIn, rdIn) > 1e-6) ? normalize(rdIn) : rd;
                         // what lies beyond the pour along the refracted ray: the far wall's
-                        // projection in the grab, the way the body pass does it. A flat deep
-                        // colour here made the surface an opaque pool floating in a clear spirit.
+                        // projection in the grab with the back of its label stood up at the
+                        // exit, the way the body pass does it. A flat deep colour here made
+                        // the surface an opaque pool floating in a clear spirit.
                         float3 pSoD = mul(unity_WorldToObject, float4(pSh, 1)).xyz;
                         float3 rdIoD = normalize(mul((float3x3)unity_WorldToObject, rdIn));
                         float3 exitD = pSh + rdIn * (VesselExit(pSoD, rdIoD) * i.envA.z);
@@ -2169,6 +2177,10 @@ Shader "OTT Labs/Bottle Liquid PC"
                         half3 backD = (_SeeThrough > 0.5 && _VRChatMirrorMode == 0)
                                     ? UNITY_SAMPLE_SCREENSPACE_TEXTURE(_GrabTexture, guvD).rgb
                                     : EnvCube(rdIn, _RefractMip);
+                        half  labD;
+                        half3 paperD = FarLabel(mul(unity_WorldToObject, float4(exitD, 1)).xyz,
+                                                lightIn, labD);
+                        backD = lerp(backD, paperD, labD);
                         half3 below = LiquidRadiance(pSh - nW * 1e-4, rdIn, nW, dP, i.envA.z, backD, lightIn);
                         col = lerp(below, refl, saturate(F * _SurfaceGloss));
                     }
@@ -2313,45 +2325,57 @@ Shader "OTT Labs/Bottle Liquid PC"
                     half   residW = FoamResidue(qW, nW2, hStillW, i.anchor.w, topW, headW,
                                                 thickW);
                     bool   residOnly = hStillW > topW;
-                    if (residOnly && residW < 0.5)
+                    bool   bareW     = residOnly && residW < 0.5;
+                    // The back of the far label, on this wall: it is the exit of every
+                    // ray crossing the air above the pour, and the glass cannot show it
+                    // (see FarLabel). Bare glass above the band used to be clipped
+                    // whole; now only where no paper is, so everywhere else the room
+                    // stays the glass near pass's own grab.
+                    half   labW;
+                    half3  paperW = FarLabel(mul(unity_WorldToObject, float4(i.wpH.xyz, 1)).xyz,
+                                             lightIn, labW);
+                    if (bareW && labW < 0.02)
                     {
                         clip(-1);
                         col = 0;
                     }
                     else
                     {
-                        float3 dOs = normalize(mul((float3x3)unity_WorldToObject, MarchDir(i.wpH.xyz, rd)));
-                        half wetW = residOnly ? _FoamWet
-                                  : _FoamWet * (1.0 - saturate(i.wpH.w / max(headW, 1e-5)));
-                        half thickBW = saturate((_FoamHeight + _FoamHeightAgit) / 0.0005);
-                        if (hStillW < 0.0)
+                        // the room behind the far glass, whatever the band leaves uncovered
+                        // (a still spirit has no band, and painting the wall above its line
+                        // in _ColorDeep drew an opaque strip along the surface of a clear
+                        // flask), with the paper over it; inside the head the shell of foam
+                        // stands in front of both
+                        half3 backW;
+                        if (_SeeThrough > 0.5 && _VRChatMirrorMode == 0)
                         {
-                            // same split as the near wall: floor ring, or the dip
-                            // of a slosh wetted from the live line
-                            half freshW = FoamFreshGate();
-                            thickBW = lerp(saturate(headW / max(_FoamHeight, 1e-5)), thickBW, freshW);
-                            wetW    = lerp(_FoamWet * 0.5, wetW, freshW);
+                            float2 suv = i.grabPos.xy / max(i.grabPos.w, 1e-4);
+                            backW = UNITY_SAMPLE_SCREENSPACE_TEXTURE(_GrabTexture, suv).rgb;
                         }
-                        half   cylW2 = FoamCylFor(nW2);
-                        half4  fv  = FoamVolume(qW, dOs, nW2, lightIn,
-                                                FoamUpFor(cylW2, upS), cylW2,
-                                                wetW, residOnly ? thickW : thickBW);
-                        // inside the head the far wall is backed by the shell of
-                        // foam; residue on an empty wall is backed by the room
-                        half3 backW = _ColorDeep.rgb * lightIn;
-                        // the room behind the far glass, whatever the band leaves uncovered:
-                        // a still spirit has no band, and painting the wall above its line
-                        // in _ColorDeep drew an opaque strip along the surface of a clear flask
+                        else
                         {
-                            if (_SeeThrough > 0.5 && _VRChatMirrorMode == 0)
+                            backW = EnvCube(rd, _RefractMip);
+                        }
+                        backW = lerp(backW, paperW, labW);
+                        half4 fv = half4(0, 0, 0, 0);
+                        if (!bareW)
+                        {
+                            float3 dOs = normalize(mul((float3x3)unity_WorldToObject, MarchDir(i.wpH.xyz, rd)));
+                            half wetW = residOnly ? _FoamWet
+                                      : _FoamWet * (1.0 - saturate(i.wpH.w / max(headW, 1e-5)));
+                            half thickBW = saturate((_FoamHeight + _FoamHeightAgit) / 0.0005);
+                            if (hStillW < 0.0)
                             {
-                                float2 suv = i.grabPos.xy / max(i.grabPos.w, 1e-4);
-                                backW = UNITY_SAMPLE_SCREENSPACE_TEXTURE(_GrabTexture, suv).rgb;
+                                // same split as the near wall: floor ring, or the dip
+                                // of a slosh wetted from the live line
+                                half freshW = FoamFreshGate();
+                                thickBW = lerp(saturate(headW / max(_FoamHeight, 1e-5)), thickBW, freshW);
+                                wetW    = lerp(_FoamWet * 0.5, wetW, freshW);
                             }
-                            else
-                            {
-                                backW = EnvCube(rd, _RefractMip);
-                            }
+                            half cylW2 = FoamCylFor(nW2);
+                            fv = FoamVolume(qW, dOs, nW2, lightIn,
+                                            FoamUpFor(cylW2, upS), cylW2,
+                                            wetW, residOnly ? thickW : thickBW);
                         }
                         col = fv.rgb + backW * (1 - fv.a);
                     }
