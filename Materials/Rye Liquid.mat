@@ -28,11 +28,11 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _EnvCube:
-        m_Texture: {fileID: 8900000, guid: 52fb00fce67205e439c8f23db90cd05d, type: 3}
+        m_Texture: {fileID: 0}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _LabelTex:
-        m_Texture: {fileID: 2800000, guid: 7d140538abd1afc49b3c6cb001b08e18, type: 3}
+        m_Texture: {fileID: 2800000, guid: 20aceb0af25352ce5e00c863fd478cf6, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _ProfileTex:
@@ -88,7 +88,7 @@ Material:
     - _BubbleStrength: 0
     - _BubbleWhite: 0.12
     - _Carbonation: 0
-    - _EnvProbe: 0
+    - _EnvProbe: 1
     - _Fill: 0.6
     - _FizzSettle: 0.12
     - _FoamBreak: 0.003

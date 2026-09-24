@@ -1,0 +1,80 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1001 &8564195162749751110
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 1037360694197145023, guid: bc49d34487631089565a5d62e98d0a71,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1037360694197145023, guid: bc49d34487631089565a5d62e98d0a71,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1037360694197145023, guid: bc49d34487631089565a5d62e98d0a71,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1037360694197145023, guid: bc49d34487631089565a5d62e98d0a71,
+        type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1037360694197145023, guid: bc49d34487631089565a5d62e98d0a71,
+        type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1037360694197145023, guid: bc49d34487631089565a5d62e98d0a71,
+        type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1037360694197145023, guid: bc49d34487631089565a5d62e98d0a71,
+        type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1037360694197145023, guid: bc49d34487631089565a5d62e98d0a71,
+        type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1037360694197145023, guid: bc49d34487631089565a5d62e98d0a71,
+        type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1037360694197145023, guid: bc49d34487631089565a5d62e98d0a71,
+        type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2321100314050049942, guid: bc49d34487631089565a5d62e98d0a71,
+        type: 3}
+      propertyPath: m_Name
+      value: OTT Bottle - Quilted Unlabeled Low
+      objectReference: {fileID: 0}
+    - target: {fileID: 4608132132263196365, guid: bc49d34487631089565a5d62e98d0a71,
+        type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: 0d6483c020eb2684dbff41ef911a8297, type: 2}
+    - target: {fileID: 5590577808559466733, guid: bc49d34487631089565a5d62e98d0a71,
+        type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: e5b61aee2c36b884fa879c2453e2b8d9, type: 2}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: bc49d34487631089565a5d62e98d0a71, type: 3}

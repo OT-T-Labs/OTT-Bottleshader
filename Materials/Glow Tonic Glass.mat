@@ -1,0 +1,161 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Glow Tonic Glass
+  m_Shader: {fileID: 4800000, guid: db8bc05fefebcbf4587c4f43b239908f, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _BumpMap:
+        m_Texture: {fileID: 2800000, guid: 52d66e5364b0ca60f6addd831060207a, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _ClingTex:
+        m_Texture: {fileID: 2800000, guid: cce53da2e258d6441aa4691c3a25d04d, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _EnvCube:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _FoilNormal:
+        m_Texture: {fileID: 2800000, guid: c3681246757d81949b420645c79f883f, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _LabelTex:
+        m_Texture: {fileID: 2800000, guid: 3d3ca1d1596845fb88521931bf72fe21, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _ProfileTex:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _WearTex:
+        m_Texture: {fileID: 2800000, guid: a622a20f89ddb6d4dbfb224b1a3eb3a6, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _AgitationAmp: 0
+    - _AgitationDecay: 0.4
+    - _AgitationEpoch: -1
+    - _Bloom: 1
+    - _BloomIntensity: 1.5
+    - _CapAmbient: 0.09
+    - _CapBlur: 0.7
+    - _CapF0: 0.92
+    - _CapGloss: 1.15
+    - _CapIsCork: 0
+    - _CapOff: 0
+    - _CapRidge: 0.35
+    - _Carbonation: 0.65
+    - _ClingBrightness: 0.35
+    - _ClingBumpStep: 2
+    - _ClingCore: 0.05
+    - _ClingFresnel: 3
+    - _ClingGlint: 1.2
+    - _ClingGlintAA: 1.5
+    - _ClingGloss: 22
+    - _ClingLens: 1
+    - _ClingRelief: 8
+    - _ClingRound: 1
+    - _ClingScale: 2.2
+    - _ClingShade: 0.7
+    - _ClingSpin: 0.25
+    - _ClingWhite: 0.12
+    - _CorkGrain: 1
+    - _EnvProbe: 1
+    - _Fill: 0.75
+    - _FizzSettle: 0.12
+    - _FoamClingDrain: 4
+    - _FoamClingLag: 1.5
+    - _FoamDissolve: 8
+    - _FoamHeight: 0.012
+    - _FoamHeightAgit: 0.03
+    - _FoamLiquidShare: 0.12
+    - _FoamMaxShare: 0.3
+    - _FoamResidual: 0.07
+    - _FoamSettle: 0.035
+    - _FoamUpEpoch: -1
+    - _FoilAmbient: 0.24
+    - _FoilBlur: 2
+    - _FoilCrinkle: 0.9
+    - _FoilF0: 0.88
+    - _FoilGloss: 1
+    - _FresnelPower: 5
+    - _GlassF0: 0.04
+    - _GlassIOR: 1.52
+    - _GlassThickness: 0.004
+    - _GrabRefraction: 1
+    - _HeelDepth: 0.45
+    - _HeelRibs: 108
+    - _LabelBacklight: 0.5
+    - _LabelGain: 0.85
+    - _LabelGloss: 0.04
+    - _LabelLightInfluence: 0.45
+    - _LabelRotate: 0
+    - _LiquidGlow: 0.8
+    - _LiquidGlowFade: 0.018
+    - _LiquidGlowFalloff: 9
+    - _MaxSlope: 0.5
+    - _NeckRadius: 0.010059
+    - _NeckStartY: 0.126
+    - _NeckY: 0.196
+    - _NormalStrength: 1
+    - _OpenFizz: 0.5
+    - _Opened: 0
+    - _ProfileOn: 0
+    - _PuntDepth: 0.35
+    - _PuntRadius: 0.82
+    - _PuntRing: 0.35
+    - _PuntRingDepth: 0.06
+    - _PuntRings: 22
+    - _ReflectMip: 3.26
+    - _ReflectStrength: 1
+    - _RefractStrength: 0.7
+    - _ScratchFrost: 0.12
+    - _ScratchGlint: 0.22
+    - _SeamDepth: 0
+    - _SeamWidth: 0.006
+    - _SloshDamp: 1
+    - _SloshEpoch: -1
+    - _SloshOmega: 15
+    - _SmudgeHaze: 6
+    - _SmudgeStrength: 1.7
+    - _WearRough: 2.5
+    - _WearStrength: 0.9
+    m_Colors:
+    - _BoundsY: {r: 0.005, g: 0.2385, b: 0.0288, a: 0}
+    - _CapColor: {r: 0.11764706, g: 0.14117648, b: 0.1882353, a: 1}
+    - _ClingLightDir: {r: 0.45, g: 0.62, b: 0, a: 0}
+    - _CorkBand: {r: 0, g: 0, b: 0, a: 0}
+    - _CorkColor: {r: 0.72, g: 0.58, b: 0.37999994, a: 1}
+    - _FoamUpPrev: {r: 0, g: 1, b: 0, a: 0}
+    - _FoilBand: {r: 0.8, g: 0.962, b: 0, a: 0}
+    - _FoilColor: {r: 0.11764706, g: 0.14117648, b: 0.1882353, a: 1}
+    - _GlassTint: {r: 0.65882355, g: 0.78431374, b: 0.7529412, a: 0}
+    - _HeelBand: {r: 0.006, g: 0.042, b: 0, a: 0}
+    - _LabelLight: {r: 1, g: 1, b: 1, a: 1}
+    - _LiquidGlowColor: {r: 0.3, g: 1.5, b: 1.25, a: 1}
+    - _ProjectY: {r: 0, g: 0.24, b: 0, a: 0}
+    - _SloshState: {r: 0, g: 0, b: 0, a: 0}
+    - _WearRoughMix: {r: 1, g: 0.7, b: 0.5, a: 0}
+    - _WearTint: {r: 0.5411765, g: 0.5411765, b: 0.47058824, a: 1}
+  m_BuildTextureStacks: []

@@ -28,11 +28,11 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _EnvCube:
-        m_Texture: {fileID: 8900000, guid: 52fb00fce67205e439c8f23db90cd05d, type: 3}
+        m_Texture: {fileID: 0}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _LabelTex:
-        m_Texture: {fileID: 2800000, guid: df16cb6633d20e142b7e97f3706a5561, type: 3}
+        m_Texture: {fileID: 2800000, guid: defcbd29c90e95ccc3da9e3770ed43fa, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _ProfileTex:
@@ -49,6 +49,7 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
+    - _EnvProbe: 1
     - _AbsorbCoef: 34
     - _AgitationAmp: 0
     - _AgitationDecay: 0.4

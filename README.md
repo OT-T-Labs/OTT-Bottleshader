@@ -13,13 +13,12 @@ PC only (D3D11).
 | `Audio/Bottle Drink Loop.wav` | Seamless glug loop played while pouring (CC0, see `Audio/LICENSES.md`) |
 | `Shaders/Bottle Glass PC.shader` | Companion vessel: fresnel glass with one shared named GrabPass refraction (`_OTTBottleGrab`), cubemap fallback in mirrors, plus cylindrically projected label / seam / grime maps |
 | `Shaders/BottleLiquidCommon.cginc` | The surface solve, carbonation and head height, shared by both shaders so they cannot disagree about the waterline |
-| `Textures/BottleTextureGen.py` | Generates the glass texture set (label, normal, wear). Re-run it to change the label |
+| `Textures/` | The label, normal, wear, foil, bubble and profile maps the shaders read: every bottle's clean and damaged generic label with the normal map that carries its paper edge, the plain and the moulded-pattern normals for the unlabeled ones |
 | `Udon/BottleLiquidDriver.cs` | UdonSharp driver: ~12 Hz delayed loop (idle ticks early-out after a cheap moved-check) that samples the transform and stamps oscillator state, plus the fill / opened API for drinking scripts; no Update() |
 | `Udon/BottleLiquidSync.cs` | The manually synced fill / opened state on a child object, so late joiners land on the current pour (see Setup) |
-| `Avatar/` | The same bottles as VRCFury avatar props: prefabs, avatar materials, the pop and shake and drink animations, and the generator. Needs VRCFury; see `Avatar/README.md` and Avatars below |
-| `Prefabs/*.prefab` | Nine ready bottles, all worn: drop one into a world and it works (see Prefabs) |
-| `Textures/Bottle Label Template.ora` | The GIMP template for a label of your own, written by the generator's `--template` |
-| `Textures/Fonts/` | The three IBM Plex Serif faces the generator prints with (OFL, licence alongside) |
+| `Avatar/` | The same bottles as VRCFury avatar props: prefabs, avatar materials, and the pop, shake and drink animations. Needs VRCFury; see `Avatar/README.md` and Avatars below |
+| `Prefabs/*.prefab` | Twenty-four bottles, each unlabeled, with its generic label and with that label damaged, plus a `Low` variant of every lathed one: drop one into a world and it works (see Prefabs) |
+| `Textures/Bottle Label Template.psd` | The empty label, layered, for a label of your own: paint, drop it in, assign (see Your own label) |
 
 ### What is not in the package
 
@@ -33,10 +32,24 @@ tooling rather than something a consumer needs, so they live in the world projec
 | `Liquids Tools/Editor/BottleCapGen.cs` | `Editor/` | Welds the crown cap onto the glass mesh, and fits the liquid cavity to the glass (`SetLiquidRadius`) |
 | `Liquids Tools/Udon/BottleFoamRig.cs` | `Udon/` | Drives the foam rig's stations in play mode (`Bottle Foam Rig`, EditorOnly) |
 | `Liquids Tools/Testing/` | `Testing/` | The static test rig, the eight driven `Rig/*.prefab` variants, the `TEST *` materials and `No Label.png` |
+| `Liquids Tools/Generators/BottleTextureGen.py` | `Textures/` | Renders the labels, their normal maps, the moulded-pattern normals, the foil and wear maps, and the PSD template (2.0: the generic set and the island's brands from one file) |
+| `Liquids Tools/Generators/BottleSetGen.py` | new in 2.0 | Derives the package's whole bottle set from its masters: the unlabeled and damaged twins of every material and prefab, the `Low` variants, and the avatar props (see Prefabs) |
+| `Liquids Tools/Generators/gen_bottle_avatar.py` | `Avatar/Tools/` | The VRCFury avatar props, one per world prefab, with their `Low` variants (see `Avatar/README.md`) |
+| `Liquids Tools/Generators/LiquidBubblesGen.py`, `BottleAudioGen.py` | `Textures/`, `Audio/` | The bubble maps and the glug loop, from their CC0 sources |
+| `Liquids Tools/Generators/Fonts/` | `Textures/Fonts/` | The three IBM Plex Serif faces the labels are set in (OFL); the labels ship rasterised, no font file does |
 
 The meshes, prefabs and textures those tools produced DO ship: the package carries
-the results, not the machinery. The sections below are a development log and still
-refer to these files by their original paths.
+the results, not the machinery. The Python side needs Pillow and numpy and nothing
+else; every generator writes into the package by a path relative to its own.
+
+Also not in the package, since 2.0: the island's own bottles. The Moonwater,
+Whalegate, Salt House, Wallfoot, Moonhorn, Moonwell and Otter labels, the materials
+that carry them and the world and avatar prefabs built on them stay in the world
+project as `Assets/OTT Labs/Liquids Brands/` (kept out of its repository too), with
+the GUIDs they always had, so the world's shelves and rigs did not notice the move.
+What ships is the generic set described under Prefabs. The sections below are a
+development log and still refer to the brand bottles and to the moved files by their
+original names and paths.
 
 
 ## How it works
@@ -1956,8 +1969,9 @@ than a pixel, which picks the smallest mip and smears the seam into a band. The
 gradients are therefore taken from a half-turn-rotated copy of the coordinate
 wherever that one is the continuous one, and fed to `tex2Dgrad`.
 
-`BottleTextureGen.py` (PIL + numpy) authors all three in those proportions and is
-the file to edit for a different brand:
+`BottleTextureGen.py` (PIL + numpy, in the world project's `Liquids Tools/Generators/`
+since 2.0) authors all three in those proportions and is the file to edit for a
+different label:
 
 | Map | Carries |
 |---|---|
@@ -1972,7 +1986,9 @@ colour, never from a fill alpha below 255, which would punch see-through holes i
 the label exactly where the faint print is.
 
 The artwork is original (a house "Moonwater Isle Lager"), not traced from any real
-brand.
+brand. Since 2.0 that brand and the island's others are the world project's own;
+the package prints generic labels, one per drink, in the same paper and ink (see
+Prefabs).
 
 ## Wear changes how SMOOTH the glass is, not just how bright it is
 
@@ -2166,6 +2182,12 @@ a Burgundy, and there is no cork - the capsule simply covers where the crown was
 wine profile wants a new lathe and `BottleCapGen` giving it a cork instead of a cap.
 
 ## Bottle variants
+
+Since 2.0 the brand bottles this section and the next ones describe are the world
+project's own (`Liquids Brands/`, see What is not in the package); the package ships
+the generic set of Prefabs. The mechanics have not changed: the generic entries
+(`GENERIC` in the generator) inherit each brand's paper, ink and label geometry and
+only print something else.
 
 `BottleTextureGen.py` is brand-driven: `BRANDS` holds one entry per variant and
 `apply_brand` rebinds the module-level paper/ink/accent, so the drawing code needs no
@@ -2564,55 +2586,93 @@ clamp to LDR and still read as a lit drink, just without the halo.
 
 ## Prefabs
 
-`Prefabs/` holds one prefab per worn bottle: `Beer Bottle Worn`, `Isle Red Wine Worn`,
-the seven drinks above, the six shapes and the four whiskies (see Bottle shapes and
-Whisky), plus a `<Bottle> Low` variant of each of the ten lathed ones (see A low tier).
-Each is the complete pickup: root with CapsuleCollider, Rigidbody,
-VRC Pickup, VRC ObjectSync and the driver (`_syncMethod` Continuous, which the network
-events need), the `Beer Bottle Glass` and `Beer Bottle Liquid` renderers on the variant's
-materials, the `Liquid Sync` child (Manual) and the drink audio. Drop one into a scene,
-set `fillFraction` and `startOpened` on the driver, done. The shelf bottles in this
-world are instances of these prefabs, and the new rig rows were instantiated from them.
+Since 2.0 the package ships twenty-four bottles, and every one of them three ways:
 
-One outward reference: the materials point `_EnvCube` at this world's baked reflection
-probe (`Cyrus Construct/ReflectionProbe-0.exr`). In another world, assign that world's
-probe or any cubemap on both materials of a pair, or turn on `_EnvProbe` (see Avatars), or
-mirrors and the foam's key light go black. The older `Testing/Rig/*.prefab` assets still carry Manual sync on their roots
-from before the driver moved to `NoVariableSync`; instances of those need `_syncMethod`
-set to Continuous, the `Prefabs/` ones do not.
+| Prefab | Label | Glass |
+|---|---|---|
+| `<Drink>` | its generic label, clean | the bottle's own wear |
+| `<Drink> Unlabeled` | none: bare glass, and on the lathed shapes the moulded relief | the same |
+| `<Drink> Worn` | the same label abraded, stained and torn to pieces | heavier wear, a crinkled capsule where there is one |
 
-## Your own label: the GIMP template
+The drinks: `Lager`, `White Ale`, `Amber Ale`, `Stout`, `Cider`, `Cola`, `Lemon Soda` and
+`Glow Tonic` on the crown-capped longneck; `Red Wine`, `White Wine`, `Rose`,
+`Federweisser`, `Brut` and `Malt Whisky` on the corked one; `Bourbon`, `Peated Malt`,
+`Blended Whisky` and `Rye` on the four whisky shapes; and the six vintage shapes as
+`Gourd`, `Spire`, `Hobnail`, `Quilted`, `Onion` and `Turban`, each with the pour it
+always had (a glow tonic, a brut, a cider, a malt, a red, a cola) and, new in 2.0, a
+small front label on the plainest stretch of its profile. Every lathed bottle has a
+`<Prefab> Low` variant beside each of its three (see A low tier); the longnecks are
+cheap already. That is 72 prefabs plus 30 Low variants, and the same again under
+`Avatar/` (see Avatars).
 
-```
-python BottleTextureGen.py --template
-```
+The labels carry no brand, place or crest: a drink name, a style line, strength and
+volume, and an emblem of the drink itself (hops, grapes, a cask, an apple, bubbles, a
+lemon, a sparkle), printed in the paper and ink each bottle's island original was
+tuned with, so the bottles look as they did with something else written on them.
 
-writes `Bottle Label Template.ora`, an OpenRaster file GIMP opens with its layers
-intact: guides (the beer body and neck bands, the wine body band, the front-facing
-third, the mould seams, the heel and neck rings, and the u/v legend), a clean unaged
-Moonwater label to trace or replace (hidden), empty paper bands to paint on, and a bare
-glass backdrop to judge colours against. The unwrap is the shader's cylindrical
-projection, not the mesh's UVs: u runs once round the bottle with the seam at the back
-(it wraps, so anything crossing the left edge continues on the right), v runs from the
-base (0) to the lip (1). Alpha is paper coverage, so 0 is bare glass: erase the paper
-where there is none, and keep the print fully opaque (a translucent brush punches a hole
-in the label, see `ink()`).
+Each prefab is the complete pickup: root with CapsuleCollider, Rigidbody, VRC Pickup,
+VRC ObjectSync and the driver (`_syncMethod` Continuous, which the network events
+need), the `Beer Bottle Glass` and `Beer Bottle Liquid` renderers on the variant's
+materials, the `Liquid Sync` child (Manual) and the drink audio. Drop one into a scene
+and it works. They ship SEALED (`startOpened` off, `fillFraction` at the drink's own
+level: 0.75 for the beers, 0.8 for the wines, 0.5 for the flask...): Use pops the cap or
+pulls the cork, a shake fizzes it. Set `fillFraction` and `startOpened` on the driver
+for anything else. The materials sample the reflection probe the bottle stands in
+(`_EnvProbe` on, see Avatars), so they need no cubemap; for a baked cubemap of your
+own, assign it as `_EnvCube` on both materials of a pair and turn `_EnvProbe` off.
 
-Paint on the paper bands or on a shape of your own, hide the guides and the backdrop,
-export the flattened image as an RGBA PNG at 1024 x 1024 (any size is resampled), then
+Three of each bottle's assets are MASTERS, the rest are made from them. The master
+is the clean-labelled one: `Prefabs/<Drink>.prefab`, `Materials/<Drink> Glass.mat`
+and `Materials/<Drink> Liquid.mat`. Edit those in Unity as you like (the pour, the
+glass tint, the collider); `Liquids Tools/Generators/BottleSetGen.py` then rewrites
+everything derived from them in place, with the GUIDs they had: the `Unlabeled` and
+`Worn` materials (label and normal swapped, wear set), the `Unlabeled` and `Worn`
+prefabs (materials swapped), every `Low` variant, and the whole avatar set. Do not
+edit a derived asset by hand; it will not survive the next run. The labels themselves
+come from `BottleTextureGen.py` (the `GENERIC` table: name, emblem, the five lines of
+print, the band and front-label geometry per bottle, the clean and the worn damage),
+which `BottleSetGen.py` runs first unless told `--no-textures`.
 
-```
-python BottleTextureGen.py --from "My Label.png" --suffix " Mine" --damage 0.85 --tear 0.6
-```
+The older `Testing/Rig/*.prefab` assets in the world project still carry Manual sync
+on their roots from before the driver moved to `NoVariableSync`; instances of those
+need `_syncMethod` set to Continuous, the `Prefabs/` ones do not.
 
-ages it with the same pass the brands go through (grain, stain, rubbed print, torn
-paper; `--damage` and `--tear` as in `BRANDS`, both 0 for a clean label) and derives
-`Bottle Glass Normal Mine.png` from its coverage, so the paper edge sits proud of the
-glass where YOUR paper is. Then duplicate a worn material pair, assign
-`Bottle Label Mine.png` as `_LabelTex` on both and the normal as `_BumpMap` on the
-glass, and drop a prefab on the new pair. The label import settings that matter: sRGB
-on, alpha is transparency on, wrap V clamp, aniso 16; the normal as a normal map, wrap
-V clamp.
+## Your own label: the PSD template
+
+`Textures/Bottle Label Template.psd` is the empty label. It is a plain layered 8-bit
+PSD (written by `BottleTextureGen.py --template`, no Photoshop involved), so
+Photoshop, GIMP, Krita, Affinity and Paint.NET all open it with its layers, and Unity
+imports it as a texture directly: there is no export step. Layers, top to bottom:
+
+| Layer | As shipped | What it is |
+|---|---|---|
+| `Guides (show while painting, hide before saving)` | hidden | The beer body and neck bands, the wine body band, the front-facing third, the mould seams, the heel and neck rings, and the u/v legend |
+| `Sample - Lager label (hidden)` | hidden | The package's clean Lager label, to trace or to replace |
+| `Paper - beer bands (paint here)` | visible | Empty paper on the beer's two bands |
+| `Paper - wine band (hidden)` | hidden | Empty paper on the wine's taller, lower band |
+
+The unwrap is the shader's cylindrical projection, not the mesh's UVs: u runs once
+round the bottle with the seam at the back (it wraps, so anything crossing the left
+edge continues on the right), v runs from the base (0) to the lip (1); on a lathed
+shape v spans the full height including the stopper, and its labels are front labels
+between u 0.35 and 0.65. Alpha is paper coverage, so 0 is bare glass: erase the paper
+where there is none, and keep the print fully opaque (a translucent brush punches a
+hole in the label, see `ink()`).
+
+Turn the guides on, paint on the paper (or a shape of your own), turn the guides off,
+and save the PSD into your project. Unity reads the flattened image, which is whatever
+is visible when you save: the file as shipped flattens to the empty beer paper alone,
+so dropped in untouched it is already a blank label. Then duplicate a material pair,
+assign your file as `_LabelTex` on both the glass and the liquid, and drop a prefab
+on the new pair (or set the two materials on an existing instance's renderers). Import
+settings that matter: sRGB on, alpha is transparency on, wrap V clamp, aniso 16, the
+same as the labels beside it. The normal map is optional: without one of your own the
+glass keeps the paper edge of the label it had; for a normal that follows YOUR paper,
+and for the ageing pass, the generator's `--from` takes any RGBA image on this unwrap
+(`python BottleTextureGen.py --from "My Label.png" --suffix " Mine" --damage 0.85 --tear 0.6`
+writes `Bottle Label Mine.png` and `Bottle Glass Normal Mine.png`; both damages 0 for
+a clean label), which then goes on as `_BumpMap` on the glass, imported as a normal
+map with wrap V clamp.
 
 ## The package repo
 
@@ -2620,8 +2680,10 @@ The `Liquids` folder is its own git repository and a VPM package,
 `de.ott-labs.ott-bottleshader` (OTT-Labs/OTT-Bottleshader on git.ott-labs.de), pulled
 into this world as a submodule at `Assets/OTT Labs/Liquids` like the other OTT Labs
 packages. It declares no VPM dependency (since 1.1.0; see Avatars for how the UdonSharp
-driver gets by without one): the fonts the generator prints with ship in `Textures/Fonts` (OFL), the Python
-side needs Pillow and numpy. Release like the siblings: bump `version` in
+driver gets by without one). The generators, and the fonts they print with, live in
+the world project (`Liquids Tools/Generators/`, Pillow and numpy), and the island's
+brand bottles beside them (`Liquids Brands/`, in no repository): the package holds
+only what a consumer gets. Release like the siblings: bump `version` in
 `package.json`, commit, tag `vX.Y.Z`, push the tag; the Forgejo workflow builds the zip,
 creates the release and uploads to the `ott-labs` bucket, and the OTT Labs listing picks
 it up on its hourly sync.
@@ -2657,8 +2719,8 @@ parameter drivers, which is the drinking, `_Opened` and `_CapOff` from a toggle.
 such mode: its state is an oscillator advanced from its epoch, and nothing on an avatar
 produces the two-axis slope that would feed a direct one (a PhysBone gives an angle, not a
 direction), so an avatar bottle's surface follows gravity instantly. The VRCFury
-prefabs that do all this ship in `Avatar/` (since 1.2.0): one per bottle, with a `Mouth`
-contact receiver that drinks it, documented in `Avatar/README.md`. In a world project they
+prefabs that do all this ship in `Avatar/` (since 1.2.0): one per bottle and label
+state, with a `Mouth` contact receiver that drinks it, documented in `Avatar/README.md`. In a world project they
 show missing VRCFury scripts, which is harmless; nothing there references them.
 
 ## Setup

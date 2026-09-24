@@ -1,0 +1,203 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Brut Liquid Unlabeled Avatar
+  m_Shader: {fileID: 4800000, guid: 319a6f8ece4a7eb4bbcc2da0ccc56c25, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _BubbleTex:
+        m_Texture: {fileID: 2800000, guid: cce53da2e258d6441aa4691c3a25d04d, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _EnvCube:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _LabelTex:
+        m_Texture: {fileID: 2800000, guid: df16cb6633d20e142b7e97f3706a5561, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _ProfileTex:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _RippleTex:
+        m_Texture: {fileID: 2800000, guid: 2660d256b1ef7aa4988e6de2c3c8d2db, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _WallBubbleTex:
+        m_Texture: {fileID: 2800000, guid: 827decf06b3e63c46808eb72772bf359, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _CapOff: 0
+    - _EnvProbe: 1
+    - _AbsorbCoef: 34
+    - _AgitationAmp: 0
+    - _AgitationDecay: 0
+    - _AgitationEpoch: 0
+    - _BlendSharp: 4
+    - _Bloom: 0
+    - _BloomIntensity: 1.5
+    - _BubbleBurst: 0.6
+    - _BubbleCore: 0.14
+    - _BubbleEta: 1.2
+    - _BubbleFineMix: 0.6
+    - _BubbleFineRise: 0.42
+    - _BubbleFineScale: 2.4
+    - _BubbleFresnel: 3
+    - _BubbleGlint: 3
+    - _BubbleGloss: 18
+    - _BubbleHold: 0.6
+    - _BubbleInner: 1.5
+    - _BubbleInnerRise: 1.6
+    - _BubbleInnerScale: 0.65
+    - _BubbleLens: 0.4
+    - _BubbleLift: 0.05
+    - _BubblePile: 0.8
+    - _BubblePileDepth: 0.012
+    - _BubbleRefract: 0.035
+    - _BubbleRelease: 0.15
+    - _BubbleRelief: 22
+    - _BubbleRim: 1.7
+    - _BubbleRise: 0.012
+    - _BubbleRound: 1
+    - _BubbleScale: 7
+    - _BubbleShade: 0.8
+    - _BubbleSlosh: 0.02
+    - _BubbleSloshLift: 0.35
+    - _BubbleStick: 0.25
+    - _BubbleStreams: 0.3
+    - _BubbleStrength: 1.08
+    - _BubbleWhite: 0.12
+    - _Carbonation: 0.95
+    - _Fill: 0
+    - _FizzSettle: 0
+    - _FoamBreak: 0.006
+    - _FoamBreakSoft: 0.13
+    - _FoamBreakup: 0.2
+    - _FoamBump: 2.5
+    - _FoamBumpLight: 1
+    - _FoamBumpStep: 0.0006
+    - _FoamCling: 0.03
+    - _FoamClingDrain: 4
+    - _FoamClingLag: 1.5
+    - _FoamCluster: 0.7
+    - _FoamClusterScale: 0.11
+    - _FoamDensity: 4
+    - _FoamDepth: 0.018
+    - _FoamDepthDark: 0.8
+    - _FoamDissolve: 8
+    - _FoamDome: 0.45
+    - _FoamDrip: 0.35
+    - _FoamFillFactor: 1
+    - _FoamGain: 1.5
+    - _FoamHeight: 0.005
+    - _FoamHeightAgit: 0.018
+    - _FoamKey: 0.85
+    - _FoamLightInfluence: 0.5
+    - _FoamLightMip: 2.5
+    - _FoamLiquidShare: 0.12
+    - _FoamLumpy: 0.35
+    - _FoamMarchAcross: 0.3
+    - _FoamMaxShare: 0.3
+    - _FoamMoundScale: 4
+    - _FoamMoundStep: 0.004
+    - _FoamRelief: 0.007
+    - _FoamReliefShade: 0.5
+    - _FoamResidual: 0.07
+    - _FoamResidueLace: 0.35
+    - _FoamResidueThick: 0.5
+    - _FoamRun: 0.006
+    - _FoamSceneLight: 0.7
+    - _FoamSettle: 0
+    - _FoamTexScale: 90
+    - _FoamUpEpoch: -1
+    - _FoamWarp: 0
+    - _FoamWet: 0.8
+    - _FoamWetClear: 0.72
+    - _FoamWetTint: 0.8
+    - _FoamWhiten: 1.1
+    - _FoamWidth: 0.0006
+    - _FoamWidthAgit: 0.004
+    - _FresnelPower: 4
+    - _Glow: 0
+    - _ImpulseAmp: 0
+    - _ImpulseDamp: 2.5
+    - _ImpulseEpoch: -1
+    - _ImpulseK: 250
+    - _ImpulseOmega: 34
+    - _ImpulsePhase: 0
+    - _ImpulseStrength: 0.05
+    - _LabelBack: 0.5
+    - _LabelBackBlur: 1.5
+    - _LabelRotate: 0
+    - _LegsDrain: 6
+    - _MaxSlope: 0.5
+    - _MeniscusGain: 0.6
+    - _MeniscusWidth: 0.0015
+    - _NeckRadius: 0.010059
+    - _NeckStartY: 0.126
+    - _NeckY: 0.196
+    - _OpenFizz: 0.8
+    - _Opened: 0
+    - _ProfileOn: 0
+    - _ReflectStrength: 0.22
+    - _RefractEta: 0.766
+    - _RefractMip: 2
+    - _RippleFizz: 0.3
+    - _RippleScale: 40
+    - _RippleSpeed: 0.04
+    - _RippleStrength: 0.18
+    - _ScatterAniso: 0.25
+    - _ScatterDensity: 1
+    - _ScatterStrength: 3.2
+    - _Sediment: 0.01
+    - _SedimentFalloff: 6
+    - _SeeThrough: 1
+    - _SeeThroughRefract: 0.65
+    - _SideLight: 1.2
+    - _SloshDamp: 1
+    - _SloshEpoch: -1
+    - _SloshOmega: 15
+    - _SurfaceF0: 0.02
+    - _SurfaceGloss: 1
+    - _Translucency: 0.45
+    - _TransmitDistance: 0.11
+    - _Turbidity: 0.01
+    - _TurbidityScale: 7
+    m_Colors:
+    - _BoundsY: {r: 0.005, g: 0.2385, b: 0.0288, a: 0}
+    - _BubbleLightDir: {r: 0.45, g: 0.62, b: 0, a: 0}
+    - _ColorDeep: {r: 0.7607843, g: 0.68235296, b: 0.36862746, a: 1}
+    - _ColorShallow: {r: 0.86, g: 0.5, b: 0.18, a: 1}
+    - _FoamColor: {r: 1, g: 0.9843137, b: 0.91764706, a: 1}
+    - _FoamKeyDir: {r: 0.6, g: 0.55, b: 0.45, a: 0}
+    - _FoamUpPrev: {r: 0, g: 1, b: 0, a: 0}
+    - _GlowColor: {r: 0, g: 0, b: 0, a: 1}
+    - _ProjectY: {r: 0, g: 0.24, b: 0, a: 0}
+    - _ScatterColor: {r: 1, g: 0.95686275, b: 0.72156864, a: 1}
+    - _SloshState: {r: 0, g: 0, b: 0, a: 0}
+    - _SurfaceColor: {r: 0.84, g: 0.52, b: 0.22, a: 1}
+    - _SurfaceLight: {r: 1, g: 1, b: 1, a: 1}
+    - _TransmitColor: {r: 0.95686275, g: 0.91764706, b: 0.7058824, a: 1}
+  m_BuildTextureStacks: []

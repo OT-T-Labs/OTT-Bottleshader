@@ -21,13 +21,14 @@ and a lip that drinks when you tip it to your mouth. PC avatars, built-in RP.
 
 ## What you get
 
-`Avatar/Prefabs/OTT Bottle - <name>.prefab`, twenty-six of them: one per world pickup
-prefab (the two worn originals, the seven drinks, the six shapes and the four whiskies)
-and one per brand that only exists as a test-rig bottle (Isle Lager, Whalegate White
-Ale, Otter Beer, Isle Red Wine, Isle Rose, Isle White, Federweisser). Each is:
+`Avatar/Prefabs/OTT Bottle - <name>.prefab`, one per world pickup prefab of the package:
+since 2.0 that is the twenty-four bottles (eight crown-capped longnecks, six corked
+ones, the four whiskies and the six vintage shapes) each three ways, `<Drink>` with its
+clean generic label, `<Drink> Unlabeled` and `<Drink> Worn` (see Prefabs in the package
+README), 72 in all. Each is:
 
 ```
-OTT Bottle - Beer Bottle Worn     VRCFury: Armature Link, Toggle x4, Full Controller
+OTT Bottle - Lager                 VRCFury: Armature Link, Toggle x4, Full Controller
 └ Grip                             the offset that puts it in the hand (see Placement)
   ├ Glass                          MeshRenderer, <name> Glass Avatar material
   ├ Liquid                         MeshRenderer, <name> Liquid Avatar material
@@ -36,13 +37,13 @@ OTT Bottle - Beer Bottle Worn     VRCFury: Armature Link, Toggle x4, Full Contro
   └ Mouth                          VRC Contact Receiver on the lip, parameter OTTBottleDrink
 ```
 
-Ten of them also have an `OTT Bottle - <name> Low` beside them: the same prop, the same
-rig, the same menu, on the low poly meshes. They are prefab VARIANTS of the full ones, so
-everything above is inherited and only the two mesh references differ; if you are wearing
-a bottle rather than looking at one on a shelf, wear that one. Glass and pour together,
-the full Wallfoot Bourbon is 48 192 triangles, which spends VRChat's whole 32 000 for an
-Excellent PC rating on one bottle and half of Good; the Low variant is 2944. Only the ten
-lathed shapes have one: the beer-bottle-shaped brands are 1612 triangles already. See A
+Thirty of them also have an `OTT Bottle - <name> Low` beside them: the same prop, the
+same rig, the same menu, on the low poly meshes. They are prefab VARIANTS of the full
+ones, so everything above is inherited and only the two mesh references differ; if you
+are wearing a bottle rather than looking at one on a shelf, wear that one. Glass and
+pour together, the full Bourbon is 48 192 triangles, which spends VRChat's whole 32 000
+for an Excellent PC rating on one bottle and half of Good; the Low variant is 2944. Only
+the ten lathed shapes have one: the longneck bottles are 1612 triangles already. See A
 low tier in the package README.
 
 The menu it adds:
@@ -140,10 +141,12 @@ scale is.
 
 ## Regenerating
 
-`Avatar/Tools/gen_bottle_avatar.py` writes `Avatar/Materials/` and `Avatar/Prefabs/` from
-the package's own `Prefabs/` and `Materials/` (or from another checkout of the package
-named in `OTT_BOTTLE_SHADER`), with stable GUIDs and file ids, so rerunning it after a
-change to a world material is an in-place update of its avatar twin. The four clips and
-the controller in `Avatar/Animations/` were created once in Unity and are referenced by
-GUID. Every world bottle that gets a prefab in `Prefabs/` gets an avatar prefab on the
-next run.
+`Avatar/Materials/` and `Avatar/Prefabs/` are DERIVED: `gen_bottle_avatar.py`, in the
+world project's `Liquids Tools/Generators/` since 2.0, writes them from the package's
+own `Prefabs/` and `Materials/` with stable GUIDs and file ids, so rerunning it after a
+change to a world material is an in-place update of its avatar twin, and the `Low`
+variants come out of the same run. `BottleSetGen.py` beside it runs it last, after the
+world side's own derived assets (see Prefabs in the package README), so the whole set
+is one command. The four clips and the controller in `Avatar/Animations/` were created
+once in Unity and are referenced by GUID. Do not edit a prefab or material here by
+hand: edit the world master it comes from, and regenerate.

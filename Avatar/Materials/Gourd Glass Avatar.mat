@@ -24,7 +24,7 @@ Material:
     serializedVersion: 3
     m_TexEnvs:
     - _BumpMap:
-        m_Texture: {fileID: 2800000, guid: c949177d340588e4e805d71a4b2552c5, type: 3}
+        m_Texture: {fileID: 2800000, guid: 4936eb87aab83d92dca3dc7be4a3b9c0, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _ClingTex:
@@ -40,7 +40,7 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _LabelTex:
-        m_Texture: {fileID: 2800000, guid: df16cb6633d20e142b7e97f3706a5561, type: 3}
+        m_Texture: {fileID: 2800000, guid: 81910f0bc82459a463ba67526a6e2893, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _ProfileTex:

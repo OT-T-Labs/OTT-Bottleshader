@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1001 &8564195162749751110
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 623466976103819311, guid: c78f65f82b65771cb6c8072668cb338d,
+        type: 3}
+      propertyPath: serializationData.Prefab
+      value: 
+      objectReference: {fileID: 623466976103819311, guid: c78f65f82b65771cb6c8072668cb338d,
+        type: 3}
+    - target: {fileID: 2762263186816173836, guid: c78f65f82b65771cb6c8072668cb338d,
+        type: 3}
+      propertyPath: serializationData.Prefab
+      value: 
+      objectReference: {fileID: 2762263186816173836, guid: c78f65f82b65771cb6c8072668cb338d,
+        type: 3}
+    - target: {fileID: 6519053439924310516, guid: c78f65f82b65771cb6c8072668cb338d,
+        type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: e5b61aee2c36b884fa879c2453e2b8d9, type: 2}
+    - target: {fileID: 7929040327466006569, guid: c78f65f82b65771cb6c8072668cb338d,
+        type: 3}
+      propertyPath: m_Name
+      value: Quilted Unlabeled Low
+      objectReference: {fileID: 0}
+    - target: {fileID: 8905332997691276815, guid: c78f65f82b65771cb6c8072668cb338d,
+        type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: 0d6483c020eb2684dbff41ef911a8297, type: 2}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: c78f65f82b65771cb6c8072668cb338d, type: 3}

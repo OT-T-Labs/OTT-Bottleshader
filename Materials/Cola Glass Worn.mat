@@ -24,7 +24,7 @@ Material:
     serializedVersion: 3
     m_TexEnvs:
     - _BumpMap:
-        m_Texture: {fileID: 2800000, guid: 02ae5c50547a0bf459158e0f17abf07e, type: 3}
+        m_Texture: {fileID: 2800000, guid: 28ac83167c7e89a6fd58dcc93761709f, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _ClingTex:
@@ -32,7 +32,7 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _EnvCube:
-        m_Texture: {fileID: 8900000, guid: 52fb00fce67205e439c8f23db90cd05d, type: 3}
+        m_Texture: {fileID: 0}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _FoilNormal:
@@ -40,7 +40,7 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _LabelTex:
-        m_Texture: {fileID: 2800000, guid: 4a4527a4440d3e54a88869411c9eb87c, type: 3}
+        m_Texture: {fileID: 2800000, guid: 97a47cd81b0a488298691c87dd027d4f, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _WearTex:
@@ -49,6 +49,7 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
+    - _EnvProbe: 1
     - _AgitationAmp: 0
     - _AgitationDecay: 0.4
     - _AgitationEpoch: -1
@@ -90,7 +91,7 @@ Material:
     - _FoamUpEpoch: -1
     - _FoilAmbient: 0.24
     - _FoilBlur: 2
-    - _FoilCrinkle: 0.9
+    - _FoilCrinkle: 0.8
     - _FoilF0: 0.88
     - _FoilGloss: 1
     - _FresnelPower: 5

@@ -24,7 +24,7 @@ Material:
     serializedVersion: 3
     m_TexEnvs:
     - _BumpMap:
-        m_Texture: {fileID: 2800000, guid: 284bae4a79d5eb442bfebf0e3344c7fe, type: 3}
+        m_Texture: {fileID: 2800000, guid: e784dba56eddfc7a10cd523854fecd6f, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _ClingTex:
@@ -40,7 +40,7 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _LabelTex:
-        m_Texture: {fileID: 2800000, guid: 49477c3e0d4352a4fab756d4f41be464, type: 3}
+        m_Texture: {fileID: 2800000, guid: 797643ec31c32d8bd79809d0b0356693, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _WearTex:
@@ -91,7 +91,7 @@ Material:
     - _FoamUpEpoch: -1
     - _FoilAmbient: 0.24
     - _FoilBlur: 2
-    - _FoilCrinkle: 0.9
+    - _FoilCrinkle: 0.8
     - _FoilF0: 0.88
     - _FoilGloss: 1
     - _FresnelPower: 5
