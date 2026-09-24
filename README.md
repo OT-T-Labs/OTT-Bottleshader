@@ -28,7 +28,8 @@ tooling rather than something a consumer needs, so they live in the world projec
 
 | Moved | Was | Purpose |
 |---|---|---|
-| `Liquids Tools/Editor/BottleShapeGen.cs` | `Editor/` | Lathes whole bottles from a radius profile: glass with a cork stopper, cavity, and the profile texture the shaders read (see Bottle shapes) |
+| `Liquids Tools/Editor/BottleShapeGen.cs` | `Editor/` | Lathes whole bottles from a radius profile: glass with a cork stopper, cavity, and the profile texture the shaders read, with the fill plane's volume table above it (see Bottle shapes, and "The level climbed the neck"); `Rebake Bottle Profiles` rewrites the textures alone, the longneck's included |
+| `Liquids Tools/Udon/BottleSpinRig.cs`, `Liquids Tools/Testing/Bottle Spin Rig.prefab` | new in 2.0 | Turns every bottle through a full revolution in play mode (three rows of eight, kinematic, each about its own middle) for watching the level hold through every tilt. It rests inactive and untagged, since the SDK strips EditorOnly objects when play starts: switch it on inside play mode (`OTT Labs > Liquids > Spin Rig On`, or the Hierarchy checkbox) and off before an upload |
 | `Liquids Tools/Editor/BottleCapGen.cs` | `Editor/` | Welds the crown cap onto the glass mesh, and fits the liquid cavity to the glass (`SetLiquidRadius`) |
 | `Liquids Tools/Udon/BottleFoamRig.cs` | `Udon/` | Drives the foam rig's stations in play mode (`Bottle Foam Rig`, EditorOnly) |
 | `Liquids Tools/Testing/` | `Testing/` | The static test rig, the eight driven `Rig/*.prefab` variants, the `TEST *` materials and `No Label.png` |
@@ -61,10 +62,15 @@ original names and paths.
   and pop-free regardless of the stamp cadence. Restamps re-supply the analytically
   advanced current state, so they are position-continuous by construction; only
   velocity jumps, which is physically what an impulse is.
-- Fill level is computed per frame in the vertex shader from `unity_ObjectToWorld`:
-  the support extent of the cavity's bounding cylinder along world up gives a
-  volume-conserving (to first order) plane height at any tilt, correct through full
-  inversion, with no script involvement.
+- Fill level is computed per frame in the vertex shader from `unity_ObjectToWorld`,
+  with no script involvement: `_Fill` is a height fraction of the cavity UPRIGHT, and
+  at any other tilt the plane is the world-horizontal one that closes the same
+  volume, read from a table `BottleShapeGen` bakes from the real profile into the
+  rows above the profile row of `_ProfileTex` (fill along u, tilt from upright to
+  inverted along v; see "The level climbed the neck" below). Before 2.0 the plane
+  was sized by the support extent of the cavity's bounding cylinder, which is exact
+  for a cylinder and swung the level up any neck narrower than the body; a bottle
+  without the table (an old profile asset) still gets that rule.
 - The EMPTY and FULL targets have to clear the cavity by the slosh SWING, not just
   by the extent. The plane is anchored on the cavity axis and tilted, so its height
   away from the axis swings by the slope times the distance out. Upright that
@@ -2352,7 +2358,8 @@ function to `BottleShapeGen.Shapes()`, its patterns to `SHAPES`, building both, 
 duplicating a material pair with the returned numbers.
 
 Two things the profile does not change: fill is still a HEIGHT fraction of the
-cavity (a gourd at fill 0.5 is half way up, not half full by volume), and
+cavity upright (a gourd at fill 0.5 is half way up, not half full by volume; tilted,
+the plane keeps that volume, see "The level climbed the neck" below), and
 `VesselExit` still solves a chord against the local radius, so the transport through
 a waist is a little short, which on a 2.5 mm wall no one will see.
 
@@ -3310,3 +3317,52 @@ rig away from the ClientSim debug menu in play mode: those panels are not render
 - [ ] Two clients watching one pour: the remote level slides, and the corrections
       at `pourSyncInterval` and at the end of the pour are not visible as jumps
 - [ ] Upload check passes with no "Object Sync cannot share an object" alert
+
+## The level climbed the neck: the plane closes a volume now
+
+Reported on the avatar Turban, 2026-09-24: "the fill level is not consistent when
+rotated, sometimes". It was, exactly, and the world's bottles had it too. The fill
+plane was placed by the support extent of the cavity's BOUNDING CYLINDER along world
+up: `_Fill` of the way from that cylinder's lowest point to its highest, whatever the
+tilt (see How it works). That is the volume-conserving answer for a cylinder, and
+for nothing else, because it takes the bottle's widest radius everywhere. With the
+surface standing in a neck a quarter as wide as the body, a tilt swung the plane by
+a body radius: on the Turban at fill 0.7 the level crossed the axis 106 mm up when
+upright, 126 mm at a 60 degree lean and 149 mm (the lip) at 75. Held in a hand, the
+bottle filled and emptied itself with every turn of the wrist. Upright it was always
+right, which is why it read as "sometimes". Inverted was wrong the other way: the
+same rule put the liquid at the base end of a bottle standing on its head.
+
+The plane is solved by VOLUME now. `BottleShapeGen` integrates the cavity's real
+profile offline: the section area up the cavity (a superellipse's, so a square body
+counts as one), each section weighted by how much of it a tilted plane's trace
+leaves below, taken on the disc of the same area, which is exact wherever the
+section is constant across the trace (any centrally symmetric section covers both
+sides of the trace alike), and off only a little in a shoulder. For every tilt from
+upright to inverted (64 rows) and every fill (512 columns) it inverts that volume
+against the upright one and bakes the plane's height over the cavity centre, along
+the up it is tilted against, as `(d / ext + 1) / 2` with `ext` the same support
+extent the shader already computes, into the rows above the profile row of
+`_ProfileTex`. `PlaneOffsetFor` in the include reads one bilinear tap of it, signed
+`cosTilt` from the object matrix's up column, and both the fill plane and the lagged
+foam line (`planeRef`) go through it. Row 0 is read at its own texel centre now
+(`PROFILE_ROW_V`) rather than at v 0.5, which on a one-row texture was the same
+place. A texture without the rows, or the shader's default white, keeps the
+cylinder rule (`PlaneOffsetFor` checks the texel size), so an old profile asset
+renders as before; upright the table is the identity by construction, so nothing
+on a shelf moved.
+
+The longneck never had a profile texture (its `VesselProfile` is the analytic
+two-segment shoulder, `_ProfileOn` 0, and stays so): `Profile Longneck.asset` now
+exists for the table alone, baked from the numbers its materials carry, and every
+longneck material references it. Its own error was smaller, a body that IS a
+cylinder up to the shoulder, but a bottle filled past the shoulder still gained a
+neck's worth of beer when leaned.
+
+The rows cost one 512 x 65 half-float texture per shape and one tap per vertex; the
+slosh still tilts the plane about its axis point, first order as before. Checked
+with `Liquids Tools/Testing/Bottle Spin Rig.prefab` (every bottle turning through a
+revolution in play mode) and with twelve bottles screenshotted at thirty-degree
+steps before and after: the Turban's neck level holds from upright to 60 degrees,
+and an inverted Hobnail or Gourd has its pour at the cork with the air in the wide
+end.

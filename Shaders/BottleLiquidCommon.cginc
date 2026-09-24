@@ -43,7 +43,12 @@ float _NeckStartY, _NeckY, _NeckRadius;
 // highest point at which the cavity is still that wide (VesselTopFor). _ProfileOn
 // 0 keeps the analytic shoulder below, so the older bottles are untouched.
 sampler2D _ProfileTex;
+float4 _ProfileTex_TexelSize;
 float _ProfileOn;
+// The profile texture may be taller than its one profile row: rows 1 and up are the
+// VOLUME table BottleShapeGen bakes with it (see PlaneOffsetFor). Row 0 is read at
+// its own centre, so the two never bleed into each other.
+#define PROFILE_ROW_V (0.5 * _ProfileTex_TexelSize.y)
 float _SloshOmega, _SloshDamp, _MaxSlope;
 float _AgitationDecay;
 float _Carbonation, _FizzSettle, _OpenFizz;
@@ -70,7 +75,7 @@ float VesselTopFor (float r)
     if (_ProfileOn > 0.5)
     {
         float u = saturate(r / max(_BoundsY.z, 1e-5));
-        top = _BoundsY.x + tex2Dlod(_ProfileTex, float4(u, 0.5, 0, 0)).g * (_BoundsY.y - _BoundsY.x);
+        top = _BoundsY.x + tex2Dlod(_ProfileTex, float4(u, PROFILE_ROW_V, 0, 0)).g * (_BoundsY.y - _BoundsY.x);
     }
     return top;
 }
@@ -87,7 +92,7 @@ float3 VesselProfile (float y)
     if (_ProfileOn > 0.5)
     {
         float v = saturate((y - _BoundsY.x) / max(_BoundsY.y - _BoundsY.x, 1e-4));
-        float4 p = tex2Dlod(_ProfileTex, float4(v, 0.5, 0, 0));
+        float4 p = tex2Dlod(_ProfileTex, float4(v, PROFILE_ROW_V, 0, 0));
         pr = float3(p.r * _BoundsY.z, max(p.b * 16.0, 2.0), clamp(p.a, 0.05, 1.0));
     }
     return pr;
@@ -211,6 +216,33 @@ float CavityExtentAlong (float3 upW)
     return Hw * tUp + Rw * sqrt(saturate(1.0 - tUp * tUp));
 }
 float CavityExtent () { return CavityExtentAlong(float3(0, 1, 0)); }
+
+// The fill plane's height over the cavity centre, along the up it is solved for,
+// as a fraction of the support extent along that up: -1 is the cavity's lowest
+// point, +1 its highest. cosTilt is the cavity axis against that up, signed, so
+// -1 is a bottle standing on its head.
+//
+// The plane has to close the same VOLUME the upright bottle holds at this fill,
+// whatever the tilt. Sizing it by the bounding cylinder's support extent, which
+// is what this was, is exact for a cylinder and only for one: it takes the
+// bottle's widest radius everywhere, so where the surface stands in a neck four
+// times narrower than the body (the Turban, the Gourd, a longneck filled past its
+// shoulder) a tilt swings the plane by a body radius and the liquid climbs the
+// neck. Tilt the Turban 60 degrees and the level rose twenty millimetres up the
+// axis; at 75 the neck read full. BottleShapeGen therefore integrates the real
+// profile offline and bakes the answer into the rows above the profile row of
+// _ProfileTex, over fill (u) and tilt (v, 0 to 180 degrees), normalised by the
+// same extent the shader computes; a bottle without those rows (an old profile
+// asset, or the shader's default texture) keeps the cylinder rule. Upright the
+// two agree exactly, so nothing standing on a shelf moved.
+float PlaneOffsetFor (float fill, float cosTilt)
+{
+    float2 size = _ProfileTex_TexelSize.zw;        // width, height in texels
+    if (size.x < 256.0 || size.y < 2.5) return 2.0 * fill - 1.0;
+    float t = acos(clamp(cosTilt, -1.0, 1.0)) / 3.14159265;
+    float v = (1.5 + t * (size.y - 2.0)) * _ProfileTex_TexelSize.y;
+    return 2.0 * tex2Dlod(_ProfileTex, float4(fill, v, 0, 0)).r - 1.0;
+}
 
 // Nominal head height, capped at a share of what is actually in the vessel.
 // Foam floats on liquid, so a fixed head over a nearly empty bottle is all
@@ -385,7 +417,10 @@ BottleSurface BottleSolveSurface ()
     // head sits above it. _FoamLiquidShare is that liquid fraction.
     float  headNom = FoamNominal(o.agit, o.fizz);
     float  margin = 0.02 * ext + 0.001;
-    float  yPlane = clamp((cW.y - ext) + fill * 2.0 * ext - headNom * _FoamLiquidShare,
+    // the cavity axis against world up, signed: the tilt the volume table is read at
+    float  scaleY = length(unity_ObjectToWorld._m01_m11_m21);
+    float  cosUp  = unity_ObjectToWorld._m11 / max(scaleY, 1e-6);
+    float  yPlane = clamp(cW.y + PlaneOffsetFor(fill, cosUp) * ext - headNom * _FoamLiquidShare,
                           cW.y - ext + margin, cW.y + ext - margin);
     // The foam's own line. It is the liquid line as long as there is liquid, and
     // it stays on the floor while there is foam and none: the empty target below
@@ -407,8 +442,7 @@ BottleSurface BottleSolveSurface ()
     // swings the plane tens of millimetres above it, so an empty bottle shows a pool
     // of beer up in the neck every time it is shaken. Clear the empty and full
     // targets by the swing as well as by the extent.
-    float  scaleY = length(unity_ObjectToWorld._m01_m11_m21);
-    float  aUp    = abs(unity_ObjectToWorld._m11 / max(scaleY, 1e-6));
+    float  aUp    = abs(cosUp);
     float  reach  = 0.5 * (_BoundsY.y - _BoundsY.x) * scaleY
                     * sqrt(saturate(1.0 - aUp * aUp)) + _BoundsY.z * scaleXZ;
     float  swing  = length(s) * reach;
@@ -445,7 +479,8 @@ BottleSurface BottleSolveSurface ()
     }
     float extR = CavityExtentAlong(upRefW);
     float marR = 0.02 * extR + 0.001;
-    float offR = clamp(-extR + fill * 2.0 * extR - headNom * _FoamLiquidShare,
+    float cosR = dot(unity_ObjectToWorld._m01_m11_m21 / max(scaleY, 1e-6), upRefW);
+    float offR = clamp(PlaneOffsetFor(fill, cosR) * extR - headNom * _FoamLiquidShare,
                        -extR + marR, extR - marR);
     o.planeRef = float4(upRefW, dot(upRefW, cW + upRefW * offR));
 
