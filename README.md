@@ -16,6 +16,7 @@ PC only (D3D11).
 | `Textures/BottleTextureGen.py` | Generates the glass texture set (label, normal, wear). Re-run it to change the label |
 | `Udon/BottleLiquidDriver.cs` | UdonSharp driver: ~12 Hz delayed loop (idle ticks early-out after a cheap moved-check) that samples the transform and stamps oscillator state, plus the fill / opened API for drinking scripts; no Update() |
 | `Udon/BottleLiquidSync.cs` | The manually synced fill / opened state on a child object, so late joiners land on the current pour (see Setup) |
+| `Udon/OttLabs.BottleShader.Udon.asmdef` | The drivers' own assembly, with its UdonSharp assembly asset next to it (since 1.6.1). Unity compiles no loose scripts inside `Packages/`, so without it a VPM install showed every driver as a missing script; constrained to `UDONSHARP` like the scripts themselves |
 | `Avatar/` | The same bottles as VRCFury avatar props: prefabs, avatar materials, the pop and shake and drink animations, and the generator. Needs VRCFury; see `Avatar/README.md` and Avatars below |
 | `Prefabs/*.prefab` | Nine ready bottles, all worn: drop one into a world and it works (see Prefabs) |
 | `Textures/Bottle Label Template.ora` | The GIMP template for a label of your own, written by the generator's `--template` |
@@ -2632,7 +2633,9 @@ Since 1.1.0 the package installs in an avatar project: it declares no VPM depend
 more, and the three UdonSharp scripts in `Udon/` are wrapped in `#if UDONSHARP`, a
 scripting define the Worlds SDK adds to the project and the Avatars SDK does not, so
 they compile to nothing there and the shaders, meshes, textures and materials are all
-usable. The `Udon/*.asset` program assets and the world prefabs show missing scripts in
+usable. Since 1.6.1 they compile into their own assembly, `OttLabs.BottleShader.Udon`, whose
+asmdef carries the same `UDONSHARP` define constraint, so an avatar project skips it
+entirely. The `Udon/*.asset` program assets and the world prefabs show missing scripts in
 an avatar project, which is harmless. Two shader features exist for it:
 
 - `_EnvProbe` (both shaders): on, the shaders sample `unity_SpecCube0`, the reflection
