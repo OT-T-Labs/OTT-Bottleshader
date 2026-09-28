@@ -230,6 +230,7 @@ Shader "OTT Labs/Bottle Liquid PC"
         _ImpulseStrength ("Impulse Ripple Strength", Range(0, 0.2)) = 0.05
 
         [Header(Output)]
+        [Toggle(_LIGHTVOLUMES_ON)] _LightVolumes ("VRC Light Volumes (only in worlds that have red.sim.lightvolumes)", Float) = 0
         [ToggleUI] _Bloom ("Bloom Glow (PC HDR; off = LDR)", Float) = 0
         _BloomIntensity ("Bloom Intensity (PC only)", Range(1, 8)) = 1.5
     }
@@ -267,6 +268,7 @@ Shader "OTT Labs/Bottle Liquid PC"
         // surface solve, carbonation and head height: shared with the glass so the
         // two can never disagree about where the waterline is
         #include "BottleLiquidCommon.cginc"
+        #include "BottleLightVolumes.cginc"
 
         half4 _ColorDeep, _FoamColor, _TransmitColor, _ScatterColor, _SurfaceLight;
         half4 _GlowColor;
@@ -849,9 +851,10 @@ Shader "OTT Labs/Bottle Liquid PC"
         // are ForwardBase now, which is what makes the probe constants valid; the
         // world's directional light is baked, so _LightColor0 is nothing here and
         // the probes are the whole of it.
-        half3 FoamProbeLight (float3 nW)
+        half3 FoamProbeLight (float3 wp, float3 nW)
         {
-            return max(ShadeSH9(float4(nW, 1.0)), 0.0) * _SurfaceLight.rgb;
+            // the world's light volumes at the foam's position when the material opts in, else the probes
+            return BottleProbeLight(wp, nW) * _SurfaceLight.rgb;
         }
 
         // Foam is a dense multiple-scattering layer, so it is both the brightest
@@ -1125,7 +1128,8 @@ Shader "OTT Labs/Bottle Liquid PC"
             float3 nb  = normalize(nOs - (t1 * gx + t2 * gy) * _FoamBump);
             float3 nbW = normalize(mul(nb, (float3x3)unity_WorldToObject));
             lightIn = lerp(lightIn, FoamLight(nbW), _FoamBumpLight);
-            lightIn = lerp(lightIn, FoamProbeLight(nbW), _FoamSceneLight);
+            float3 pW  = mul(unity_ObjectToWorld, float4(pOs, 1.0)).xyz;
+            lightIn = lerp(lightIn, FoamProbeLight(pW, nbW), _FoamSceneLight);
 
             // A KEY, because the probe alone cannot do this. Reflection probes are
             // fetched blurred and are very nearly constant over direction, and
@@ -1144,7 +1148,7 @@ Shader "OTT Labs/Bottle Liquid PC"
             // which is the illumination the head was missing under a fixed key
             // that had nothing to do with the sky it stood under. The authored
             // direction is the fallback where the probes carry no direction.
-            float3 shDir = unity_SHAr.xyz * 0.30 + unity_SHAg.xyz * 0.59 + unity_SHAb.xyz * 0.11;
+            float3 shDir = BottleProbeDirection(pW);
             float3 keyDir = normalize(_FoamKeyDir.xyz);
             if (dot(shDir, shDir) > 1e-6)
             {
@@ -2403,6 +2407,7 @@ Shader "OTT Labs/Bottle Liquid PC"
             #pragma multi_compile_instancing
             #pragma multi_compile_fog
             #pragma target 4.0
+            #pragma shader_feature_local _LIGHTVOLUMES_ON
             ENDCG
         }
 
@@ -2420,6 +2425,7 @@ Shader "OTT Labs/Bottle Liquid PC"
             #pragma multi_compile_instancing
             #pragma multi_compile_fog
             #pragma target 4.0
+            #pragma shader_feature_local _LIGHTVOLUMES_ON
             ENDCG
         }
     }

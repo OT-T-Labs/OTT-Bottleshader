@@ -178,6 +178,7 @@ Shader "OTT Labs/Bottle Glass PC"
         _FoamUpEpoch    ("Foam rest line epoch (script-driven, -1 = none)", Float) = -1
 
         [Header(Output)]
+        [Toggle(_LIGHTVOLUMES_ON)] _LightVolumes ("VRC Light Volumes (only in worlds that have red.sim.lightvolumes)", Float) = 0
         [ToggleUI] _Bloom ("Bloom Glow (PC HDR; off = LDR)", Float) = 0
         _BloomIntensity  ("Bloom Intensity (PC only)", Range(1, 8)) = 1.5
     }
@@ -221,6 +222,7 @@ Shader "OTT Labs/Bottle Glass PC"
             #pragma multi_compile_instancing
             #pragma multi_compile_fog
             #pragma target 4.0
+            #pragma shader_feature_local _LIGHTVOLUMES_ON
             ENDCG
         }
 
@@ -231,6 +233,7 @@ Shader "OTT Labs/Bottle Glass PC"
             // the liquid's surface solve, so the waterline here is the same one the
             // liquid draws rather than a second guess at it
             #include "BottleLiquidCommon.cginc"
+            #include "BottleLightVolumes.cginc"
 
             half4 _GlassTint, _LabelLight, _WearTint, _LiquidGlowColor;
             float _LiquidGlow, _LiquidGlowFalloff, _LiquidGlowFade, _LabelBacklight;
@@ -775,7 +778,11 @@ Shader "OTT Labs/Bottle Glass PC"
                 // printed paper is its own colour first and lit second: taking a
                 // strongly coloured probe straight makes a cream label read as
                 // whatever the sky happens to be doing
+#if defined(_LIGHTVOLUMES_ON)
+                half3 amb = BottleProbeLight(i.wp, Np);   // the world's light volumes at the bottle
+#else
                 half3 amb = EnvCube(Np, 5);
+#endif
                 half3 lightIn = lerp(half3(1, 1, 1), amb, _LabelLightInfluence)
                               * _LabelLight.rgb * _LabelGain;
                 half3 paper = label.rgb * lightIn + refl * fres * _LabelGloss;
@@ -977,7 +984,11 @@ Shader "OTT Labs/Bottle Glass PC"
                 half ndv = saturate(dot(Nc, V));
                 half capF = _CapF0 + (1 - _CapF0) * pow(1 - ndv, 5);
                 half3 refl = EnvCube(reflect(-V, Nc), _CapBlur);
+#if defined(_LIGHTVOLUMES_ON)
+                half3 amb = BottleProbeLight(i.wp, Nc);   // the world's light volumes at the bottle
+#else
                 half3 amb = EnvCube(Nc, 5);
+#endif
                 if (_Bloom > 0.5) refl *= _BloomIntensity;
                 half3 metal = _CapColor.rgb * (refl * capF * _CapGloss + amb * _CapAmbient);
                 if (_Bloom < 0.5) metal = saturate(metal);
@@ -1006,6 +1017,7 @@ Shader "OTT Labs/Bottle Glass PC"
             #pragma multi_compile_instancing
             #pragma multi_compile_fog
             #pragma target 4.0
+            #pragma shader_feature_local _LIGHTVOLUMES_ON
             ENDCG
         }
 
@@ -1023,6 +1035,7 @@ Shader "OTT Labs/Bottle Glass PC"
             #pragma multi_compile_instancing
             #pragma multi_compile_fog
             #pragma target 4.0
+            #pragma shader_feature_local _LIGHTVOLUMES_ON
             ENDCG
         }
 
