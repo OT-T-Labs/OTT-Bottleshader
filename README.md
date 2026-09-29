@@ -11,7 +11,9 @@ PC only (D3D11).
 |---|---|
 | `Shaders/Bottle Liquid PC.shader` | The liquid: two cutout-queue passes (body + surface disc), all motion evaluated in-shader from epoch-stamped params |
 | `Audio/Bottle Drink Loop.wav` | Seamless glug loop played while pouring (CC0, see `Audio/LICENSES.md`) |
-| `Shaders/Bottle Glass PC.shader` | Companion vessel: fresnel glass with one shared named GrabPass refraction (`_OTTBottleGrab`), cubemap fallback in mirrors, plus cylindrically projected label / seam / grime maps |
+| `Shaders/Bottle Glass PC.shader` | Companion vessel: fresnel glass with its own unnamed GrabPass refraction (one frame copy per bottle and camera), cubemap fallback in mirrors, plus cylindrically projected label / seam / grime maps |
+| `Shaders/Bottle Liquid PC Shelf.shader`, `Shaders/Bottle Glass PC Shelf.shader` | The same two shaders WITHOUT their GrabPass (cubemap refraction only, the path the originals take in mirrors), for bottles that only stand in the background: see Shelf variant below |
+| `Shaders/BottleLiquidPC.cginc`, `Shaders/BottleGlassPC.cginc` | The bodies of the two shaders; each `.shader` file is Properties + SubShader + `#define BOTTLE_GRAB 1` (original) or `0` (Shelf) + the include |
 | `Shaders/BottleLiquidCommon.cginc` | The surface solve, carbonation and head height, shared by both shaders so they cannot disagree about the waterline |
 | `Textures/BottleTextureGen.py` | Generates the glass texture set (label, normal, wear). Re-run it to change the label |
 | `Udon/BottleLiquidDriver.cs` | UdonSharp driver: ~12 Hz delayed loop (idle ticks early-out after a cheap moved-check) that samples the transform and stamps oscillator state, plus the fill / opened API for drinking scripts; no Update() |
@@ -21,6 +23,22 @@ PC only (D3D11).
 | `Prefabs/*.prefab` | Nine ready bottles, all worn: drop one into a world and it works (see Prefabs) |
 | `Textures/Bottle Label Template.ora` | The GIMP template for a label of your own, written by the generator's `--template` |
 | `Textures/Fonts/` | The three IBM Plex Serif faces the generator prints with (OFL, licence alongside) |
+
+### Shelf variant (no GrabPass)
+
+Every bottle of the original pair costs two full-frame copies per camera: the liquid's GrabPass at 2501 and the
+glass's at 3010, both UNNAMED on purpose (a named grab is copied once per frame by the first object and reused by every
+other camera in that frame, so mirrors and the editor's scene + game views would sample a copy taken for another view).
+That is the right trade for a bottle in the hand and the wrong one for a bar: thirty bottles on a shelf are sixty HDR
+frame copies per eye (measured in the Cyrus Apartment world: 6.3 of 8.9 ms in the bar view on an RTX 5090, 2.1 ms
+with the grabs gone).
+
+`OTT Labs/Bottle Liquid PC Shelf` and `OTT Labs/Bottle Glass PC Shelf` are the same shaders compiled with
+`BOTTLE_GRAB 0`: no GrabPass, no screen read, what is behind the pour and the wall comes from the cubemap refraction ray
+(exactly what the originals show in mirrors). Same properties (minus See Through / Screen Refraction), same textures,
+meshes and driver, so switching is a material shader swap: duplicate the bottle's two materials, set the Shelf shaders
+on the copies, assign them to the bottles that only stand around. Keep the originals on the bottles people pick up and
+drink from.
 
 ### What is not in the package
 
