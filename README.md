@@ -40,6 +40,13 @@ meshes and driver, so switching is a material shader swap: duplicate the bottle'
 on the copies, assign them to the bottles that only stand around. Keep the originals on the bottles people pick up and
 drink from.
 
+The cubemap path is a FAKE GRAB when `_EnvProbe` is on: `EnvCubeAt` samples the reflection probe the bottle is lit by
+where the refracted ray leaves the probe's box (Unity box projection, `unity_SpecCube0_BoxMin/Max/ProbePosition`), so
+what shows through the pour is the wall, shelf or lamp that really stands behind the bottle, not a blurred average of
+the room. For that the world needs a box-projected probe around the shelf (a 512 cube looks sharp through a bottle in
+the hand) and `_RefractMip` near 0.5 on the Shelf materials (the default 3 is the soft cube look of the original). What
+it cannot show: things that are not in the probe (avatars, the other bottles, anything that moves).
+
 ### What is not in the package
 
 The tools that BUILD the bottles, and the rigs that test them, are development

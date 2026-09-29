@@ -80,6 +80,33 @@ half3 EnvCube (float3 dir, float mip)
     return env;
 }
 
+// The "fake grab" of the Shelf variant (and of the cubemap path in mirrors): the reflection probe sampled where
+// the ray from wp along dir leaves the probe box (Unity box projection), so what is behind the pour is the wall,
+// shelf or window that really stands there, not a blurred average of the room. Falls back to the plain direction
+// when the probe has no box projection or when the material uses its own cube.
+float3 BoxProbeDir (float3 wp, float3 dir)
+{
+    float3 d  = dir + (abs(dir) < 1e-5) * 1e-5;
+    float3 rb = (unity_SpecCube0_BoxMax.xyz - wp) / d;
+    float3 ra = (unity_SpecCube0_BoxMin.xyz - wp) / d;
+    float3 rm = (d > 0.0) ? rb : ra;
+    float  t  = min(min(rm.x, rm.y), rm.z);
+    float3 boxed = wp + d * t - unity_SpecCube0_ProbePosition.xyz;
+    return (unity_SpecCube0_ProbePosition.w > 0.0) ? boxed : dir;
+}
+half3 EnvCubeAt (float3 wp, float3 dir, float mip)
+{
+    half3 env;
+    UNITY_BRANCH
+    if (_EnvProbe > 0.5)
+    {
+        half4 c = UNITY_SAMPLE_TEXCUBE_LOD(unity_SpecCube0, BoxProbeDir(wp, dir), mip);
+        env = DecodeHDR(c, unity_SpecCube0_HDR);
+    }
+    else env = texCUBElod(_EnvCube, float4(dir, mip)).rgb;
+    return env;
+}
+
 UNITY_DECLARE_SCREENSPACE_TEXTURE(_GrabTexture);
 
 // center-eye position (shadertrixx, d4rkpl4y3r): both eyes must agree on
@@ -1359,7 +1386,7 @@ half4 fragBody (v2f i) : SV_Target
     }
     else
     {
-        seen = EnvCube(refract(rd, N, _RefractEta), _RefractMip);
+        seen = EnvCubeAt(i.wpH.xyz, refract(rd, N, _RefractEta), _RefractMip);   // the fake grab: box-projected probe
     }
     // Looking UP through the pour, what lies beyond it is not the world
     // behind the bottle: it is the UNDERSIDE of the head. The transport
@@ -1898,7 +1925,7 @@ half4 fragSurface (v2f i, out float outDepth : SV_Depth) : SV_Target
                     }
                     else
                     {
-                        col = EnvCube(rdOutN, _RefractMip * 0.5);
+                        col = EnvCubeAt(exitU, rdOutN, _RefractMip * 0.5);
                         if (_Bloom > 0.5) col *= _BloomIntensity;
                     }
                     // the far wall's label, where the ray leaves the air pocket
@@ -1931,7 +1958,7 @@ half4 fragSurface (v2f i, out float outDepth : SV_Depth) : SV_Target
                 float2 guvD = saturate(lerp(suvD, (espD.w > 1e-4) ? espD.xy / espD.w : suvD, _SeeThroughRefract));
                 half3 backD = (BOTTLE_SEE_THROUGH)
                             ? UNITY_SAMPLE_SCREENSPACE_TEXTURE(_GrabTexture, guvD).rgb
-                            : EnvCube(rdIn, _RefractMip);
+                            : EnvCubeAt(exitD, rdIn, _RefractMip);
                 half  labD;
                 half3 paperD = FarLabel(mul(unity_WorldToObject, float4(exitD, 1)).xyz,
                                         lightIn, labD);
@@ -2109,7 +2136,7 @@ half4 fragSurface (v2f i, out float outDepth : SV_Depth) : SV_Target
                 }
                 else
                 {
-                    backW = EnvCube(rd, _RefractMip);
+                    backW = EnvCubeAt(i.wpH.xyz, rd, _RefractMip);
                 }
                 backW = lerp(backW, paperW, labW);
                 half4 fv = half4(0, 0, 0, 0);
