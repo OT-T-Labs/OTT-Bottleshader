@@ -36,6 +36,8 @@ public class BottleLiquidDriver : UdonSharpBehaviour
     private MeshRenderer liquidRenderer;
     [SerializeField, Tooltip("Optional glass renderer; gets the same surface state so it can light up with the liquid")]
     private MeshRenderer glassRenderer;
+    [SerializeField, Tooltip("Optional far LOD renderers (a cheap stand-in under a LODGroup with the liquid and glass): they get the glass's surface state too, so their fill line, slosh and cap follow the bottle")]
+    private MeshRenderer[] farRenderers;
     [SerializeField, Range(0f, 1f), Tooltip("Fill fraction stamped at init (0 = empty, 1 = full)")]
     private float fillFraction = 0.7f;
     [SerializeField, Tooltip("Sample loop interval (seconds)")]
@@ -103,6 +105,7 @@ public class BottleLiquidDriver : UdonSharpBehaviour
     private MaterialPropertyBlock _mpb;
     private MaterialPropertyBlock _glassMpb;
     private bool _hasGlass = false;
+    private bool _hasFar = false;
     private bool _needsInit = true;
     private bool _ready = false;
     private bool _loopStopped = true;
@@ -437,10 +440,15 @@ public class BottleLiquidDriver : UdonSharpBehaviour
                 _lastVel = Vector3.zero;
                 _lastTickTime = Time.timeSinceLevelLoad;
                 _hasGlass = glassRenderer != null;
-                if (_hasGlass)
+                _hasFar = farRenderers != null && farRenderers.Length > 0;
+                if (_hasGlass || _hasFar)
                 {
+                    // the far renderers solve the same surface as the glass, from the same block
                     _glassMpb = new MaterialPropertyBlock();
                     _u_SyncGlassConstants(mat);
+                }
+                if (_hasGlass)
+                {
                     _u_SyncLabelToLiquid();
                 }
                 if (pickup == null)
@@ -837,7 +845,7 @@ public class BottleLiquidDriver : UdonSharpBehaviour
         _mpb.SetFloat("_FoamFillEpoch", _foamFillStamp);
         liquidRenderer.SetPropertyBlock(_mpb);
 
-        if (_hasGlass)
+        if (_hasGlass || _hasFar)
         {
             _glassMpb.SetFloat("_SloshEpoch", _epoch);
             _glassMpb.SetVector("_SloshState", new Vector4(_sx, _sz, _sdx, _sdz));
@@ -850,7 +858,20 @@ public class BottleLiquidDriver : UdonSharpBehaviour
             // you open a beer by taking the crown cap off, so the cap follows the
             // opened flag rather than needing its own call
             _glassMpb.SetFloat("_CapOff", _opened ? 1f : 0f);
-            glassRenderer.SetPropertyBlock(_glassMpb);
+            if (_hasGlass)
+            {
+                glassRenderer.SetPropertyBlock(_glassMpb);
+            }
+            if (_hasFar)
+            {
+                for (int i = 0; i < farRenderers.Length; i++)
+                {
+                    if (farRenderers[i] != null)
+                    {
+                        farRenderers[i].SetPropertyBlock(_glassMpb);
+                    }
+                }
+            }
         }
     }
 }

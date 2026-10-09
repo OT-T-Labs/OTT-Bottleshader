@@ -16,7 +16,7 @@ PC only (D3D11).
 | `Shaders/BottleLiquidPC.cginc`, `Shaders/BottleGlassPC.cginc` | The bodies of the two shaders; each `.shader` file is Properties + SubShader + `#define BOTTLE_GRAB 1` (original) or `0` (Shelf) + the include |
 | `Shaders/BottleLiquidCommon.cginc` | The surface solve, carbonation and head height, shared by both shaders so they cannot disagree about the waterline |
 | `Textures/BottleTextureGen.py` | Generates the glass texture set (label, normal, wear). Re-run it to change the label |
-| `Udon/BottleLiquidDriver.cs` | UdonSharp driver: ~12 Hz delayed loop (idle ticks early-out after a cheap moved-check) that samples the transform and stamps oscillator state, plus the fill / opened API for drinking scripts; no Update() |
+| `Udon/BottleLiquidDriver.cs` | UdonSharp driver: ~12 Hz delayed loop (idle ticks early-out after a cheap moved-check) that samples the transform and stamps oscillator state, plus the fill / opened API for drinking scripts; no Update(). Optional `farRenderers` hand a far LOD the same surface state (see Far LOD below) |
 | `Udon/BottleLiquidSync.cs` | The manually synced fill / opened state on a child object, so late joiners land on the current pour (see Setup) |
 | `Udon/OttLabs.BottleShader.Udon.asmdef` | The drivers' own assembly, with its UdonSharp assembly asset next to it (since 1.6.1). Unity compiles no loose scripts inside `Packages/`, so without it a VPM install showed every driver as a missing script; constrained to `UDONSHARP` like the scripts themselves |
 | `Avatar/` | The same bottles as VRCFury avatar props: prefabs, avatar materials, the pop and shake and drink animations, and the generator. Needs VRCFury; see `Avatar/README.md` and Avatars below |
@@ -46,6 +46,35 @@ what shows through the pour is the wall, shelf or lamp that really stands behind
 the room. For that the world needs a box-projected probe around the shelf (a 512 cube looks sharp through a bottle in
 the hand) and `_RefractMip` near 0.5 on the Shelf materials (the default 3 is the soft cube look of the original). What
 it cannot show: things that are not in the probe (avatars, the other bottles, anything that moves).
+
+### Far LOD (a stand-in under a LODGroup)
+
+The Shelf variant takes the screen copies away, but a bottle on the full shaders still draws five passes (the liquid's
+body and surface disc, the glass's three), each with some two hundred material properties, through two property
+blocks. That is the right cost for a bottle in front of you and the wrong one for a bottle forty pixels tall across the
+room (measured in the Cyrus Apartment world for its three counter bottles: 0.19 ms of main thread, 0.155 ms of render
+thread and 0.12 ms of GPU per frame, all of it gone with a stand-in in their place).
+
+`BottleLiquidDriver.farRenderers` (since 1.7.0) lets a cheap stand-in take over at a distance without leaving the bottle
+behind: put a LODGroup on the bottle root with the liquid and glass renderers in LOD 0 and the stand-in in LOD 1, and
+list the stand-in's renderer in `farRenderers`. The driver stamps it with the same property block it stamps the glass
+with, which carries the per-bottle state (`_Fill`, `_Opened`, `_CapOff`, the slosh, agitation and foam epochs) AND the
+liquid material's surface constants (`_BoundsY`, the neck, `_ProfileOn` / `_ProfileTex`, the slosh, fizz and foam
+constants). A stand-in shader that includes `Shaders/BottleLiquidCommon.cginc` and calls `BottleSolveSurface()` in its
+vertex stage therefore gets the very liquid plane the two full shaders solve: the level, a slosh in progress, a drained
+bottle and an opened cap all match across the switch. Two conditions:
+
+- the stand-in renders in the LIQUID's space (same transform as the liquid renderer, uniform scale), because the surface
+  constants are object space;
+- its own material carries the same surface constants (copy them from the liquid material), for the editor and for the
+  frames before the driver's first stamp.
+
+The package ships no stand-in shader: what a bottle should look like from across a room depends on the room. The Cyrus
+Apartment bakes its counter bottles into the atlas of its bar props (one low-poly shell per bottle, the label and pour
+colours baked, the fill line cut per pixel against the solved plane) and fits each bottle's far material against
+same-frame renders of the full shaders over the scene and over flat black and grey cards, so transmission and the
+pour's own light are matched apart. Unity's LOD heights are screen fractions before `QualitySettings.lodBias`: in VR
+(about 100 degrees of vertical field) a 0.24 m bottle at a 4 % switch with a bias of 2 changes over at about 5 m.
 
 ### What is not in the package
 
