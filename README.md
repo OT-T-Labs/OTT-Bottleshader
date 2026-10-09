@@ -15,6 +15,7 @@ PC only (D3D11).
 | `Shaders/Bottle Liquid PC Shelf.shader`, `Shaders/Bottle Glass PC Shelf.shader` | The same two shaders WITHOUT their GrabPass (cubemap refraction only, the path the originals take in mirrors), for bottles that only stand in the background: see Shelf variant below |
 | `Shaders/BottleLiquidPC.cginc`, `Shaders/BottleGlassPC.cginc` | The bodies of the two shaders; each `.shader` file is Properties + SubShader + `#define BOTTLE_GRAB 1` (original) or `0` (Shelf) + the include |
 | `Shaders/BottleLiquidCommon.cginc` | The surface solve, carbonation and head height, shared by both shaders so they cannot disagree about the waterline |
+| `Shaders/BottleLightVolumes.cginc` | Optional VRC Light Volumes lighting (material toggle `_LightVolumes`, keyword `_LIGHTVOLUMES_ON`): the Light Volumes include is compiled only behind that keyword (see VRC Light Volumes below) |
 | `Textures/BottleTextureGen.py` | Generates the glass texture set (label, normal, wear). Re-run it to change the label |
 | `Udon/BottleLiquidDriver.cs` | UdonSharp driver: ~12 Hz delayed loop (idle ticks early-out after a cheap moved-check) that samples the transform and stamps oscillator state, plus the fill / opened API for drinking scripts; no Update(). Optional `farRenderers` hand a far LOD the same surface state (see Far LOD below) |
 | `Udon/BottleLiquidSync.cs` | The manually synced fill / opened state on a child object, so late joiners land on the current pour (see Setup) |
@@ -46,6 +47,15 @@ what shows through the pour is the wall, shelf or lamp that really stands behind
 the room. For that the world needs a box-projected probe around the shelf (a 512 cube looks sharp through a bottle in
 the hand) and `_RefractMip` near 0.5 on the Shelf materials (the default 3 is the soft cube look of the original). What
 it cannot show: things that are not in the probe (avatars, the other bottles, anything that moves).
+
+### VRC Light Volumes (optional)
+
+Tick **VRC Light Volumes** (`_LightVolumes`, keyword `_LIGHTVOLUMES_ON`, since 1.7.0) on a bottle's liquid and glass
+materials, the Shelf ones included, and the foam's probe light, the direction its key light comes from and the glass's
+cap / foil / label ambient come from the world's VRC Light Volumes at the bottle's position instead of its light probes:
+a bottle on a bar lit by baked volumes then sits in the same light as the counter under it. `BottleLightVolumes.cginc`
+includes the Light Volumes package (`red.sim.lightvolumes`) only behind that keyword, so a project without it builds
+unchanged; leave the toggle off there.
 
 ### Far LOD (a stand-in under a LODGroup)
 
