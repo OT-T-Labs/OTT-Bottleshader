@@ -11,14 +11,79 @@ PC only (D3D11).
 |---|---|
 | `Shaders/Bottle Liquid PC.shader` | The liquid: two cutout-queue passes (body + surface disc), all motion evaluated in-shader from epoch-stamped params |
 | `Audio/Bottle Drink Loop.wav` | Seamless glug loop played while pouring (CC0, see `Audio/LICENSES.md`) |
-| `Shaders/Bottle Glass PC.shader` | Companion vessel: fresnel glass with one shared named GrabPass refraction (`_OTTBottleGrab`), cubemap fallback in mirrors, plus cylindrically projected label / seam / grime maps |
+| `Shaders/Bottle Glass PC.shader` | Companion vessel: fresnel glass with its own unnamed GrabPass refraction (one frame copy per bottle and camera), cubemap fallback in mirrors, plus cylindrically projected label / seam / grime maps |
+| `Shaders/Bottle Liquid PC Shelf.shader`, `Shaders/Bottle Glass PC Shelf.shader` | The same two shaders WITHOUT their GrabPass (cubemap refraction only, the path the originals take in mirrors), for bottles that only stand in the background: see Shelf variant below |
+| `Shaders/BottleLiquidPC.cginc`, `Shaders/BottleGlassPC.cginc` | The bodies of the two shaders; each `.shader` file is Properties + SubShader + `#define BOTTLE_GRAB 1` (original) or `0` (Shelf) + the include |
 | `Shaders/BottleLiquidCommon.cginc` | The surface solve, carbonation and head height, shared by both shaders so they cannot disagree about the waterline |
+| `Shaders/BottleLightVolumes.cginc` | Optional VRC Light Volumes lighting (material toggle `_LightVolumes`, keyword `_LIGHTVOLUMES_ON`): the Light Volumes include is compiled only behind that keyword (see VRC Light Volumes below) |
 | `Textures/` | The label, normal, wear, foil, bubble and profile maps the shaders read: every bottle's clean and damaged generic label with the normal map that carries its paper edge, the plain and the moulded-pattern normals for the unlabeled ones |
-| `Udon/BottleLiquidDriver.cs` | UdonSharp driver: ~12 Hz delayed loop (idle ticks early-out after a cheap moved-check) that samples the transform and stamps oscillator state, plus the fill / opened API for drinking scripts; no Update() |
+| `Udon/BottleLiquidDriver.cs` | UdonSharp driver: ~12 Hz delayed loop (idle ticks early-out after a cheap moved-check) that samples the transform and stamps oscillator state, plus the fill / opened API for drinking scripts; no Update(). Optional `farRenderers` hand a far LOD the same surface state (see Far LOD below) |
 | `Udon/BottleLiquidSync.cs` | The manually synced fill / opened state on a child object, so late joiners land on the current pour (see Setup) |
+| `Udon/OttLabs.BottleShader.Udon.asmdef` | The drivers' own assembly, with its UdonSharp assembly asset next to it (since 1.6.1). Unity compiles no loose scripts inside `Packages/`, so without it a VPM install showed every driver as a missing script; constrained to `UDONSHARP` like the scripts themselves |
 | `Avatar/` | The same bottles as VRCFury avatar props: prefabs, avatar materials, and the pop, shake and drink animations. Needs VRCFury; see `Avatar/README.md` and Avatars below |
 | `Prefabs/*.prefab` | Twenty-four bottles, each unlabeled, with its generic label and with that label damaged, plus a `Low` variant of every lathed one: drop one into a world and it works (see Prefabs) |
 | `Textures/Bottle Label Template.psd` | The empty label, layered, for a label of your own: paint, drop it in, assign (see Your own label) |
+
+### Shelf variant (no GrabPass)
+
+Every bottle of the original pair costs two full-frame copies per camera: the liquid's GrabPass at 2501 and the
+glass's at 3010, both UNNAMED on purpose (a named grab is copied once per frame by the first object and reused by every
+other camera in that frame, so mirrors and the editor's scene + game views would sample a copy taken for another view).
+That is the right trade for a bottle in the hand and the wrong one for a bar: thirty bottles on a shelf are sixty HDR
+frame copies per eye (measured in the Cyrus Apartment world: 6.3 of 8.9 ms in the bar view on an RTX 5090, 2.1 ms
+with the grabs gone).
+
+`OTT Labs/Bottle Liquid PC Shelf` and `OTT Labs/Bottle Glass PC Shelf` are the same shaders compiled with
+`BOTTLE_GRAB 0`: no GrabPass, no screen read, what is behind the pour and the wall comes from the cubemap refraction ray
+(exactly what the originals show in mirrors). Same properties (minus See Through / Screen Refraction), same textures,
+meshes and driver, so switching is a material shader swap: duplicate the bottle's two materials, set the Shelf shaders
+on the copies, assign them to the bottles that only stand around. Keep the originals on the bottles people pick up and
+drink from.
+
+The cubemap path is a FAKE GRAB when `_EnvProbe` is on: `EnvCubeAt` samples the reflection probe the bottle is lit by
+where the refracted ray leaves the probe's box (Unity box projection, `unity_SpecCube0_BoxMin/Max/ProbePosition`), so
+what shows through the pour is the wall, shelf or lamp that really stands behind the bottle, not a blurred average of
+the room. For that the world needs a box-projected probe around the shelf (a 512 cube looks sharp through a bottle in
+the hand) and `_RefractMip` near 0.5 on the Shelf materials (the default 3 is the soft cube look of the original). What
+it cannot show: things that are not in the probe (avatars, the other bottles, anything that moves).
+
+### VRC Light Volumes (optional)
+
+Tick **VRC Light Volumes** (`_LightVolumes`, keyword `_LIGHTVOLUMES_ON`, since 1.7.0) on a bottle's liquid and glass
+materials, the Shelf ones included, and the foam's probe light, the direction its key light comes from and the glass's
+cap / foil / label ambient come from the world's VRC Light Volumes at the bottle's position instead of its light probes:
+a bottle on a bar lit by baked volumes then sits in the same light as the counter under it. `BottleLightVolumes.cginc`
+includes the Light Volumes package (`red.sim.lightvolumes`) only behind that keyword, so a project without it builds
+unchanged; leave the toggle off there.
+
+### Far LOD (a stand-in under a LODGroup)
+
+The Shelf variant takes the screen copies away, but a bottle on the full shaders still draws five passes (the liquid's
+body and surface disc, the glass's three), each with some two hundred material properties, through two property
+blocks. That is the right cost for a bottle in front of you and the wrong one for a bottle forty pixels tall across the
+room (measured in the Cyrus Apartment world for its three counter bottles: 0.19 ms of main thread, 0.155 ms of render
+thread and 0.12 ms of GPU per frame, all of it gone with a stand-in in their place).
+
+`BottleLiquidDriver.farRenderers` (since 1.7.0) lets a cheap stand-in take over at a distance without leaving the bottle
+behind: put a LODGroup on the bottle root with the liquid and glass renderers in LOD 0 and the stand-in in LOD 1, and
+list the stand-in's renderer in `farRenderers`. The driver stamps it with the same property block it stamps the glass
+with, which carries the per-bottle state (`_Fill`, `_Opened`, `_CapOff`, the slosh, agitation and foam epochs) AND the
+liquid material's surface constants (`_BoundsY`, the neck, `_ProfileOn` / `_ProfileTex`, the slosh, fizz and foam
+constants). A stand-in shader that includes `Shaders/BottleLiquidCommon.cginc` and calls `BottleSolveSurface()` in its
+vertex stage therefore gets the very liquid plane the two full shaders solve: the level, a slosh in progress, a drained
+bottle and an opened cap all match across the switch. Two conditions:
+
+- the stand-in renders in the LIQUID's space (same transform as the liquid renderer, uniform scale), because the surface
+  constants are object space;
+- its own material carries the same surface constants (copy them from the liquid material), for the editor and for the
+  frames before the driver's first stamp.
+
+The package ships no stand-in shader: what a bottle should look like from across a room depends on the room. The Cyrus
+Apartment bakes its counter bottles into the atlas of its bar props (one low-poly shell per bottle, the label and pour
+colours baked, the fill line cut per pixel against the solved plane) and fits each bottle's far material against
+same-frame renders of the full shaders over the scene and over flat black and grey cards, so transmission and the
+pour's own light are matched apart. Unity's LOD heights are screen fractions before `QualitySettings.lodBias`: in VR
+(about 100 degrees of vertical field) a 0.24 m bottle at a 4 % switch with a bias of 2 changes over at about 5 m.
 
 ### What is not in the package
 
@@ -2701,7 +2766,9 @@ Since 1.1.0 the package installs in an avatar project: it declares no VPM depend
 more, and the three UdonSharp scripts in `Udon/` are wrapped in `#if UDONSHARP`, a
 scripting define the Worlds SDK adds to the project and the Avatars SDK does not, so
 they compile to nothing there and the shaders, meshes, textures and materials are all
-usable. The `Udon/*.asset` program assets and the world prefabs show missing scripts in
+usable. Since 1.6.1 they compile into their own assembly, `OttLabs.BottleShader.Udon`, whose
+asmdef carries the same `UDONSHARP` define constraint, so an avatar project skips it
+entirely. The `Udon/*.asset` program assets and the world prefabs show missing scripts in
 an avatar project, which is harmless. Two shader features exist for it:
 
 - `_EnvProbe` (both shaders): on, the shaders sample `unity_SpecCube0`, the reflection
