@@ -94,7 +94,7 @@ Shader "OTT Labs/Bottle Glass PC"
         _CorkBand   ("Cork Band (v start, v end; 0,0 = no cork)", Vector) = (0, 0, 0, 0)
         _CorkColor  ("Cork", Color) = (0.72, 0.58, 0.38, 1)
         _CorkGrain  ("Cork Grain", Range(0, 2)) = 1
-        _FoilBand   ("Foil Band (v start, v end)", Vector) = (0.80, 0.962, 0, 0)
+        _FoilBand   ("Foil Band (v start, v end; 0,0 = no foil)", Vector) = (0, 0, 0, 0)
         _FoilColor  ("Foil Metal", Color) = (0.74, 0.75, 0.77, 1)
         _FoilGloss  ("Foil Gloss", Range(0, 2)) = 1.1
         [NoScaleOffset] _FoilNormal ("Foil Wrinkle Normal", 2D) = "bump" {}
@@ -109,13 +109,14 @@ Shader "OTT Labs/Bottle Glass PC"
         _PuntRing   ("Bearing Ring Depth", Range(0, 1)) = 0.35
         _PuntRings  ("Base Mould Ring Count", Range(0, 60)) = 22
         _PuntRingDepth ("Base Mould Ring Depth", Range(0, 0.5)) = 0.06
-        _HeelBand   ("Knurl Band (v start, v end)", Vector) = (0.006, 0.042, 0, 0)
+        _HeelBand   ("Knurl Band (v start, v end; 0,0 = no knurl)", Vector) = (0, 0, 0, 0)
         _HeelRibs   ("Knurl Rib Count", Range(8, 220)) = 108
         _HeelDepth  ("Knurl Depth", Range(0, 1)) = 0.45
         _SeamDepth  ("Parison Seam Depth (0: the normal map already has them)", Range(0, 1)) = 0
         _SeamWidth  ("Parison Seam Width", Range(0.001, 0.05)) = 0.006
 
         [Header(Crown Cap)]
+        [ToggleUI] _HasCap ("Stopper in the Mesh (crown or cork tagged uv2.x = 1; off for any other mesh)", Float) = 1
         _CapOff   ("Cap Removed (script-driven)", Range(0, 1)) = 0
         [ToggleUI] _CapIsCork ("Stopper is Cork (the tagged geometry shades as cork)", Float) = 0
         _CapColor ("Cap Metal", Color) = (0.42, 0.46, 0.40, 1)

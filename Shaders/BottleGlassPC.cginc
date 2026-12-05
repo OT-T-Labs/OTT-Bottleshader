@@ -26,7 +26,7 @@
             float _ClingRound, _ClingLens, _ClingWhite, _ClingSpin;
             float _ClingGlintAA;
             float4 _ClingLightDir;
-            float _CapOff, _CapGloss, _CapF0, _CapBlur, _CapAmbient, _CapRidge, _CapIsCork;
+            float _HasCap, _CapOff, _CapGloss, _CapF0, _CapBlur, _CapAmbient, _CapRidge, _CapIsCork;
             float4 _HeelBand;
             float _HeelRibs, _HeelDepth, _SeamDepth, _SeamWidth;
             float _PuntRadius, _PuntDepth, _PuntRing, _PuntRings, _PuntRingDepth;
@@ -107,8 +107,14 @@
                 // liquid surface solve both stand on. Collapsing the tagged vertices
                 // onto the origin makes every cap triangle degenerate, so it
                 // rasterises nothing at all.
-                o.cap = v.uv2.x;
-                v.vertex.xyz *= 1.0 - _CapOff * v.uv2.x;
+                //
+                // The tag is read only where the material says the mesh carries one
+                // (_HasCap): on any other mesh TEXCOORD1 holds something else, a lightmap
+                // unwrap or whatever Unity supplies for a missing channel, which would
+                // draw as crown and collapse when the cap comes off.
+                float tag = v.uv2.x * _HasCap;
+                o.cap = tag;
+                v.vertex.xyz *= 1.0 - _CapOff * tag;
 
                 o.pos = UnityObjectToClipPos(v.vertex);
                 o.wp  = mul(unity_ObjectToWorld, v.vertex).xyz;
