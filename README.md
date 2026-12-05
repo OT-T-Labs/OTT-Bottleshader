@@ -20,6 +20,7 @@ PC only (D3D11).
 | `Udon/BottleLiquidDriver.cs` | UdonSharp driver: ~12 Hz delayed loop (idle ticks early-out after a cheap moved-check) that samples the transform and stamps oscillator state, plus the fill / opened API for drinking scripts; no Update(). Optional `farRenderers` hand a far LOD the same surface state (see Far LOD below) |
 | `Udon/BottleLiquidSync.cs` | The manually synced fill / opened state on a child object, so late joiners land on the current pour (see Setup) |
 | `Udon/OttLabs.BottleShader.Udon.asmdef` | The drivers' own assembly, with its UdonSharp assembly asset next to it (since 1.6.1). Unity compiles no loose scripts inside `Packages/`, so without it a VPM install showed every driver as a missing script; constrained to `UDONSHARP` like the scripts themselves |
+| `Editor/BottleProfileFromMesh.cs`, `Editor/BottleProfileBake.cs` | `OTT Labs > Bottle Shader > Profile from Mesh` (since 2.0): bakes the profile texture and the fill plane's volume table from the cavity mesh of a bottle of your own, sets both materials up for it and checks the meshes (see Your own bottle). The bake is the one `BottleShapeGen` uses for the package's shapes; editor-only assembly `OttLabs.BottleShader.Editor` |
 | `Avatar/` | The same bottles as VRCFury avatar props: prefabs, avatar materials, and the pop, shake and drink animations. Needs VRCFury; see `Avatar/README.md` and Avatars below |
 | `Prefabs/*.prefab` | Twenty-four bottles, each unlabeled, with its generic label and with that label damaged, plus a `Low` variant of every lathed one: drop one into a world and it works (see Prefabs) |
 | `Textures/Bottle Label Template.psd` | The empty label, layered, for a label of your own: paint, drop it in, assign (see Your own label) |
@@ -132,7 +133,9 @@ original names and paths.
   at any other tilt the plane is the world-horizontal one that closes the same
   volume, read from a table `BottleShapeGen` bakes from the real profile into the
   rows above the profile row of `_ProfileTex` (fill along u, tilt from upright to
-  inverted along v; see "The level climbed the neck" below). Before 2.0 the plane
+  inverted along v; see "The level climbed the neck" below). A table baked as a
+  VOLUME table (Profile from Mesh, see Your own bottle) makes `_Fill` the share of
+  the volume instead, upright included; the shaders read both alike. Before 2.0 the plane
   was sized by the support extent of the cavity's bounding cylinder, which is exact
   for a cylinder and swung the level up any neck narrower than the body; a bottle
   without the table (an old profile asset) still gets that rule.
@@ -1854,6 +1857,13 @@ the top, blended by how far up the normal points.
 drive `_CapOff` on the glass renderer directly if you want it independent. The cap
 shades as pressed steel (`_CapColor`, `_CapGloss`), opaque rather than transmitting.
 
+The tag is read only while **Stopper in the Mesh** (`_HasCap`, since 2.0, default on)
+is on: `v.uv2.x * _HasCap` is what the crown pass draws and what `_CapOff` collapses.
+A glass mesh without the tag has to have it off, because its TEXCOORD1 then holds
+something else (a lightmap unwrap, or what Unity supplies for a channel the mesh does
+not have), which would draw as crown and fold the glass away on opening. See Your own
+bottle.
+
 The glass draws both walls, so the bottle and its cap are there from the inside too,
 but as TWO SORTED PASSES rather than one `Cull Off` pass: `Cull Front` for the far
 wall, then `Cull Back` over it. Culling off does draw both, but `ZWrite` is off and
@@ -2423,8 +2433,9 @@ function to `BottleShapeGen.Shapes()`, its patterns to `SHAPES`, building both, 
 duplicating a material pair with the returned numbers.
 
 Two things the profile does not change: fill is still a HEIGHT fraction of the
-cavity upright (a gourd at fill 0.5 is half way up, not half full by volume; tilted,
-the plane keeps that volume, see "The level climbed the neck" below), and
+cavity upright on the package's bottles (a gourd at fill 0.5 is half way up, not half
+full by volume; tilted, the plane keeps that volume, see "The level climbed the neck"
+below; a bottle of your own can count by volume, see Your own bottle), and
 `VesselExit` still solves a chord against the local radius, so the transport through
 a waist is a little short, which on a 2.5 mm wall no one will see.
 
@@ -2797,6 +2808,83 @@ prefabs that do all this ship in `Avatar/` (since 1.2.0): one per bottle and lab
 state, with a `Mouth` contact receiver that drinks it, documented in `Avatar/README.md`. In a world project they
 show missing VRCFury scripts, which is harmless; nothing there references them.
 
+## Your own bottle
+
+The package's bottles are lathed by tooling that stays in the world project, so a
+bottle of your own (modelled in Blender, bought, traced from a photo) gets its profile
+texture baked from its mesh instead: `OTT Labs > Bottle Shader > Profile from Mesh`
+(since 2.0) does that and sets the pair of materials up for it. Select the bottle,
+open the window, Take from Selection, Check, then Bake and Apply.
+
+What the meshes have to be:
+
+- **Two renderers in one object space.** The glass (its outer surface, a `Bottle
+  Glass` material) and the cavity (the liquid's volume, a `Bottle Liquid` material),
+  two MeshRenderers with the same position, rotation and scale, usually two children
+  of the bottle root at identity. Both shaders solve the liquid surface in their own
+  object space from the same numbers.
+- **The axis is the object's +Y, and the cavity is centred on it.** The shaders take
+  the Y axis as the cavity's centre line in everything (the bounding cylinder, the
+  profile, every wall test). A cavity off the axis, by 1.6 mm in the neck of one
+  user's beer bottle, comes closer to the glass on one side than the profile says,
+  and where it touches the glass the two surfaces fight for depth and the glass shows
+  a pattern. The tool reports the largest offset and the closest the cavity comes to
+  the glass at any height and in any direction.
+- **The cavity sits inside the glass by the wall**, closed at the floor and at the
+  mouth, normals outward (see Setup for why the inset is the wall you see).
+- **Real size in metres, scale 1.** Object units are read as metres for the cavity
+  (the profile, `_BoundsY`, `_GlassThickness`, the foam's relief and the ripples),
+  and the head, the foam's soak, the meniscus and the bubbles are sized in world
+  metres. A bottle modelled at another size and scaled into place gets foam and
+  bubbles sized for a real one on a vessel of another size, and a value tuned on the
+  package's 0.24 m bottles does not carry over to it. Model it at the size it is shown
+  at and keep its transforms (an avatar's armature included) at scale 1; the tool
+  warns about any other scale and about sizes no hand holds.
+- **A stopper is tagged, or `_HasCap` is off.** A crown cap or cork that comes off is
+  part of the glass mesh, tagged uv2.x = 1 (TEXCOORD1) on its vertices and 0 on all
+  others (see The crown cap). A mesh with no such tag needs **Stopper in the Mesh**
+  (`_HasCap`) off, or what its TEXCOORD1 holds draws as crown and folds the glass away
+  when the bottle opens. The tool sets it from the mesh: on for a clean 0/1 tag, off
+  for no second UV channel or one that holds anything else.
+
+What Bake and Apply does:
+
+1. Slices the cavity 2048 times up Y and measures every slice: its area, its centroid
+   and its half widths along X and Z, fitted as the section the shaders know: round,
+   or a superellipse up to exponent 16 (square) and down to aspect 0.05 (a flat flask,
+   wide side along X).
+2. Bakes `_ProfileTex` from that, the profile row and the fill plane's volume table
+   (see "The level climbed the neck"), 512 x 65 half float, into an asset beside the
+   mesh. Never into the package, which an update replaces.
+3. Writes `_BoundsY` (floor, top, widest radius), `_ProfileTex` and `_ProfileOn` 1 to
+   both materials, and on the glass `_HasCap` from the mesh, `_ProjectY` to the glass
+   mesh's base and top (the height the label, normal and wear maps are projected
+   over), and, unless told not to, clears what is laid out for the package's bottles:
+   the Glass Normal and Wear maps (the normal carries the package label's paper edge,
+   which on another bottle reads as a dark vertical stripe) and the foil, knurl and
+   cork bands (`_FoilBand`, `_HeelBand`, `_CorkBand`, v ranges of the package bottle's
+   height). Since 2.0 the shader defaults of the foil and knurl bands are 0,0 as well,
+   so a new material starts without them.
+
+It will not touch the package's own materials: duplicate the pair first. Check reports
+and changes nothing. From a script or the MCP:
+`OTTLabs.Liquids.Editor.BottleProfileFromMesh.BakeAndApplyAt("Bottle/Liquid", "Bottle/Glass", "Assets/My Bottle Profile.asset", true, true, true)`
+(liquid path, glass path, asset, fill by volume, label projection, clear the package's maps).
+
+**Fill by volume.** The package's bottles count `_Fill` up the cavity's height
+upright: a gourd at 0.5 is half way up, not half full. Their prefabs, avatar radials
+and every scene built on them rely on that, so it stays. Profile from Mesh bakes a
+VOLUME table instead unless told otherwise: `_Fill` is then the share of the drink,
+0.5 is half of it, and a sip off the fill (the avatar's drink layer, a drinking
+script) takes the same amount wherever the level stands, so the level runs down a
+narrow neck quickly and slows in the body as it does in a real bottle. Tilted, the
+table holds the volume either way. The choice lives in the texture both materials
+share, so glass and liquid cannot disagree about it, and the shaders read both kinds
+alike. A `_Fill` carried over from a package material keeps its number, which under
+the volume rule stands lower in a narrow neck than it did.
+
+Reported working on Unity 6 (6000.0.67f1) as well as on 2022.3.22f1.
+
 ## Setup
 
 1. Author the liquid mesh: a watertight copy of the container's interior cavity,
@@ -2808,7 +2896,10 @@ show missing VRCFury scripts, which is harmless; nothing there references them.
    on BOTH materials afterwards. Pivot ON the cavity axis, local +Y = container
    up, outward normals, uniform scale. Convex-ish cavities only (bottles, glasses,
    flasks; no mug handles).
-2. Set `_BoundsY` on the liquid material to the cavity's object-space bounding
+2. Run `OTT Labs > Bottle Shader > Profile from Mesh` on the pair (see Your own
+   bottle): it measures the cavity and writes `_BoundsY`, the profile and the fill
+   plane's volume table to both materials. By hand instead: set `_BoundsY` on the
+   liquid material to the cavity's object-space bounding
    cylinder: (y bottom, y top, radius). For a shouldered/necked bottle also set
    `_NeckStartY` (object Y where the shoulder taper begins), `_NeckY` (where the
    straight neck starts) and `_NeckRadius`, or the surface disc will draw wider
