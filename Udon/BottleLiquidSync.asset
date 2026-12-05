@@ -62,7 +62,7 @@ MonoBehaviour:
       Data: 3|System.RuntimeType, mscorlib
     - Name: 
       Entry: 1
-      Data: BottleLiquidDriver, Assembly-CSharp
+      Data: BottleLiquidDriver, OttLabs.BottleShader.Udon
     - Name: 
       Entry: 8
       Data: 
