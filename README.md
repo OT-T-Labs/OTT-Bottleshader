@@ -24,6 +24,7 @@ PC only (D3D11).
 | `Avatar/` | The same bottles as VRCFury avatar props: prefabs, avatar materials, and the pop, shake and drink animations. Needs VRCFury; see `Avatar/README.md` and Avatars below |
 | `Prefabs/*.prefab` | Twenty-four bottles, each unlabeled, with its generic label and with that label damaged, plus a `Low` variant of every lathed one: drop one into a world and it works (see Prefabs) |
 | `Textures/Bottle Label Template.psd` | The empty label, layered, for a label of your own: paint, drop it in, assign (see Your own label) |
+| `Brands/` | The island's own bottles as 1.7.0 shipped them (Textures, Materials, Prefabs, Avatar), GUIDs unchanged, for the worlds and avatars built on them (since 2.0.1; see What is not in the package) |
 
 ### Shelf variant (no GrabPass)
 
@@ -109,12 +110,16 @@ The meshes, prefabs and textures those tools produced DO ship: the package carri
 the results, not the machinery. The Python side needs Pillow and numpy and nothing
 else; every generator writes into the package by a path relative to its own.
 
-Also not in the package, since 2.0: the island's own bottles. The Moonwater,
-Whalegate, Salt House, Wallfoot, Moonhorn, Moonwell and Otter labels, the materials
-that carry them and the world and avatar prefabs built on them stay in the world
-project as `Assets/OTT Labs/Liquids Brands/` (kept out of its repository too), with
-the GUIDs they always had, so the world's shelves and rigs did not notice the move.
-What ships is the generic set described under Prefabs. The sections below are a
+The island's own bottles left the package in 2.0.0 and are back in 2.0.1, under
+`Brands/`: the Moonwater, Whalegate, Salt House, Wallfoot, Moonhorn, Moonwell and
+Otter labels and glass normals, the materials that carry them and the world and avatar
+prefabs built on them, with the GUIDs they had in 1.7.0. The worlds built on them
+reference those assets directly (the Cyrus Apartment's bar materials print its labels
+on its own shelf bottles, its Quest tier does the same, and avatars carry the brand
+props), so an update must not take them away. They are 1.7.0's files but
+for one change, the one the generic longnecks got in 2.0.0: every longneck material
+references `Profile Longneck` for the fill plane's volume table. The generic set
+described under Prefabs is what a new bottle starts from. The sections below are a
 development log and still refer to the brand bottles and to the moved files by their
 original names and paths.
 
@@ -2264,9 +2269,9 @@ wine profile wants a new lathe and `BottleCapGen` giving it a cork instead of a 
 
 ## Bottle variants
 
-Since 2.0 the brand bottles this section and the next ones describe are the world
-project's own (`Liquids Brands/`, see What is not in the package); the package ships
-the generic set of Prefabs. The mechanics have not changed: the generic entries
+The brand bottles this section and the next ones describe live under `Brands/` since
+2.0.1 (see What is not in the package); the generic set of Prefabs is what a new bottle
+starts from. The mechanics have not changed: the generic entries
 (`GENERIC` in the generator) inherit each brand's paper, ink and label geometry and
 only print something else.
 
@@ -2764,9 +2769,9 @@ The `Liquids` folder is its own git repository and a VPM package,
 into this world as a submodule at `Assets/OTT Labs/Liquids` like the other OTT Labs
 packages. It declares no VPM dependency (since 1.1.0; see Avatars for how the UdonSharp
 driver gets by without one). The generators, and the fonts they print with, live in
-the world project (`Liquids Tools/Generators/`, Pillow and numpy), and the island's
-brand bottles beside them (`Liquids Brands/`, in no repository): the package holds
-only what a consumer gets. Release like the siblings: bump `version` in
+the world project (`Liquids Tools/Generators/`, Pillow and numpy; `--brands` writes
+into the package's `Brands/`): the package holds only what a consumer gets. Release
+like the siblings: bump `version` in
 `package.json`, commit, tag `vX.Y.Z`, push the tag; the Forgejo workflow builds the zip,
 creates the release and uploads to the `ott-labs` bucket, and the OTT Labs listing picks
 it up on its hourly sync.
