@@ -2,7 +2,7 @@
 // include it: the original with BOTTLE_GRAB 1 (its own unnamed GrabPass, see-through refraction) and
 // "OTT Labs/Bottle Liquid PC Shelf" with BOTTLE_GRAB 0 (no GrabPass at all: what is behind the pour comes from the
 // cubemap refraction ray, the path the original already takes in mirrors). A GrabPass copies the whole frame once per
-// object and camera; thirty bottles on a shelf paid thirty copies, which is what the Shelf variant is for.
+// object and camera; thirty bottles on a shelf pay thirty copies, which is what the Shelf variant is for.
 #ifndef OTT_BOTTLE_LIQUID_PC_INCLUDED
 #define OTT_BOTTLE_LIQUID_PC_INCLUDED
 
@@ -117,7 +117,7 @@ uniform float3 _VRChatMirrorCameraPos;
 // through the curd along two rays and accumulate two different mixes of
 // the same field, and the brain cannot fuse a texture that is not the same
 // texture in both eyes: the head shimmers at a depth of its own, which is
-// the "parallax effect" reported in VR. Marched along the ray from the
+// the "parallax effect" seen in VR. Marched along the ray from the
 // CENTRE eye, both eyes read the same curd at the same point of the
 // surface, and the parallax the march buys survives as motion parallax,
 // which is the kind a head has. Flat screens and mirrors are unchanged.
@@ -210,13 +210,13 @@ float Phase (float cosT)
 // the last few degrees rather than popping to it.
 // The bottle's own X in the surface is the frame, and the axis only takes
 // over where X has gone out of the surface (the bottle lying with X up).
-// It used to be the other way round: the axis first, blending to X over
-// the last eleven degrees before upright. But the axis projected onto the
-// surface points WHICHEVER way the bottle leans, so near upright it flips
-// sign with every half cycle of a slosh, and blending X against a vector
-// that keeps reversing passed through zero and spun the whole crown
-// pattern: a bottle wobbling by three degrees had its head shaking as if
-// it had been thrown. X in the surface is one direction for any small
+// Not the other way round, the axis first blending to X over the last
+// degrees before upright: the axis projected onto the surface points
+// WHICHEVER way the bottle leans, so near upright it flips sign with every
+// half cycle of a slosh, and blending X against a vector that keeps
+// reversing passes through zero and spins the whole crown pattern: a bottle
+// wobbling by three degrees would have its head shaking as if it had been
+// thrown. X in the surface is one direction for any small
 // lean, and for a lean about Z it is the axis' projection anyway. The two
 // are made to agree in sign before they blend, so the blend, where it
 // happens at all, never crosses zero either.
@@ -272,7 +272,7 @@ float3 FoamUpStill ()
 // A round trip must be an INTEGER number of tiles or the map does not line
 // up with itself at the back of the bottle, and the wrap shows as a smeared
 // seam running the full height of the glass. Arc length alone does not give
-// that: at scale 90 a turn came to 16.3 tiles and the 0.3 was plainly
+// that: at scale 90 a turn comes to 16.3 tiles and the 0.3 is plainly
 // visible. Snap the count, and give u in TILE units so the caller cannot
 // scale it back off the integer. Same rule the foil neck already lives under.
 float FoamTilesAround (float scale)
@@ -287,12 +287,12 @@ float2 FoamUVCyl (float3 q, float scale)
 }
 
 // Where a WALL field is read. The cling line, the drips along the waterline
-// and the residue lace all live on the vessel wall, and they used to be
-// sampled the way the crown is: a planar projection along up. That is
-// isometric on the crown and on the wall of an upright bottle, but on a
-// bottle lying on its side it runs TANGENT to the two walls that face
-// sideways, so the field collapsed there into stripes running straight up
-// and down, and a shaken bottle lying down drained its foam back in bands.
+// and the residue lace all live on the vessel wall. Sampled the way the
+// crown is, a planar projection along up, they would be isometric on the
+// crown and on the wall of an upright bottle, but on a bottle lying on its
+// side that projection runs TANGENT to the two walls that face sideways, so
+// the field would collapse there into stripes running straight up and down,
+// and a shaken bottle lying down would drain its foam back in bands.
 // The wall is a cylinder about the bottle's own axis whichever way it lies,
 // and the exact unwrap is isometric on all of it, so wall fields take that;
 // a cap takes the bottle's own XZ, the same split FoamVolume makes.
@@ -309,7 +309,7 @@ float2 FoamUVWall (float3 q, float3 nOs, float scale)
 // The streak field is STATIC in object space and only the THRESHOLD moves.
 // That is the whole trick: the curd stays stuck to the glass while the level
 // recedes past it, so what you see is foam draining. Scrolling the texture
-// instead, which is what this did first, makes the entire pattern crawl
+// instead makes the entire pattern crawl
 // down the bottle like a conveyor, and the curd visibly slides over fixed
 // glass, which is wrong in a way that is hard to unsee. Read through the
 // wall unwrap at a fixed mip: the streaks are centimetre cells, mip 3 is a
@@ -326,10 +326,10 @@ float FoamClingTop (float3 qOs, float3 nOs, float head, float agit)
 // pour goes, so when a tilt swings the liquid away from a stretch of wall
 // the foam that was standing there does not follow it down: it has wetted
 // the glass, and what stays behind is a residue that thins and breaks into
-// lace over a few seconds. Keying the wall band to the live plane alone,
-// which is all this did, slid the foam's lower edge down the glass in
-// lockstep with the liquid, so a tilted bottle read as a head that moved
-// rather than a pour that did.
+// lace over a few seconds. Keying the wall band to the live plane alone
+// would slide the foam's lower edge down the glass in lockstep with the
+// liquid, so a tilted bottle would read as a head that moved rather than a
+// pour that did.
 //
 // The driver stamps the object-space up the bottle last rested at
 // (_FoamUpPrev) and when the pour last moved (_FoamUpEpoch). The residue
@@ -352,9 +352,9 @@ half FoamResidue (float3 qOs, float3 nOs, float hNow, float hRef, float clingTop
     // A film, never a head. What the pour leaves on the glass is wet lace a
     // few bubbles thick, open between the cells from the moment the pour
     // leaves, and it thins from there. Drawn at a head's full depth over the
-    // whole swept wall, which is what this did first, a shaken or upended
-    // bottle wore a solid slab of foam that hung there, lumpy top edge and
-    // all, for as long as it kept moving.
+    // whole swept wall, a shaken or upended bottle would wear a solid slab of
+    // foam that hangs there, lumpy top edge and all, for as long as it keeps
+    // moving.
     thick = _FoamResidueThick * lerp(1.0, 0.4, age) * gate;
     half nz = saturate((tex2Dlod(_BubbleTex,
                   float4(FoamUVWall(qOs, nOs, _FoamTexScale * 0.24), 0, 4)).g
@@ -368,18 +368,18 @@ half FoamResidue (float3 qOs, float3 nOs, float hNow, float hRef, float clingTop
     return lace * band;
 }
 
-// The head's TOP, as a height field. This used to vary by 9 percent at one
-// fine frequency, which is a cylinder with a slightly fuzzy lip: looking
-// straight down at it there was nothing to see, because a plane is a plane
+// The head's TOP, as a height field. A 9 percent variation at one fine
+// frequency would be a cylinder with a slightly fuzzy lip: looking straight
+// down at it there would be nothing to see, because a plane is a plane
 // however you texture it. Two octaves and a real amplitude give it mounds
 // you can pick out across the head plus the bubble grain on top, and the
-// disc now shades from the GRADIENT of this rather than from a flat up
+// disc shades from the GRADIENT of this rather than from a flat up
 // vector, which is what stops the top reading as a lid.
 // The head's top, as a height field, on its OWN scale rather than a
-// fraction of the curd's. Tied to the curd it came out around ten mounds
+// fraction of the curd's. Tied to the curd it comes out around ten mounds
 // across a 58 mm head, which is too fine to read as undulation at all: it
 // just adds more speckle to a surface that already has plenty. Measured, the
-// mound was worth 2 of the disc's 13.75 contrast while the fine relief was
+// mound is then worth 2 of the disc's 13.75 contrast while the fine relief is
 // worth 6, which is exactly backwards for something meant to convey DEPTH.
 // The eye takes depth from large gradients, so the low octave has to be
 // large enough to see across the head, and has to dominate the mix.
@@ -401,8 +401,8 @@ float FoamHeadUV (float2 uv, float agit, float fizz)
     // centred on the raft's mean (0.68; mip 5 spans roughly 0.50 - 0.88),
     // so the lumpiness is zero-mean and the head is not shorter on average
     // than the height it was asked for
-    // x2.75 puts the raft's mip-5 spread (std ~0.11) at the spread the old
-    // photo gave (nz*2-1, std ~0.3), so _FoamLumpy means what it used to
+    // x2.75 puts the raft's mip-5 spread (std ~0.11) at std ~0.3, the
+    // spread _FoamLumpy is calibrated for
     return nominal * max(1.0 + _FoamLumpy * ((nz - 0.68) * 2.75), 0.05);
 }
 
@@ -484,13 +484,11 @@ float3 FoamMoundNormal (float3 qOs, float3 nOs, float3 upS, float agit, float fi
 //
 // The two upright planes scroll in Y, because that is the way the bubbles
 // travel. The third faces along the rise, so bubbles CROSS it rather than
-// slide across it, and scrolling it in Y would be meaningless: that is why
-// this used to be biplanar, with the field faded out wherever the surface
-// faced up. It is sampled as a moving SLICE instead, cross-fading between
-// two decorrelated offsets, so bubbles swell and fade as they pass through
-// it. The shoulder and the floor of the pour carry fizz now instead of
-// going flat, and there is no longer a blend angle where the two upright
-// planes fight each other.
+// slide across it, and scrolling it in Y would be meaningless. It is
+// sampled as a moving SLICE instead, cross-fading between two decorrelated
+// offsets, so bubbles swell and fade as they pass through it. So the
+// shoulder and the floor of the pour carry fizz instead of going flat, and
+// there is no blend angle where the two upright planes fight each other.
 // returns x = coverage (r), y = silhouette band, zw = the shell normal's xy.
 // Coverage is flat-topped so the rim lands at the silhouette, and the dome
 // is the hemisphere the glint needs, because a flat top has no gradient in
@@ -498,11 +496,11 @@ float3 FoamMoundNormal (float3 qOs, float3 nOs, float3 upS, float agit, float fi
 //
 // The band, 4c(1-c), is taken PER PROJECTION and then blended, never from
 // the blended coverage. Where the two upright sheets cross-fade, a bubble
-// that is on one sheet and not the other used to arrive as half coverage,
+// that is on one sheet and not the other would arrive as half coverage,
 // and half coverage IS the rim as far as that term is concerned: every
-// bubble in the seam was drawn as a ring across its whole disc, cut open
-// wherever the other sheet's bubbles overlapped it - D shapes and nested
-// arcs that crept with the release cycle, on the diagonals of every bottle.
+// bubble in the seam would be drawn as a ring across its whole disc, cut
+// open wherever the other sheet's bubbles overlap it - D shapes and nested
+// arcs that creep with the release cycle, on the diagonals of every bottle.
 // Cell hash for the interior cloud (Hoskins, no sine: the sine form
 // falls apart once the rise has carried the cells a few thousand units).
 float4 BubbleHash (float3 p)
@@ -525,9 +523,9 @@ half4 BubbleFetch (float2 uv)
 // over the last tenth of the cycle it SHRINKS UPWARD - a disc of radius
 // 1-k centred k radii up its footprint stays inside the footprint exactly,
 // tangent at the top - so it goes as a bubble that let go, not as one that
-// faded. The old cycle faded the full disc in and out in place, and the
-// lift before that was shared along a smooth field's contours, which is
-// what drew the wood grain. Here nothing leaves its own footprint.
+// faded. A cycle that fades the full disc in and out in place reads as
+// fading, and a lift shared along a smooth field's contours draws wood
+// grain. Here nothing leaves its own footprint.
 // rate 0 = no cycle: the map as drawn. slide 0 = shrink in place, for
 // the sheet that faces along the rise.
 half BubbleCycle (half4 t, float rate, half slide, inout half2 u)
@@ -614,19 +612,19 @@ half3 FarLabel (float3 exitOs, half3 lightIn, out half w)
 
 // Foam takes its own, SHARPER fetch. SurfaceLight reads mip 6, which is so
 // blurred that it is very nearly a constant over direction: perturbing a
-// normal against it changes almost nothing, which is why lump relief showed
-// on the curved wall and vanished on the flat top.
+// normal against it changes almost nothing, which is why lump relief would
+// show on the curved wall and vanish on the flat top.
 half3 FoamLight (float3 nW)
 {
     return EnvCube(nW, _FoamLightMip) * _SurfaceLight.rgb;
 }
 
 // The head under the sky it is actually in. The cube is baked and fixed,
-// so the foam looked the same at sunset as it did indoors, and next to a
-// pour that glows with its own transport it read as unlit. The renderer's
+// so foam lit by it looks the same at sunset as indoors, and next to a
+// pour that glows with its own transport it reads as unlit. The renderer's
 // light probes carry the world's baked sun and sky in their low orders,
 // which is exactly what a diffuse white scatterer wants. The two passes
-// are ForwardBase now, which is what makes the probe constants valid; the
+// are ForwardBase, which is what makes the probe constants valid; the
 // world's directional light is baked, so _LightColor0 is nothing here and
 // the probes are the whole of it.
 half3 FoamProbeLight (float3 wp, float3 nW)
@@ -645,10 +643,10 @@ half3 FoamProbeLight (float3 wp, float3 nW)
 // paths that stay in the beer long enough to be absorbed, so it whitens.
 // Thin curd is mostly beer and keeps the beer's own colour.
 //
-// The old form multiplied a fixed foam colour by the density, which is a
-// crust: density there changed BRIGHTNESS, so sparse curd went dark instead
-// of going beer-coloured, and the head came out as pale gravel on a dark
-// ground. Nothing about that reads as a liquid holding bubbles.
+// Multiplying a fixed foam colour by the density would be a crust: density
+// there changes BRIGHTNESS, so sparse curd goes dark instead of going
+// beer-coloured, and the head comes out as pale gravel on a dark ground.
+// Nothing about that reads as a liquid holding bubbles.
 half3 FoamTint (half bub, half3 lightIn)
 {
     half3 L = lerp(half3(1, 1, 1), lightIn, _FoamLightInfluence) * _FoamGain;
@@ -674,8 +672,7 @@ float3 FoamNrmOS (float3 nW)
     return normalize(mul(nW, (float3x3)unity_ObjectToWorld));
 }
 
-// House triplanar, same form as OTT Labs/Triplanar Rock: weights from the
-// normal, sharpened and normalised.
+// Triplanar weights from the normal, sharpened and normalised.
 half3 TriplanarWeights (float3 n)
 {
     float3 w = pow(abs(n), _BlendSharp);
@@ -715,12 +712,12 @@ FoamProj FoamProjInit (float3 pOs, float3 upOs, half cylW)
     //
     // atan2 jumps by a full turn at the back of the bottle, so differencing
     // it across that pixel reads a whole revolution and picks the coarsest
-    // mip, which is the smeared vertical band that ran the height of the
+    // mip, which is a smeared vertical band running the height of the
     // glass. Taking the gradients from a half-turn-rotated copy and keeping
-    // whichever looked continuous ALMOST works, and it is what was here
-    // before, but choosing between them is a branch: the two charts do not
-    // agree to the last bit, so the seam moved rather than went, and it
-    // reappeared whenever the bottle was turned so the wrap faced the camera.
+    // whichever looks continuous ALMOST works, but choosing between them is a
+    // branch: the two charts do not agree to the last bit, so the seam moves
+    // rather than goes, and it reappears whenever the bottle is turned so the
+    // wrap faces the camera.
     //
     // The position itself never jumps. d(atan2(z,x)) = (x*dz - z*dx) / (x^2
     // + z^2) is therefore continuous everywhere the radius is non-zero, and
@@ -739,8 +736,8 @@ FoamProj FoamProjInit (float3 pOs, float3 upOs, half cylW)
 }
 
 // cylW is 0 or 1 at every call site, never between, so this PICKS a
-// projection rather than blending two. Blending spent a tap on a sample that
-// was always thrown away; that tap now pays for the breakup below.
+// projection rather than blending two. Blending would spend a tap on a sample
+// that is always thrown away; that tap pays for the breakup below instead.
 // Twenty copies of the same seventeen blobs is findable however good the map
 // is, so a SECOND sample decorrelates it. On the flat top that sample can
 // simply be rotated and rescaled. Round the bottle it cannot: a rotated
@@ -805,9 +802,9 @@ half4 FoamFetch (float3 q, FoamProj p, float scale)
 // moves rather than goes away, and this prop is held at arm's length where
 // that conflict is at its worst.
 //
-// It also looked bad. At grazing angles the ray travels several times the
-// relief depth, and eight steps across a field this fine undersamples badly:
-// the curd came out as radial comet-tails, measurably higher contrast than
+// It also looks bad. At grazing angles the ray travels several times the
+// relief depth, and eight steps across a field this fine undersample badly:
+// the curd comes out as radial comet-tails, measurably higher contrast than
 // the flat version and much worse to look at. Fixing that wants sixteen-plus
 // steps with a refinement pass, on a shader that already marches.
 //
@@ -819,8 +816,8 @@ half FoamDensityAt (float3 q, FoamProj p)
     half4 t = FoamFetch(q, p, _FoamTexScale);
     half  d = t.g * 0.9 + t.r * 0.6;
     // Mixing two octaves averages their variance away, so the curd goes
-    // flat exactly as the breakup is dialled up and it looks like the fix
-    // cost contrast. It did not: restore the deviation about the field's
+    // flat exactly as the breakup is dialled up and it looks as if the breakup
+    // costs contrast. It does not: restore the deviation about the field's
     // own mean by the factor the mix removed.
     half w = _FoamBreakup;
     half k = rsqrt(max(w * w + (1 - w) * (1 - w), 1e-4));
@@ -841,8 +838,8 @@ half FoamDensityAt (float3 q, FoamProj p)
 // mainly because every bubble is equally lit.
 //
 // The march is bounded by _FoamDepth, a few millimetres, which is why this
-// cannot bring back the old swim: the parallax here is real and small,
-// where that was an unbounded error from a clamped plane raise.
+// cannot swim: the parallax here is real and small, not the unbounded error
+// a clamped plane raise would make.
 #define FOAM_STEPS 3
 // `wet` is 1 down at the waterline and 0 up at the crown.
 //
@@ -860,10 +857,10 @@ half FoamDensityAt (float3 q, FoamProj p)
 // anywhere is how much of it there is there - so the march has to cover the
 // real depth and accumulate the real optical depth, not a constant.
 //
-// Marching a fixed depth is what made the two faces of one sheet read as two
-// different materials: the top got all its shape from the mound height field
-// while the underside got none of it at all, because nothing underneath ever
-// asked how tall the head was overhead. Feed the local height in and the
+// Marching a fixed depth would make the two faces of one sheet read as two
+// different materials: the top gets all its shape from the mound height field
+// while the underside gets none of it at all, because nothing underneath
+// asks how tall the head is overhead. Feed the local height in and the
 // layer becomes one object - a thin patch transmits from either side, a lump
 // is dense from either side, and where the raft has opened a hole there is
 // nothing to march through at all.
@@ -875,9 +872,9 @@ half4 FoamVolume (float3 pOs, float3 dOs, float3 nOs, half3 lightIn,
     dOs = (dot(dOs, nOs) > 0) ? -dOs : dOs;
     FoamProj proj = FoamProjInit(pOs, upOs, cylW);
 
-    // The curd was tinted but never LIT, and that, not the lack of a march,
-    // is what made a head read as printed: every lump got the same
-    // brightness whichever way it faced. Perturbing the normal by the
+    // Curd that is tinted but never LIT, not the lack of a march, is what
+    // makes a head read as printed: every lump gets the same
+    // brightness whichever way it faces. Perturbing the normal by the
     // gradient of the density field and taking the probe along it gives
     // each lump a lit side and a shaded one for a single cube fetch, and
     // that is the cue the eye actually reads as volume. Marching alone
@@ -890,7 +887,7 @@ half4 FoamVolume (float3 pOs, float3 dOs, float3 nOs, half3 lightIn,
     // give a displacement that breaks the tiling. A tiled texture read
     // through a single flat projection lattices visibly, about three repeats
     // across a head, and on a bottle lying down that lattice is the thing
-    // that reads as "too repeated" once the streaking is gone. Warping the
+    // that reads as "too repeated". Warping the
     // sample position by a field of a different period shears the lattice
     // apart. It is free: these are the taps the cluster needed anyway.
     half3  cv = FoamFetch(pOs, proj, _FoamTexScale * _FoamClusterScale).rgb;
@@ -912,8 +909,8 @@ half4 FoamVolume (float3 pOs, float3 dOs, float3 nOs, half3 lightIn,
     // A KEY, because the probe alone cannot do this. Reflection probes are
     // fetched blurred and are very nearly constant over direction, and
     // FoamTint mixes flat white over the top of whatever they return, so
-    // tilting a normal against them moved the shade by almost nothing: the
-    // mound relief measured as no change at all until this went in. An
+    // tilting a normal against them moves the shade by almost nothing: without
+    // a key the mound relief measures as no change at all. An
     // explicit direction gives guaranteed contrast that does not depend on
     // what the probe happens to contain. Wrapped rather than clamped N.L,
     // since a dense scattering medium has no hard terminator, and applied
@@ -923,8 +920,8 @@ half4 FoamVolume (float3 pOs, float3 dOs, float3 nOs, half3 lightIn,
     // The key comes from where the world's light actually comes from. The
     // probes' first-order band points at the dominant light (the baked sun
     // here), so the lumps are lit from its side and shaded on the other,
-    // which is the illumination the head was missing under a fixed key
-    // that had nothing to do with the sky it stood under. The authored
+    // which a fixed key, with nothing to do with the sky the head stands
+    // under, cannot give. The authored
     // direction is the fallback where the probes carry no direction.
     float3 shDir = BottleProbeDirection(pW);
     float3 keyDir = normalize(_FoamKeyDir.xyz);
@@ -947,7 +944,7 @@ half4 FoamVolume (float3 pOs, float3 dOs, float3 nOs, half3 lightIn,
     // ray lies almost along the surface, so the three samples of an 18 mm
     // march land up to 15 mm apart on the pour's top: on three different
     // rafts, whose union then covers the gaps between them, and close over
-    // a wine the foam swallowed the pour. The extinction is per step and
+    // a wine the foam swallows the pour. The extinction is per step and
     // does not care how far apart the steps are, so shortening the march
     // to a fraction of a cell of sideways travel costs the coverage
     // nothing where the foam is dense and gives the gaps back where it is
@@ -1005,10 +1002,10 @@ half3 LiquidRadiance (float3 pW, float3 rdW, float3 nW, float dP,
         // wetted, or the dip it left. The ray is in air there, and it is
         // in the liquid only from where it crosses the plane going down
         // to where it leaves the vessel. Taken from the wall point for the
-        // whole vessel chord, which is what this did, every ray that ran
-        // level or upward shaded the air gap as a full column of pour, so
-        // a bottle on its side wore liquid-coloured curd standing above
-        // its line up to the band top, coming and going with the slosh.
+        // whole vessel chord, every ray that runs level or upward would
+        // shade the air gap as a full column of pour, so a bottle on its
+        // side would wear liquid-coloured curd standing above its line up
+        // to the band top, coming and going with the slosh.
         if (dn >= -1e-5) C = 0;
         else             C = max(C - d0raw / dn, 0);
     }
@@ -1112,10 +1109,9 @@ v2f vert (appdata v)
 // and an 8-bit target draws its 1/255 steps as contour lines across it,
 // which magnified through the see-through, the pocket lens or the pour's
 // own cylinder become nested lines curling round every bubble - the
-// "wood grain" reported over the whole liquid, and it creeps as the
-// shading drifts. Everything else shipped in this thread was real, but a
-// high-pass of the frame with the grab switched OFF still showed the
-// contours: they are quantisation, and only noise at the quantum hides
+// "wood grain" over the whole liquid, and it creeps as the shading
+// drifts. A high-pass of the frame with the grab switched OFF still shows
+// the contours: they are quantisation, and only noise at the quantum hides
 // them. Interleaved gradient noise on the pixel, one step peak to peak.
 half3 Dither8 (half3 col, float2 px)
 {
@@ -1143,7 +1139,7 @@ half4 fragBody (v2f i) : SV_Target
     // normal. A frame built on the sloshing normal turns with every swing
     // wherever its construction blends between two axes - near upright for
     // the axis-first frame, near lying-with-X-up for the X-first one - and
-    // a bottle shaken along its length had its crown pattern turning
+    // a bottle shaken along its length would have its crown pattern turning
     // sideways with each half cycle. Built on the rest up, the frame only
     // changes when the bottle is turned, and the pattern rides the tilting
     // surface as a raft does: it rotates with it and does not slide.
@@ -1152,19 +1148,19 @@ half4 fragBody (v2f i) : SV_Target
     float3 nF   = FoamNrmOS(N);
     float  head = FoamHead(qF, upS, agit, fizz);
     // The band's TOP is measured from the STILL plane, plus the slosh
-    // envelope at this point. Clipping against the sloshing plane, which is
-    // what this did, swung the top of the foam up and down the glass with
-    // every wobble, so lumps of head appeared and vanished at the slosh
-    // frequency. The liquid line underneath still wobbles (that is wpH.w);
+    // envelope at this point. Clipping against the sloshing plane would
+    // swing the top of the foam up and down the glass with every wobble, so
+    // lumps of head would appear and vanish at the slosh frequency. The
+    // liquid line underneath still wobbles (that is wpH.w);
     // the foam above it holds at its high-water mark and drains with the
     // slosh. The head here is read in the still frame for the same reason.
     float  hStill = i.still.x;
     float  headS  = FoamHead(qF, FoamUpStill(), agit, fizz);
     float  bandTop = FoamClingTop(qF, nF, headS, agit) + i.still.y;
-    // What this pour can foam AT ALL. The band above the line was drawn a
-    // full head thick whatever the head was, and so was the dip of a slosh,
-    // so a still spirit with no head threw up foam wherever the slosh
-    // reached. A material that cannot raise half a millimetre of head gets
+    // What this pour can foam AT ALL. Drawn a full head thick whatever the
+    // head is, the band above the line and the dip of a slosh would make a
+    // still spirit with no head throw up foam wherever the slosh reaches.
+    // A material that cannot raise half a millimetre of head gets
     // no foam on the wall; it gets the film below instead.
     half   headGate = saturate((_FoamHeight + _FoamHeightAgit) / 0.0005);
     half   thickR;
@@ -1203,11 +1199,11 @@ half4 fragBody (v2f i) : SV_Target
     float  cavH  = max((_BoundsY.y - _BoundsY.x) * i.envA.z, 1e-4);
     float  sway  = saturate(1 - depthB / cavH);
     float3 qb = q;
-    // Two halves of one carry, and only one of them was scaled. Sideways
-    // is bounded by _BubbleSlosh: at _MaxSlope that is 10 mm. The vertical
-    // half is the local surface elevation, slope . xz, with no knob and no
-    // clamp - at the wall of this bottle it reaches 14 mm, HALF THE RADIUS
-    // and four to seven bubble widths, so the whole field pumps through the
+    // Two halves of one carry, and both are scaled. Sideways is bounded by
+    // _BubbleSlosh: at _MaxSlope that is 10 mm. The vertical half is the
+    // local surface elevation, slope . xz; with no knob and no clamp it
+    // would reach 14 mm at the wall of this bottle, HALF THE RADIUS and four
+    // to seven bubble widths, so the whole field would pump through the
     // glass every time the pour swings. Same treatment for both, so they
     // cannot disagree about how hard the fluid drags its bubbles.
     qb.xz -= slosh * _BubbleSlosh * sway;
@@ -1216,23 +1212,24 @@ half4 fragBody (v2f i) : SV_Target
     // The sheets blend SHARPER for the bubbles than the curd does. A sheet
     // projected onto a wall that is turning away from it is stretched, and
     // its bubbles arrive as tall ellipses and then as lines; at the curd's
-    // sharpness that sheet still carried a tenth of the field sixty degrees
-    // off its axis, and close up the pour was crossed with wavy vertical
-    // hairlines that crept with the rise, wood grain over the whole wall.
+    // sharpness that sheet would still carry a tenth of the field sixty
+    // degrees off its axis, and close up the pour would be crossed with wavy
+    // vertical hairlines that creep with the rise, wood grain over the whole
+    // wall.
     half3 tw = TriplanarWeights(N);
     tw = tw * tw * tw;
     tw /= max(tw.x + tw.y + tw.z, 1e-5);
 
     // Which nucleation site this column belongs to. Sampled BEFORE the rise
-    // because the rise now depends on it: sites do not release in lockstep.
-    // The curd channel is a raft of packed bubble DOMES now - bright at
-    // each centre, ~0.2 in the gaps - and three things in this shader read it as if it were still the
-    // old photographed foam with a mean of 0.54. Each of them wants a
-    // different thing from it, and each gets it by reading at the mip where
-    // that thing lives, then remapping against the statistics the generator
-    // prints (mean 0.68; mip 5 spans about 0.50 - 0.88, mip 4 about
-    // 0.45 - 0.92). Read at mip 0 with the old remap, the stream mask
-    // masked out most of the wall and the wall bubbles all but vanished.
+    // because the rise depends on it: sites do not release in lockstep.
+    // The curd channel is a raft of packed bubble DOMES - bright at each
+    // centre, ~0.2 in the gaps - and three things in this shader read it.
+    // Each of them wants a different thing from it, and each gets it by
+    // reading at the mip where that thing lives, then remapping against the
+    // statistics the generator prints (mean 0.68; mip 5 spans about
+    // 0.50 - 0.88, mip 4 about 0.45 - 0.92). Read at mip 0 with a remap for
+    // a mean of 0.54, the stream mask would mask out most of the wall and the
+    // wall bubbles would all but vanish.
     //
     // The stream mask wants which COLUMN a bubble is in: smooth and low
     // frequency, so mip 5, where the cells have averaged into a soft field.
@@ -1245,18 +1242,18 @@ half4 fragBody (v2f i) : SV_Target
 
     // Two sizes, and the fine one rises SLOWER. That is the way round it
     // happens: drag scales with radius while buoyancy scales with volume,
-    // so a small bubble climbs at a fraction of a large one's speed. The
-    // old second octave was finer AND faster, which is backwards, and it
-    // is what made the fizz read as one sheet sliding past rather than as
-    // two populations moving through each other.
+    // so a small bubble climbs at a fraction of a large one's speed. A
+    // second octave that is finer AND faster is backwards, and it makes
+    // the fizz read as one sheet sliding past rather than as two
+    // populations moving through each other.
     // The ones ON THE GLASS nucleate, grow, let go and are gone, and a new
     // one takes the spot: a cycle on each bubble's OWN phase, read from
     // the map with the bubble, so neighbours release at different moments
-    // and no two points of one bubble ever disagree (see BubbleCycle). The
-    // phase used to be a smooth field of the wall times 7.3, which wrapped
-    // along that field's iso-lines: seven contours per blob of snapped,
-    // fading bubbles, nested and creeping with the cycle - the "wood grain"
-    // and "fingerprint" reported over the pour.
+    // and no two points of one bubble ever disagree (see BubbleCycle). A
+    // phase taken from a smooth field of the wall (times 7.3, say) would
+    // wrap along that field's iso-lines: seven contours per blob of snapped,
+    // fading bubbles, nested and creeping with the cycle - "wood grain" and
+    // "fingerprint" patterns over the pour.
     half4 coarse = BubbleLayer(qb, _BubbleScale, 0.0, tw, _BubbleRelease);
     half4 fine   = BubbleLayer(qb, _BubbleScale * _BubbleFineScale,
                                rise * _BubbleFineRise, tw, 0.0);
@@ -1269,9 +1266,9 @@ half4 fragBody (v2f i) : SV_Target
     // that band: the fine population fills in, and the stream mask stops
     // applying, because bubbles that have finished rising are no longer in
     // the columns they rose through.
-    // depth clamped at the line: above the pour the exponential ran away,
-    // marked every bubble present and let their rims show through the wet
-    // foot of the head as rings and grain across the whole band
+    // depth clamped at the line: above the pour the exponential would run
+    // away, mark every bubble present and let their rims show through the
+    // wet foot of the head as rings and grain across the whole band
     half pile = exp(-max(depthB, 0.0) / max(_BubblePileDepth, 1e-4)) * _BubblePile;
     half fineMix = saturate(_BubbleFineMix + pile);
     half core = saturate(coarse.x + fine.x * fineMix);
@@ -1286,9 +1283,9 @@ half4 fragBody (v2f i) : SV_Target
     // and the band under the surface is full whatever the streams are doing.
     // The mask is a PRESENCE, applied to the whole bubble: coverage, rim,
     // shade and glint all fade together where a column is not. Scaling the
-    // coverage alone, which is what this did, handed the rim term a thinned
-    // disc, and a thinned disc IS an edge to 4c(1-c): the mask's own
-    // contours were drawn across the pour as wood grain.
+    // coverage alone would hand the rim term a thinned disc, and a thinned
+    // disc IS an edge to 4c(1-c): the mask's own contours would be drawn
+    // across the pour as wood grain.
     half pres = lerp(mask, 1.0, saturate(agit + pile));
     // and only IN the pour: the wall above the line carries foam, not
     // bubbles on the glass, faded in over the first millimetres down
@@ -1328,18 +1325,18 @@ half4 fragBody (v2f i) : SV_Target
         // what is behind a bubble is displaced further than what is behind
         // the wall beside it, and at a grazing angle the step goes past the
         // critical angle and the bubble turns mirror instead. Offsetting the
-        // grab by the bubble's own normal, which is all this used to do,
-        // only slides the backdrop about - it never changes the MEDIUM, so
-        // the rings kept reading as decals printed on the glass.
+        // grab by the bubble's own normal alone only slides the backdrop
+        // about - it never changes the MEDIUM, so the rings would keep
+        // reading as decals printed on the glass.
         float3 rdGas = refract(rd, N, _BubbleEta);
         half   tir   = (dot(rdGas, rdGas) > 1e-6) ? 0.0 : 1.0;
         rdGas = (tir < 0.5) ? normalize(rdGas) : reflect(rd, N);
         // The lens is faded out as the bubble field is MAGNIFIED. Displacing
         // the grab across a bubble's edge spreads whatever lies behind it,
         // and behind it is an 8-bit grab of a smooth wall: its 1/255 steps,
-        // invisible at their own spacing, came out as nested contour lines
-        // curling round every bubble once a texel spanned pixels, and they
-        // crept with the rise. A bubble a hand's width from the eye is
+        // invisible at their own spacing, come out as nested contour lines
+        // curling round every bubble once a texel spans pixels, and they
+        // creep with the rise. A bubble a hand's width from the eye is
         // sixty pixels across and lenses nothing worth seeing; the fade
         // starts where a texel is a couple of pixels, the same yardstick the
         // glint uses to give up.
@@ -1349,15 +1346,15 @@ half4 fragBody (v2f i) : SV_Target
 
         // The exit is where the ray leaves the LIQUID, which is the surface
         // when that comes first, exactly as the transport's chord is cut.
-        // Taken always to the far wall, as this was, a fragment just under
-        // the waterline of a tilted bottle sent its sample most of a bottle
-        // length up the neck, to wherever the room happened to be behind
-        // that point, and since the transport had let nearly all of it
-        // through, that is what the pixel showed. Where the room there was
-        // the horizon, the bubble lens - a per-pixel nudge to the ray, so a
-        // per-pixel walk of the far exit - scattered the sample across sky
-        // and sea, and the band edge wore horizon-coloured speckle at every
-        // viewing angle that laid the refracted rays along the wall.
+        // Taken always to the far wall, a fragment just under the waterline
+        // of a tilted bottle would send its sample most of a bottle length
+        // up the neck, to wherever the room happens to be behind that point,
+        // and since the transport lets nearly all of it through, that is
+        // what the pixel would show. Where the room there is the horizon,
+        // the bubble lens - a per-pixel nudge to the ray, so a per-pixel
+        // walk of the far exit - would scatter the sample across sky and
+        // sea, and the band edge would wear horizon-coloured speckle at
+        // every viewing angle that lays the refracted rays along the wall.
         float3 pOg  = mul(unity_WorldToObject, float4(i.wpH.xyz, 1)).xyz;
         float3 rdOg = normalize(mul((float3x3)unity_WorldToObject, rdIn));
         float  Cg   = VesselExit(pOg, rdOg) * i.envA.z;
@@ -1391,8 +1388,8 @@ half4 fragBody (v2f i) : SV_Target
     // Looking UP through the pour, what lies beyond it is not the world
     // behind the bottle: it is the UNDERSIDE of the head. The transport
     // already stops its chord at the surface plane, but the backdrop it
-    // carried through was still whatever the grab or the cube saw, so from
-    // below a head two centimetres thick simply was not there - you could
+    // carries through is still whatever the grab or the cube sees, so from
+    // below a head two centimetres thick would simply not be there - you could
     // look up into the bottle and see straight past the foam. The surface
     // pass cannot cover this either: it is Cull Front, so its plane hit sits
     // BEHIND the near wall the body pass has already written, and it loses
@@ -1403,7 +1400,7 @@ half4 fragBody (v2f i) : SV_Target
     // being looked at: the underside of a head is still full of beer, so it
     // is stained the pour's colour and lets the pour through. Shading it dry
     // would put a white lid across the top of the bottle seen from below,
-    // which is the exact failure the wet term was added to fix on the wall.
+    // which is the exact failure the wet term prevents on the wall.
     // Same runaway on the way up: a ray nearly parallel to the surface
     // reaches it a long way off, the crossing goes as 1/upDot, and the foam
     // sampled there has derivatives that streak it to the horizon. It is
@@ -1429,10 +1426,10 @@ half4 fragBody (v2f i) : SV_Target
             float  headU = FoamHead(qU, upS, agit, fizz);
 
             // The same raft, so the same holes. The crown dissolves on the
-            // break-up threshold and this did not, which is how one layer
-            // ended up disagreeing with itself about whether it was there:
-            // a bottle whose head had settled back to _FoamResidual showed
-            // bare liquid from above and a full sheet of foam from below.
+            // break-up threshold, and so must this, or one layer disagrees
+            // with itself about whether it is there: a bottle whose head has
+            // settled back to _FoamResidual would show bare liquid from above
+            // and a full sheet of foam from below.
             float3 sA, sB;
             FoamFrame(upS, sA, sB);
             float2 qS2   = float2(dot(qU, sA), dot(qU, sB));
@@ -1462,21 +1459,21 @@ half4 fragBody (v2f i) : SV_Target
     // A bubble is a SPHERE of gas, and the eye finds spheres by their
     // highlight. A broad fresnel ring with a flat interior lights the whole
     // disc evenly, which reads as a painted dot however it is tinted: that
-    // is what made the carbonation look like specks of mould stuck to the
+    // is what makes carbonation look like specks of mould stuck to the
     // glass. Three things fix it and none of them costs another tap.
     //
     // The RING goes tight, because a shell only turns edge-on at the very
-    // rim; broad is what made it a splat. Just inside it goes DARK, which is
+    // rim; broad is what makes it a splat. Just inside it goes DARK, which is
     // what total internal reflection does to a bubble wall and what gives
     // the thing an inside. And a small off-centre GLINT rides on the shell's
     // own sphere normal, which the map stores (B, A) and bilinear filtering
     // reproduces exactly at any magnification; differencing a height field
-    // for it drew the texel grid as facets, then as nested lines. The
+    // for it would draw the texel grid as facets, then as nested lines. The
     // glint direction is a fixed SCREEN direction on purpose: a bubble's
     // highlight only has to be consistent, and chasing a world light through
     // a field that has no real geometry buys nothing.
     // the silhouette band comes from the projections, blended (see
-    // BubbleLayer); rebuilt from the blended coverage it read every
+    // BubbleLayer); rebuilt from the blended coverage it would read every
     // cross-fade and every half-weight layer as an edge
     half  band = bandL;
     half  rim  = pow(band, _BubbleFresnel);
@@ -1493,13 +1490,14 @@ half4 fragBody (v2f i) : SV_Target
     // A gas shell is not a white wire. It is bright because it is
     // reflecting, and what it reflects is mostly the POUR around it, so the
     // rim carries the liquid's own colour and only a fraction of the foam's
-    // white. Pure _FoamColor is what made the rings read as drawn-on.
+    // white. Pure _FoamColor is what makes the rings read as drawn-on.
     half3 bubTint = lerp(_ScatterColor.rgb, _FoamColor.rgb, _BubbleWhite);
 
     // Bubbles rising INSIDE the pour, not on the glass. The wall field is a
     // sheet: two planar projections blended by facing and read at the wall
-    // point, so every bubble in the bottle sat on its near wall and the fizz
-    // read as a wet decal however it was shaded. A pour is a volume, and the
+    // point, so on its own every bubble in the bottle would sit on its near
+    // wall and the fizz would read as a wet decal however it was shaded. A
+    // pour is a volume, and the
     // eye knows a bubble is inside it by parallax and by the beer in front
     // of it. So: three samples along the refracted ray through the pour,
     // each reading a POINT field, rising in their own columns, carried by
@@ -1508,12 +1506,11 @@ half4 fragBody (v2f i) : SV_Target
     //
     // The point field is ANALYTIC: a jittered grid of spheres, two grids
     // half a cell apart so the lattice does not show, each cell hashed for
-    // its bubble's place, size and presence, each column for its pace. It
-    // used to be the map read on the two upright sheets and the bubble
-    // taken where BOTH had one - the intersection of two unrelated
-    // flat-topped discs, which is a lens with two corners, a wedge or a
-    // sliver far more often than a disc: the blocky chevrons that rose
-    // from the base. A sphere cut by the sample surface is always a circle,
+    // its bubble's place, size and presence, each column for its pace. The
+    // map read on the two upright sheets, with the bubble taken where BOTH
+    // have one, would give the intersection of two unrelated flat-topped
+    // discs, which is a lens with two corners, a wedge or a sliver far more
+    // often than a disc: blocky chevrons rising from the base. A sphere cut by the sample surface is always a circle,
     // and it stays inside its own cell, so nothing is ever clipped square.
     // Applied before the wall bubbles, so those stay in front.
     if (_BubbleInner > 0.001 && fizz > 0.001 && depthB > 0.0)
@@ -1530,8 +1527,8 @@ half4 fragBody (v2f i) : SV_Target
         // The cell is one bubble SPACING, not one map tile: the map holds
         // 520 bubbles of 3.2 to 11 px in 1024, a spacing of about a
         // 22nd of the tile, and the spheres take the map's own radii in
-        // those cells. A cell the size of the tile put a sphere a third of
-        // it across, centimetres of gas rising up the glass.
+        // those cells. A cell the size of the tile would put a sphere a third
+        // of it across, centimetres of gas rising up the glass.
         float  scI   = _BubbleScale * _BubbleInnerScale * 22.0;
         float  riseI = _Time.y * _BubbleRise * _BubbleInnerRise * scI;
         half   agI   = saturate(agit);
@@ -1642,8 +1639,8 @@ half4 fragBody (v2f i) : SV_Target
         // or the floor of a drained bottle. That foam is as thick as the
         // head is, so the leftover puddle subsides with it instead of
         // lying there as a full raft until the line finally passes it.
-        // half wet: fully wet took the pour's colour and the puddle read as
-        // a dark pool of beer rather than the tan foam it is
+        // half wet: fully wet would take the pour's colour and the puddle would
+        // read as a dark pool of beer rather than the tan foam it is
         half   thickB = headGate;
         if (hStill < 0.0)
         {
@@ -1652,9 +1649,9 @@ half4 fragBody (v2f i) : SV_Target
             // half-wet ring that subsides with the head. The dip is the
             // head's own side, as deep as the band above it and wetted on
             // the same ramp from the LIVE line; given the floor's constant
-            // wetness instead, the still level drew a horizon across the
+            // wetness instead, the still level would draw a horizon across the
             // wall between dry foam above and wet foam below, wherever the
-            // pour had swung away from it.
+            // pour has swung away from it.
             half fresh = FoamFreshGate();
             thickB = lerp(saturate(headS / max(_FoamHeight, 1e-5)), headGate, fresh);
             wet    = lerp(_FoamWet * 0.5, wet, fresh);
@@ -1672,7 +1669,7 @@ half4 fragBody (v2f i) : SV_Target
         // a shade, a sheen where the film faces the light, streaked DOWN
         // GRAVITY whichever way the bottle is held (a wall frame of the
         // horizontal tangent and the still up, not the bottle's own unwrap,
-        // which ran the legs sideways on a bottle on its side), and gone
+        // which would run the legs sideways on a bottle on its side), and gone
         // on its own clock.
         if (headGate < 0.999 && !oldOnly)
         {
@@ -1777,7 +1774,7 @@ half4 fragSurface (v2f i, out float outDepth : SV_Depth) : SV_Target
         // underneath, the first thing the ray meets is the head's BOTTOM
         // face, which is the liquid plane itself - raising through the layer
         // there shades the far side of the sheet and writes its depth, so
-        // the underside was being drawn as the top seen through the foam.
+        // the underside would be drawn as the top seen through the foam.
         float  tP = fromBelow ? tP0 : tP0 + head / dnSafe;
         float3 pS = i.rayO + rd * tP;
 
@@ -1807,7 +1804,7 @@ half4 fragSurface (v2f i, out float outDepth : SV_Depth) : SV_Target
         // side: turn the mound normal round to face the eye and take the wet
         // end of FoamVolume. Shading it dry from below is what makes the
         // inside of a bottle look like it has a white lid fitted to it - the
-        // same failure the wet term was added to fix on the wall, in the one
+        // same failure the wet term prevents on the wall, in the one
         // place the wall term never reaches.
         // The WETNESS flips, the normal does not. FoamVolume already turns
         // its march round to enter through whichever face the ray arrived at
@@ -1823,9 +1820,9 @@ half4 fragSurface (v2f i, out float outDepth : SV_Depth) : SV_Target
         // disc seen from a hand's width away at a grazing angle throws it
         // out for most of the disc) the surface is still the top of the
         // head and is shaded exactly as it is anywhere else, from the flat
-        // waterline hit. A separate fallback drew the curd here WITHOUT the
-        // raft mask, so a wine that should show its pour between rafts went
-        // solid foam the moment the eye came close to it.
+        // waterline hit. A separate fallback drawing the curd here WITHOUT the
+        // raft mask would turn a wine that should show its pour between rafts
+        // to solid foam the moment the eye comes close to it.
         if (disc)
         {
             float3 pSh = onTop ? pS : pS0;
@@ -1841,9 +1838,9 @@ half4 fragSurface (v2f i, out float outDepth : SV_Depth) : SV_Target
             // pS0 lies on a FIXED plane, so anything keyed to it is stable
             // under camera motion. pS stays what it must be, the thing the
             // depth write uses, because that genuinely is where the head top
-            // is in space. (A real ray/height-field intersection was tried
-            // here for VR and made the stereo rivalry WORSE: the hit differs
-            // per eye and drags the texture with it.)
+            // is in space. (A real ray/height-field intersection here makes
+            // the stereo rivalry in VR WORSE: the hit differs per eye and
+            // drags the texture with it.)
             // two counter-scrolling octaves so the tile never reads as one
             // The crown's own 2D coordinate, taken in the SURFACE's frame
             // rather than in object XZ. Object XZ only spans the surface
@@ -1859,7 +1856,7 @@ half4 fragSurface (v2f i, out float outDepth : SV_Depth) : SV_Target
             // any orientation, and it is what FoamVolume projects the curd
             // in, so keying these to it also puts them in step with the curd
             // instead of in a frame of their own. Upright it is object XZ up
-            // to a mirror, so nothing standing on a shelf changes.
+            // to a mirror, so an upright bottle is keyed as in object XZ.
             float3 sA, sB;
             FoamFrame(upS, sA, sB);
             float2 qS = float2(dot(pS0o, sA), dot(pS0o, sB));
@@ -1868,10 +1865,10 @@ half4 fragSurface (v2f i, out float outDepth : SV_Depth) : SV_Target
             float3 ripA = UnpackNormal(tex2D(_RippleTex, ruvA));
             float3 ripB = UnpackNormal(tex2D(_RippleTex, ruvB));
             // The amplitude has to SETTLE, like everything else here does.
-            // A flat 0.25 floor meant a sealed bottle that had not been
-            // touched still had two normal octaves scrolling across its
-            // surface for ever - the one thing in this shader that never
-            // came to rest, on the one surface that most obviously should.
+            // A flat 0.25 floor would leave a sealed bottle that has not been
+            // touched with two normal octaves scrolling across its surface
+            // for ever - the one thing in this shader that never comes to
+            // rest, on the one surface that most obviously should.
             // Still beer is a mirror.
             //
             // The residual belongs to CARBONATION, not to a constant: a
@@ -1948,7 +1945,7 @@ half4 fragSurface (v2f i, out float outDepth : SV_Depth) : SV_Target
                 rdIn = (dot(rdIn, rdIn) > 1e-6) ? normalize(rdIn) : rd;
                 // what lies beyond the pour along the refracted ray: the far wall's
                 // projection in the grab with the back of its label stood up at the
-                // exit, the way the body pass does it. A flat deep colour here made
+                // exit, the way the body pass does it. A flat deep colour here would make
                 // the surface an opaque pool floating in a clear spirit.
                 float3 pSoD = mul(unity_WorldToObject, float4(pSh, 1)).xyz;
                 float3 rdIoD = normalize(mul((float3x3)unity_WorldToObject, rdIn));
@@ -1985,10 +1982,10 @@ half4 fragSurface (v2f i, out float outDepth : SV_Depth) : SV_Target
             // coverage, not as a stencil cut out of noise.
             // x10, not x4. The mip and the threshold only have to give way
             // where the 1/dn blow-up is actually severe, which is the last
-            // couple of degrees; at x4 the damping started at 14 degrees off
+            // couple of degrees; at x4 the damping would start at 14 degrees off
             // the surface, which is most of the head seen from inside a
-            // bottle, and washed the curd flat in a way that visibly changed
-            // as the camera turned. An angle-dependent fix has to be narrower
+            // bottle, and wash the curd flat in a way that visibly changes
+            // as the camera turns. An angle-dependent fix has to be narrower
             // than the angles the thing is normally looked at from.
             half  graze  = saturate(abs(dn) * 10.0);
             // which CELL pops: read where a cell is one value, mip 4, so a
@@ -2005,10 +2002,10 @@ half4 fragSurface (v2f i, out float outDepth : SV_Depth) : SV_Target
             // sheet all the way down to zero, which reads as a head going
             // transparent rather than one breaking up.
             //
-            // Worse, it barely faded at all: the local head comes out of
+            // Worse, it barely fades at all: the local head comes out of
             // FoamHeadUV as nominal * lumpiness, so head/nominal is roughly
-            // constant and headMix sat at 1 however little foam was left. A
-            // half-drunk bottle kept a full lid on it.
+            // constant and headMix would sit at 1 however little foam is left.
+            // A half-drunk bottle would keep a full lid on it.
             //
             // Coverage is therefore a THRESHOLD on the curd field with the
             // threshold rising as the head runs out, which gives holes that
@@ -2023,7 +2020,7 @@ half4 fragSurface (v2f i, out float outDepth : SV_Depth) : SV_Target
             half  soft   = lerp(1.0, _FoamBreakSoft, graze);
             // + soft: a FULL head is fully intact everywhere, and the
             // weakest cells go first only once drain has actually started;
-            // without it the bottom of the field sat half-open at drain 0
+            // without it the bottom of the field would sit half-open at drain 0
             half  intact = smoothstep(drain - soft, drain + soft, nz01 + soft);
             half  headMix = smoothstep(0, max(nominal * 0.5, 1e-5), head) * intact;
 
@@ -2035,7 +2032,7 @@ half4 fragSurface (v2f i, out float outDepth : SV_Depth) : SV_Target
                          * (1.0 - smoothstep(0.72, 1.0, drain));
             // one march for both: the head standing on the surface and the
             // ring climbing the wall are the same curd, and shading them in
-            // two passes used to double the tint where they overlap
+            // two passes would double the tint where they overlap
             half  fMix   = saturate(max(headMix, ring));
             if (fMix > 0.001)
             {
@@ -2046,14 +2043,14 @@ half4 fragSurface (v2f i, out float outDepth : SV_Depth) : SV_Target
                 // perpendicular to the axis the height is CONSTANT, so the
                 // whole disc collapses to a line in uv and the texture is
                 // extruded radially. It is degenerate there at any blend
-                // width, which is why narrowing the band only shrank the
+                // width, which is why narrowing the band only shrinks the
                 // starburst to a fringe round the rim instead of curing it.
                 // Each surface therefore takes the unwrap that is isometric
                 // for IT: planar for the pour's top, cylindrical for the
                 // wall. The pattern changes direction where they meet, but
                 // they meet at a right angle, where real curd would break
                 // anyway, and the thing that must match across that edge is
-                // texel DENSITY, which now does exactly.
+                // texel DENSITY, which does exactly.
                 // the disc is the crown, the driest part of the head
                 half4  fv  = FoamVolume(pS0o, dOs, mN, lightIn, upS, 0.0,
                                         fromBelow ? _FoamWet : _FoamWet * 0.12,
@@ -2110,9 +2107,9 @@ half4 fragSurface (v2f i, out float outDepth : SV_Depth) : SV_Target
             bool   bareW     = residOnly && residW < 0.5;
             // The back of the far label, on this wall: it is the exit of every
             // ray crossing the air above the pour, and the glass cannot show it
-            // (see FarLabel). Bare glass above the band used to be clipped
-            // whole; now only where no paper is, so everywhere else the room
-            // stays the glass near pass's own grab.
+            // (see FarLabel). Bare glass above the band is clipped only where
+            // no paper is, so everywhere else the room stays the glass near
+            // pass's own grab.
             half   labW;
             half3  paperW = FarLabel(mul(unity_WorldToObject, float4(i.wpH.xyz, 1)).xyz,
                                      lightIn, labW);
@@ -2125,7 +2122,7 @@ half4 fragSurface (v2f i, out float outDepth : SV_Depth) : SV_Target
             {
                 // the room behind the far glass, whatever the band leaves uncovered
                 // (a still spirit has no band, and painting the wall above its line
-                // in _ColorDeep drew an opaque strip along the surface of a clear
+                // in _ColorDeep would draw an opaque strip along the surface of a clear
                 // flask), with the paper over it; inside the head the shell of foam
                 // stands in front of both
                 half3 backW;

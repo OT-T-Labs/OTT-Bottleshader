@@ -216,7 +216,7 @@ namespace OTTLabs.Liquids.Editor
                     px[(row + 1) * Width + i] = new Color((float)lut, (float)(target / cum[Ny - 1]), 0f, 1f);
                     if (row == 21 && i == 358)
                     {
-                        // 60 degrees, fill 0.7: where the plane crosses the axis, old rule and new,
+                        // 60 degrees, fill 0.7: where the plane crosses the axis, by the table and by the cylinder rule,
                         // and where the upright row put it
                         double dNew = (lut * 2.0 - 1.0) * ext, dOld = (2.0 * fill - 1.0) * ext;
                         double up = yc + (px[Width + i].r * 2.0 - 1.0) * Hh;

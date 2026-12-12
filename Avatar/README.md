@@ -75,7 +75,7 @@ In a world the shader is driven by an UdonSharp behaviour that samples the bottl
 transform, advances a damped oscillator for the slosh, stamps agitation when it moves,
 and syncs the fill and opened state. An avatar has none of that: material floats can be
 animated, PhysBones and contacts can write animator parameters, and that is all. The
-shader was built with a "zero-Udon mode" for shelf bottles, and the avatar materials
+shader has a "zero-Udon mode" for shelf bottles, and the avatar materials
 start from it:
 
 | World driver | Avatar |
@@ -105,7 +105,7 @@ rotation aligned, so the root sits exactly on the bone and the `Grip` child carr
 offset, in the bone's frame: the bottle's up axis runs along the hand's +Z (the thumb
 direction on a Unity humanoid), the body is one bottle radius plus a little glass off the
 palm (+X), 2 cm into the fingers (+Y), and the hand closes 40 % of the way up the bottle.
-On the D.Otter that is a fist around the body with the neck ahead of the thumb. For a
+On a test avatar that is a fist around the body with the neck ahead of the thumb. For a
 hand that is rigged differently, move and rotate `Grip`; for the left hand change the
 link's bone and mirror the X offset. The prop keeps world scale 1 whatever the arm's
 scale is.

@@ -38,7 +38,7 @@ Shader "OTT Labs/Bottle Glass PC Shelf"
     //     space (angle around the bottle axis by height), not through the mesh
     //     UVs. A bottle's labels wrap and its seams run vertical, so that is the
     //     natural frame, and a procedurally generated bottle has no unwrap worth
-    //     trusting. Same reasoning as OTT Labs/Triplanar Rock. Textures come from
+    //     trusting. Textures come from
     //     Textures/BottleTextureGen.py, which authors in these proportions.
     //   * Coupled to the liquid: it solves the SAME surface, from the same state,
     //     out of BottleLiquidCommon.cginc. Light reaching the wall has come through

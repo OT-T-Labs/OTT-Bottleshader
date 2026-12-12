@@ -41,7 +41,7 @@ float _NeckStartY, _NeckY, _NeckRadius;
 // so a square body rounds off into its neck) and A its aspect, the z half width
 // over the x one (1 round, 0.4 a flat flask). Over u = r / _BoundsY.z, G is the
 // highest point at which the cavity is still that wide (VesselTopFor). _ProfileOn
-// 0 keeps the analytic shoulder below, so the older bottles are untouched.
+// 0 keeps the analytic shoulder below, for a bottle without a profile.
 sampler2D _ProfileTex;
 float4 _ProfileTex_TexelSize;
 float _ProfileOn;
@@ -61,10 +61,10 @@ float _FoamHeight, _FoamHeightAgit, _FoamMaxShare, _FoamLiquidShare, _FoamClingD
 // The highest point at which the vessel is still at least this wide. The taper is
 // linear, so it inverts exactly, and inverting it is the only way to clamp a column
 // of foam honestly: a head standing at radius r cannot rise past the height where
-// the glass has narrowed to r. Clamping to the cavity TOP instead, which is what
-// this did, is right only for a column on the axis. Anything further out gets raised
-// into the neck, lands outside it, fails the onTop test, and the crown shows a hole
-// where the head should have closed over.
+// the glass has narrowed to r. Clamping to the cavity TOP instead is right only for
+// a column on the axis. Anything further out would be raised into the neck, land
+// outside it and fail the onTop test, and the crown would show a hole where the head
+// should close over.
 float VesselTopFor (float r)
 {
     float R    = _BoundsY.z;
@@ -135,21 +135,18 @@ float VesselTopForAt (float3 p)
 }
 
 // exit distance (object units) of a ray fired from inside the cavity:
-// side wall solved as a cylinder at the local radius, refined once at the
-// chord midpoint so a shoulder taper does not over-run, plus the two caps
+// side wall bisected on the section's own shape (below), plus the two caps
 // The start point is NEVER outside the vessel. It is a fragment of the cavity mesh
 // or a point already inside it, and where it lands a hair outside the analytic
 // profile that is the mesh and the profile disagreeing by a fraction of a
-// millimetre, not a ray that started in the room. Left as it was, that hair was
-// enough: c came out positive, a ray refracted nearly tangent to the wall missed
-// the cylinder, and t stayed at its miss value of ten kilometres. The grab then
-// sampled where a point ten kilometres down the ray projects to, which for a
-// near-horizontal ray is the HORIZON, so the rim of the crown wore a ring of
-// horizon-coloured speckle at exactly the viewing angles where the refracted
-// rays run along the wall. Clamping c to the wall (a point outside is treated as
-// on it) means the quadratic always has a root: a tangent ray gets a chord of
-// nothing, which is what a tangent ray through a wall has. And the miss value is
-// a vessel diagonal, not a distance to the horizon.
+// millimetre, not a ray that started in the room. Taken as outside, that hair is
+// enough for a ray refracted nearly tangent to the wall to miss it, and with a miss
+// distance of kilometres the grab samples where a point that far down the ray
+// projects to, which for a near-horizontal ray is the HORIZON: the rim of the crown
+// would wear a ring of horizon-coloured speckle at exactly the viewing angles where
+// the refracted rays run along the wall. So a point a hair outside counts as on the
+// wall, a tangent ray gets a chord of nothing, which is what a tangent ray through a
+// wall has, and the miss value is a vessel diagonal, not a distance to the horizon.
 float VesselExit (float3 ro, float3 rd)
 {
     // The caps first: the floor and the mouth bound every ray.
@@ -159,9 +156,9 @@ float VesselExit (float3 ro, float3 rd)
     // The wall is BISECTED on the section's own implicit form, |x/R|^n + |z/(kR)|^n
     // = 1, read at the ray's height at every step, so a shoulder, a square body or a
     // flat flask all exit where their wall is. A cylinder of the local radius refined
-    // once at the midpoint, which is what this was, ran a chord through a flask's
-    // thin side out to twice its thickness, and the pour behind that chord was the
-    // sky tinted to opacity. The section is taken 2% wide so a start point a hair
+    // once at the midpoint would run a chord through a flask's thin side out to twice
+    // its thickness, and the pour behind that chord would be the sky tinted to
+    // opacity. The section is taken 2% wide so a start point a hair
     // outside the profile (the mesh and the profile disagree by that much) still
     // counts as inside and gets its chord; a ray that never leaves the section exits
     // through a cap.
@@ -223,18 +220,18 @@ float CavityExtent () { return CavityExtentAlong(float3(0, 1, 0)); }
 // -1 is a bottle standing on its head.
 //
 // The plane has to close the same VOLUME the upright bottle holds at this fill,
-// whatever the tilt. Sizing it by the bounding cylinder's support extent, which
-// is what this was, is exact for a cylinder and only for one: it takes the
-// bottle's widest radius everywhere, so where the surface stands in a neck four
-// times narrower than the body (the Turban, the Gourd, a longneck filled past its
-// shoulder) a tilt swings the plane by a body radius and the liquid climbs the
-// neck. Tilt the Turban 60 degrees and the level rose twenty millimetres up the
-// axis; at 75 the neck read full. BottleShapeGen therefore integrates the real
-// profile offline and bakes the answer into the rows above the profile row of
-// _ProfileTex, over fill (u) and tilt (v, 0 to 180 degrees), normalised by the
-// same extent the shader computes; a bottle without those rows (an old profile
-// asset, or the shader's default texture) keeps the cylinder rule. Upright the
-// two agree exactly, so nothing standing on a shelf moved.
+// whatever the tilt. Sizing it by the bounding cylinder's support extent is exact
+// for a cylinder and only for one: it takes the bottle's widest radius everywhere,
+// so where the surface stands in a neck four times narrower than the body (the
+// Turban, the Gourd, a longneck filled past its shoulder) a tilt swings the plane
+// by a body radius and the liquid climbs the neck. Tilted 60 degrees, the Turban's
+// level would rise twenty millimetres up the axis; at 75 the neck would read full.
+// BottleShapeGen therefore integrates the real profile offline and bakes the answer
+// into the rows above the profile row of _ProfileTex, over fill (u) and tilt (v, 0
+// to 180 degrees), normalised by the same extent the shader computes; a bottle
+// without those rows (a profile asset baked without them, or the shader's default
+// texture) keeps the cylinder rule. Upright the two agree exactly, so a bottle
+// standing on a shelf sits at the same level either way.
 float PlaneOffsetFor (float fill, float cosTilt)
 {
     float2 size = _ProfileTex_TexelSize.zw;        // width, height in texels
@@ -258,8 +255,9 @@ float PlaneOffsetFor (float fill, float cosTilt)
 // the standing head and the soak below the waterline come out of it, so no amount
 // of agitation can turn the bottle into a tube of foam.
 // The fill the FOAM believes in. The head is budgeted by the contents, and with
-// the budget on the real fill the last of the head was cut with the last of the
-// beer: drink a bottle empty and the foam vanished in the same tick the pour did.
+// the budget on the real fill the last of the head would be cut with the last of
+// the beer: drink a bottle empty and the foam would vanish in the same tick the pour
+// does.
 // Foam does not do that. It stays behind and subsides on its own time. So the
 // foam's fill relaxes toward the real one over _FoamDissolve seconds, on the way
 // DOWN only: the driver stamps the foam fill it last saw (_FoamFillPrev) and when
@@ -289,7 +287,7 @@ float FoamBudget ()
 // the last few percent, on the dissolve time. FoamFreshGate follows the REAL fill:
 // the cling above the line, the slosh envelope the band rides and the agitated
 // head are foam being MADE, and an empty bottle makes none however it is shaken.
-// Before these, a shaken empty bottle grew flecks of foam out of its floor.
+// Without them, a shaken empty bottle grows flecks of foam out of its floor.
 float FoamFillGate ()
 {
     return smoothstep(0.0, 0.04, FoamFill());
@@ -325,14 +323,14 @@ float FoamTiltScale ()
 // epoch the agitation already uses, so it costs no state, needs nothing synced, and
 // every client agrees on it without being told.
 //
-// _FoamSettle is the rate in 1/s; 0 means a head that never clears, which is the
-// old behaviour and still what a piece of scene dressing usually wants.
+// _FoamSettle is the rate in 1/s; 0 means a head that never clears, which is what
+// a piece of scene dressing usually wants.
 // _FoamResidual is the fraction that never goes, the skim and the ring round the
 // wall, because a glass that has held beer does not come back to perfectly clear.
 //
 // An UNSTAMPED bottle reads as fully headed rather than fully settled. A bottle
 // that has never been touched has no epoch to decay from, and answering zero there
-// would strip the head off every bottle in the scene the moment this shipped.
+// would strip the head off every untouched bottle in the scene.
 float FoamLife ()
 {
     if (_FoamSettle <= 0.0) return 1.0;
@@ -409,9 +407,9 @@ BottleSurface BottleSolveSurface ()
     //
     // But it drops by the LIQUID in the head, not by the head. Foam is mostly
     // gas - a head is around nine parts air to one part beer - so a 4 cm head
-    // took roughly 4 mm of pour out of the pool to make, not 4 cm. Dropping the
-    // plane by the full height sank the beer line by the whole head every time
-    // a bottle was shaken and stood the foam in the gap, which reads as the
+    // takes roughly 4 mm of pour out of the pool to make, not 4 cm. Dropping the
+    // plane by the full height would sink the beer line by the whole head every
+    // time a bottle is shaken and stand the foam in the gap, which reads as the
     // foam getting DEEPER into the liquid rather than as a head forming on top
     // of it. Look at any poured glass: the beer line stays where it is and the
     // head sits above it. _FoamLiquidShare is that liquid fraction.
@@ -427,9 +425,9 @@ BottleSurface BottleSolveSurface ()
     // parks the LIQUID plane out of the cavity so the pour is gone, but the foam a
     // drained bottle keeps sits on the bottom of it and subsides there. Once that
     // foam is gone too (the foam's own fill, which lingers on the dissolve time)
-    // the foam line parks as well, below. Left on the floor for good, it cut a
-    // sliver off the bottom of the cavity that the far wall painted in the pour's
-    // deep colour: a shaken empty bottle showed a little beer rolling about its
+    // the foam line parks as well, below. Left on the floor for good, it would cut
+    // a sliver off the bottom of the cavity that the far wall paints in the pour's
+    // deep colour: a shaken empty bottle would show a little beer rolling about its
     // lowest corner.
     float  yFoam  = yPlane;
     float  ff     = FoamFill();
@@ -462,9 +460,9 @@ BottleSurface BottleSolveSurface ()
     // on every move, and this closes the same gap while the bottle rests. The
     // same fill plane solved along that lagged up, with no slosh on it, is where
     // the head stood a moment ago, and the residue on the glass is keyed to it.
-    // A FIXED rest line, which is what this was first, kept the residue on every
-    // wall the pour had ever left for as long as the bottle was in a hand, and a
-    // lace the liquid had since washed over came back when the liquid receded.
+    // A FIXED rest line would keep the residue on every wall the pour has ever
+    // left for as long as the bottle is in a hand, and a lace the liquid has since
+    // washed over would come back when the liquid recedes.
     // Object space, because "where on the glass" is the whole point.
     float3 upRefW = float3(0, 1, 0);
     float  fEp = UNITY_ACCESS_INSTANCED_PROP(Props, _FoamUpEpoch);

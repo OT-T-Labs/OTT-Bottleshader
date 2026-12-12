@@ -180,8 +180,8 @@
                 // that base at all: every map read with it is dragged into a radial
                 // starburst out of a single texel row. The tangent frame goes the
                 // same way, because cross(axis, N) collapses exactly as N turns to
-                // face along the axis. That is the smear, and the reason the bottom
-                // of the bottle read as rays rather than as moulded glass.
+                // face along the axis. That is the smear that makes the bottom of
+                // the bottle read as rays rather than as moulded glass.
                 //
                 // So the base gets a planar disc projection in object XZ and a frame
                 // off the object own axes. abs() of the axial alignment rather than
@@ -295,9 +295,9 @@
                 // a smeared layer of grease with its own microrelief, and a scratch
                 // is a trench: all three destroy the correlation between incoming and
                 // outgoing directions, which is exactly what roughness IS. Dimming
-                // the mirror and leaving it mirror-SHARP, which is all this used to
-                // do, gives clean glass at lower contrast - the reflection still
-                // resolves the horizon and the sun through a thumbprint.
+                // the mirror and leaving it mirror-SHARP gives clean glass at lower
+                // contrast - the reflection still resolves the horizon and the sun
+                // through a thumbprint.
                 //
                 // A blurrier probe fetch is the cheap and correct answer here: the
                 // cube's mip chain is a roughness prefilter already, so worn glass
@@ -319,8 +319,8 @@
                 // is sampled: a bubble is a pocket of gas against the inner face and
                 // what it does to the view is BEND what is behind it, so a field read
                 // after the grab can only ever be printed on top of the image it was
-                // supposed to displace. That is what made these read as rings drawn
-                // on the glass rather than as anything sitting in the pour.
+                // supposed to displace. That is what makes such a field read as rings
+                // drawn on the glass rather than as anything sitting in the pour.
                 //
                 // Coverage (r) is flat-topped so the rim lands where a shell really
                 // turns edge-on; the normal comes off the DOME (b) instead, because
@@ -342,13 +342,12 @@
                             / max(6.2831853 * _BoundsY.z, 1e-4);
                 float2 clT  = float2(clTU, clTV);
 
-                // The pockets turned rigidly with the glass, 1:1 - the last detail
-                // field in the system still locked to the object, when the pour's own
-                // bubbles have been gravity mapped from the start. Some of that lock
-                // is right, because a bubble really is stuck to the wall, but a FULL
-                // one reads as a pattern painted on the outside and carried round with
-                // it, which is distracting exactly in the moment you turn the bottle
-                // to look at it.
+                // Pockets turning rigidly with the glass, 1:1, would be the one detail
+                // field in the system locked to the object, when the pour's own
+                // bubbles are gravity mapped. Some of that lock is right, because a
+                // bubble really is stuck to the wall, but a FULL one reads as a
+                // pattern painted on the outside and carried round with it, which is
+                // distracting exactly in the moment you turn the bottle to look at it.
                 //
                 // Measuring u from a fixed WORLD direction instead of the object's own
                 // X lets the glass slide past the pockets as it spins. The difference
@@ -368,14 +367,14 @@
                 half4 cl = tex2Dgrad(_ClingTex, clSUV, clDX, clDY);
                 // Pockets cling to the WALL. The base is a thick moulded punt seen
                 // through the length of the bottle, and carpeting it with the wall
-                // field is what put a starburst of half-bubbles across the bottom.
+                // field would put a starburst of half-bubbles across the bottom.
                 half   clAmt = i.objPos.w * below * (1.0 - onBase);
                 half   clCov = cl.r * clAmt;
                 // The pocket's normal is the shell's own, stored in the map (B, A as
                 // x and y of the unit sphere cap), which bilinear filtering hands
-                // back exactly at any magnification. It used to be differenced from
-                // a height channel, per texel step, and that was piecewise constant
-                // under bilinear (facets, rings) and rippled once per texel under a
+                // back exactly at any magnification. Differenced from a height
+                // channel, per texel step, it would be piecewise constant under
+                // bilinear (facets, rings) and ripple once per texel under a
                 // Hermite blend (nested lines).
                 float2 clG   = (cl.ba * 2.0 - 1.0) * _ClingRound;
                 float3 clN   = normalize(float3(clG, sqrt(saturate(1.0 - dot(clG, clG)))));
@@ -394,7 +393,7 @@
                     // From the CENTRE eye under stereo: two eyes bending two rays
                     // displace the head behind the wall by two different offsets,
                     // and a difference in offset is a difference in disparity, so
-                    // the foam sat at a depth of its own. One offset, seen by both
+                    // the foam would sit at a depth of its own. One offset, seen by both
                     // eyes, keeps the image at the depth of what it shows.
                 #if defined(USING_STEREO_MATRICES)
                     float3 rdG = normalize(i.wp - (unity_StereoWorldSpaceCameraPos[0]
@@ -410,12 +409,12 @@
                     // reflection moving is not the backdrop moving.
                     // Bent by the PROFILE's normal, not the mesh's and not the map's.
                     // The normal map is scuffs, seams and the label step, and it
-                    // belongs to the reflection; fed into the slab offset it rippled
-                    // the image of the head along both sides of the neck, a wobble
-                    // of a few pixels per scratch that grew with the incidence angle
-                    // until the band's outline waved. The mesh normal has a hard
+                    // belongs to the reflection; fed into the slab offset it would
+                    // ripple the image of the head along both sides of the neck, a
+                    // wobble of a few pixels per scratch that grows with the incidence
+                    // angle until the band's outline waves. The mesh normal has a hard
                     // crease where the shoulder cone meets the neck, and the offset
-                    // jumped with it: a notch in the band's outline at every crease.
+                    // would jump with it: a notch in the band's outline at every crease.
                     // The vessel profile is the same cone and cylinders, so its
                     // normal is taken with the slope averaged over a centimetre,
                     // which is a rounded shoulder, which is what a bottle has. The
@@ -439,11 +438,11 @@
                                                  * (clCov * _ClingLens));
                     float3 rdRef = refract(rdG, NpIn, 1.0 / _GlassIOR);
                     rdRef = (dot(rdRef, rdRef) > 1e-6) ? normalize(rdRef) : rdG;
-                    // Across the WALL, not across the bore. This used to run the
-                    // refracted ray to the far side of the cylinder, which models a
-                    // solid glass rod: a lens whose displacement scales with the
-                    // bottle's diameter and peaks at grazing incidence, which is most
-                    // of what you see looking down at one. A bottle is a thin shell.
+                    // Across the WALL, not across the bore. Running the refracted ray
+                    // to the far side of the cylinder would model a solid glass rod: a
+                    // lens whose displacement scales with the bottle's diameter and
+                    // peaks at grazing incidence, which is most of what you see looking
+                    // down at one. A bottle is a thin shell.
                     // The ray crosses the wall, refracts back at the inner face and
                     // resumes its original heading, displaced sideways by the slab
                     // offset alone, which goes with the 4 mm wall rather than the
@@ -451,15 +450,15 @@
                     //
                     // And it FADES toward the silhouette. A grazing ray really is
                     // displaced by the whole wall, inward, which on the screen is
-                    // sideways: the glass at the outline showed the head from four
-                    // millimetres inside, so the band read wider than the neck it
-                    // sat in and its sides bowed out where the wall turned edge-on,
-                    // and from below the crown's rim was dragged off the band it
-                    // belongs to. What a real bottle does there is a second
-                    // refraction at the curved inner face that a screen-space grab
-                    // cannot follow anyway. So the slab offset is taken in full where
-                    // the wall faces the eye and let go by the time it is edge-on,
-                    // where the wall shows what is straight behind it.
+                    // sideways: taken in full, the glass at the outline would show the
+                    // head from four millimetres inside, so the band would read wider
+                    // than the neck it sits in and its sides would bow out where the
+                    // wall turns edge-on, and from below the crown's rim would be
+                    // dragged off the band it belongs to. What a real bottle does
+                    // there is a second refraction at the curved inner face that a
+                    // screen-space grab cannot follow anyway. So the slab offset is
+                    // taken in full where the wall faces the eye and let go by the
+                    // time it is edge-on, where the wall shows what is straight behind it.
                     float  objScale = length(unity_ObjectToWorld._m00_m10_m20);
                     float  graze = saturate(dot(-rdG, Nr));
                     float  tWall = (_GlassThickness * objScale)
@@ -469,20 +468,19 @@
                     float4 esp = ComputeScreenPos(UnityWorldToClipPos(exitW));
                     float2 straightUV = i.grabPos.xy / max(i.grabPos.w, 1e-4);
                     float2 bentUV     = esp.xy / max(esp.w, 1e-4);
-                    // No guard at the WATERLINE any more, and the history is worth
-                    // keeping. A white ale lying down once wore a band of foam under
-                    // its surface: at grazing angles the floored 1/cos let the slab
-                    // offset reach centimetres and vary fast, and it copied the
-                    // crown's raft onto the wall below the level. Every guard that
-                    // followed was a cure worse than that: a switch to the straight
-                    // sample where the offset would cross drew a dark strip along
+                    // No guard at the WATERLINE. With a floored 1/cos at grazing
+                    // angles the slab offset can reach centimetres and vary fast, and
+                    // then it copies the crown's raft onto the wall below the level: a
+                    // white ale lying down wears a band of foam under its surface. A
+                    // guard is a cure worse than that: a switch to the straight
+                    // sample where the offset would cross draws a dark strip along
                     // every head (the straight sample sits millimetres off the bent
                     // one on the inner wall); a taper to zero at the line, on the
                     // outer wall's crossing or on the drawn line or on the content's
-                    // height, ramped the offset's sideways part over a few
-                    // millimetres and SHEARED the foam just above the line into a
+                    // height, ramps the offset's sideways part over a few
+                    // millimetres and SHEARS the foam just above the line into a
                     // chevron strip, plainly visible at full resolution. The cause
-                    // was the size and the swing of the offset, never the crossing.
+                    // is the size and the swing of the offset, never the crossing.
                     // With the offset faded toward the silhouette and bent by the
                     // profile's normal it is a few millimetres at most and smooth,
                     // and a smooth offset shifts the line, the head and the pour
@@ -521,8 +519,8 @@
                     // Composited, not blended. Blending leaves the refracted image
                     // at whatever alpha the glass happens to have, about a quarter,
                     // and a quarter-strength refraction is no refraction at all. The
-                    // cap's interior used to be the reason to blend; it has its own
-                    // opaque pass now, so this can go back to replacing.
+                    // cap's interior has its own opaque pass, so nothing here needs to
+                    // blend.
                     glassA = 1;
                 }
                 else
@@ -604,10 +602,9 @@
                 // A gas shell is not a white wire. It is bright because it
                 // REFLECTS, and what it reflects is mostly the pour immediately
                 // around it, so the ring carries the BACKDROP's own colour and only
-                // _ClingWhite of the foam's. Tinting it with a fixed pale colour,
-                // which is all this used to do, is what made a bubble on amber glass
-                // read as a bright ring stuck to the surface: nothing in the image
-                // it sits on is that colour.
+                // _ClingWhite of the foam's. Tinting it with a fixed pale colour
+                // makes a bubble on amber glass read as a bright ring stuck to the
+                // surface: nothing in the image it sits on is that colour.
                 //
                 // The ring also goes TIGHT, because a shell only turns edge-on at
                 // the very rim, and a broad one lights the whole disc evenly - which
@@ -623,14 +620,14 @@
                 half clDark = saturate(pow(clBand, _ClingFresnel * 0.4) - clRim);
                 // A highlight this tight on a bubble only a few pixels across cannot
                 // be resolved. It lands on one or two pixels at full brightness and
-                // reads as a hard DOT rather than as a glint - which is what the
-                // square specks were, and why they got worse with fizz: more
-                // pockets, every one of them carrying an unresolvable spike.
+                // reads as a hard DOT rather than as a glint - a square speck, and
+                // more of them with fizz: more pockets, every one of them carrying
+                // an unresolvable spike.
                 //
-                // Widening the lobe does not fix it. That was the obvious move and
-                // it is the wrong one: a broader lobe over a coarse normal just
-                // makes the hard patch BIGGER, which is what a gloss sweep shows -
-                // by 2.5 the bubbles are blown out white and still hard edged.
+                // Widening the lobe does not fix it. It is the obvious move and
+                // the wrong one: a broader lobe over a coarse normal just makes
+                // the hard patch BIGGER - at a gloss of 2.5 the bubbles are blown
+                // out white and still hard edged.
                 //
                 // The honest fix is the standard one for sub-pixel speculars: fade
                 // the glint out as the feature stops being resolvable. Texels per

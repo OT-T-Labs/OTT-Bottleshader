@@ -24,7 +24,7 @@ Shader "OTT Labs/Bottle Liquid PC Shelf"
 {
     // "OTT Labs/Bottle Liquid PC" WITHOUT its GrabPass: the shelf variant for bottles that stand in the background.
     //   A GrabPass copies the whole frame once per object and per camera (the original keeps it unnamed on purpose,
-    //   see its SubShader), so a bar with thirty bottles paid thirty frame copies per pass. This variant has no
+    //   see its SubShader), so a bar with thirty bottles pays thirty frame copies per pass. This variant has no
     //   screen read at all: what is behind the pour is the cubemap refraction ray, exactly what the original shows
     //   in mirrors. Same properties (minus See Through), same driver, same meshes; swap the material shader.
     //   Everything else below is the design note of the original.
@@ -39,7 +39,7 @@ Shader "OTT Labs/Bottle Liquid PC Shelf"
     //     epoch-stamped state (BottleLiquidDriver stamps position + velocity at
     //     ~12 Hz only while the bottle moves; the shader animates continuously
     //     from _Time.y). Epoch contract: stamps are Time.timeSinceLevelLoad,
-    //     matching _Time.y on every client (house _TriggerTime pattern).
+    //     matching _Time.y on every client.
     //   * Fill level is evaluated PER FRAME in the vertex shader from
     //     unity_ObjectToWorld: support-extent of the bounding cylinder along
     //     world up, so the level is volume-conserving to first order and correct
@@ -53,8 +53,8 @@ Shader "OTT Labs/Bottle Liquid PC Shelf"
     //     Depth-sorts like opaque geometry: no GrabPass, no depth texture, no
     //     screen-space reads, so glass, particles, avatars and mirrors all sort
     //     correctly by construction. The body is opaque; what is behind the
-    //     pour comes from a cubemap refraction ray (house Crystal Sea precedent:
-    //     explicit baked cube, does not track dynamic lights).
+    //     pour comes from a cubemap refraction ray (an explicit baked cube, which
+    //     does not track dynamic lights).
     //   * Shading is single-scattering transport, not a depth ramp. Light enters
     //     through the surface plane, travels down to the scattering point and
     //     back out along the view ray; both legs are Beer-Lambert over the real
@@ -243,7 +243,7 @@ Shader "OTT Labs/Bottle Liquid PC Shelf"
     {
         Tags
         {
-            // 2501, NOT the 2490 this used to sit at. Unity draws the SKYBOX after
+            // 2501, NOT below 2500. Unity draws the SKYBOX after
             // the opaque queue, so a GrabPass below 2500 captures the frame before
             // the sky exists and hands back the clear colour: the pour goes black
             // wherever it is held against sky rather than against geometry, which

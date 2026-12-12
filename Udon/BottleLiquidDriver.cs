@@ -277,7 +277,7 @@ public class BottleLiquidDriver : UdonSharpBehaviour
     /// variables, then relays it so every other client runs the SAME path rather
     /// than reading the new values out of a sync packet: the pop is a burst of
     /// agitation stamped at the moment of opening, and a client that only sees
-    /// _netOpened flip has no moment to stamp it at, so the bottle used to pop
+    /// _netOpened flip has no moment to stamp it at, so the bottle would pop
     /// for the drinker and quietly change state for everybody else.
     /// </summary>
     private void _u_ChangeState(float fill, bool opened)
@@ -829,7 +829,7 @@ public class BottleLiquidDriver : UdonSharpBehaviour
     private void _u_StampAll()
     {
         // Epochs are Time.timeSinceLevelLoad to match _Time.y in the shader on
-        // every client (house _TriggerTime contract)
+        // every client
         _mpb.SetFloat("_SloshEpoch", _epoch);
         _mpb.SetVector("_SloshState", new Vector4(_sx, _sz, _sdx, _sdz));
         _mpb.SetFloat("_AgitationAmp", _agAmp);

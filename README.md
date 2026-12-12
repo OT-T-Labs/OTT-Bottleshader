@@ -19,12 +19,12 @@ PC only (D3D11).
 | `Textures/` | The label, normal, wear, foil, bubble and profile maps the shaders read: every bottle's clean and damaged generic label with the normal map that carries its paper edge, the plain and the moulded-pattern normals for the unlabeled ones |
 | `Udon/BottleLiquidDriver.cs` | UdonSharp driver: ~12 Hz delayed loop (idle ticks early-out after a cheap moved-check) that samples the transform and stamps oscillator state, plus the fill / opened API for drinking scripts; no Update(). Optional `farRenderers` hand a far LOD the same surface state (see Far LOD below) |
 | `Udon/BottleLiquidSync.cs` | The manually synced fill / opened state on a child object, so late joiners land on the current pour (see Setup) |
-| `Udon/OttLabs.BottleShader.Udon.asmdef` | The drivers' own assembly, with its UdonSharp assembly asset next to it (since 1.6.1). Unity compiles no loose scripts inside `Packages/`, so without it a VPM install showed every driver as a missing script; constrained to `UDONSHARP` like the scripts themselves |
+| `Udon/OttLabs.BottleShader.Udon.asmdef` | The drivers' own assembly, with its UdonSharp assembly asset next to it (since 1.6.1). Unity compiles no loose scripts inside `Packages/`, so without it a VPM install would show every driver as a missing script; constrained to `UDONSHARP` like the scripts themselves |
 | `Editor/BottleProfileFromMesh.cs`, `Editor/BottleProfileBake.cs` | `OTT Labs > Bottle Shader > Profile from Mesh` (since 2.0): bakes the profile texture and the fill plane's volume table from the cavity mesh of a bottle of your own, sets both materials up for it and checks the meshes (see Your own bottle). The bake is the one `BottleShapeGen` uses for the package's shapes; editor-only assembly `OttLabs.BottleShader.Editor` |
 | `Avatar/` | The same bottles as VRCFury avatar props: prefabs, avatar materials, and the pop, shake and drink animations. Needs VRCFury; see `Avatar/README.md` and Avatars below |
 | `Prefabs/*.prefab` | Twenty-four bottles, each unlabeled, with its generic label and with that label damaged, plus a `Low` variant of every lathed one: drop one into a world and it works (see Prefabs) |
 | `Textures/Bottle Label Template.psd` | The empty label, layered, for a label of your own: paint, drop it in, assign (see Your own label) |
-| `Brands/` | The island's own bottles as 1.7.0 shipped them (Textures, Materials, Prefabs, Avatar), GUIDs unchanged, for the worlds and avatars built on them (since 2.0.1; see What is not in the package) |
+| `Brands/` | The brand bottles as 1.7.0 shipped them (Textures, Materials, Prefabs, Avatar), GUIDs unchanged, for the worlds and avatars built on them (since 2.0.1; see What is not in the package) |
 
 ### Shelf variant (no GrabPass)
 
@@ -32,7 +32,7 @@ Every bottle of the original pair costs two full-frame copies per camera: the li
 glass's at 3010, both UNNAMED on purpose (a named grab is copied once per frame by the first object and reused by every
 other camera in that frame, so mirrors and the editor's scene + game views would sample a copy taken for another view).
 That is the right trade for a bottle in the hand and the wrong one for a bar: thirty bottles on a shelf are sixty HDR
-frame copies per eye (measured in the Cyrus Apartment world: 6.3 of 8.9 ms in the bar view on an RTX 5090, 2.1 ms
+frame copies per eye (measured in a world project: 6.3 of 8.9 ms in the bar view on an RTX 5090, 2.1 ms
 with the grabs gone).
 
 `OTT Labs/Bottle Liquid PC Shelf` and `OTT Labs/Bottle Glass PC Shelf` are the same shaders compiled with
@@ -63,7 +63,7 @@ unchanged; leave the toggle off there.
 The Shelf variant takes the screen copies away, but a bottle on the full shaders still draws five passes (the liquid's
 body and surface disc, the glass's three), each with some two hundred material properties, through two property
 blocks. That is the right cost for a bottle in front of you and the wrong one for a bottle forty pixels tall across the
-room (measured in the Cyrus Apartment world for its three counter bottles: 0.19 ms of main thread, 0.155 ms of render
+room (measured in a world project for its three counter bottles: 0.19 ms of main thread, 0.155 ms of render
 thread and 0.12 ms of GPU per frame, all of it gone with a stand-in in their place).
 
 `BottleLiquidDriver.farRenderers` (since 1.7.0) lets a cheap stand-in take over at a distance without leaving the bottle
@@ -80,8 +80,8 @@ bottle and an opened cap all match across the switch. Two conditions:
 - its own material carries the same surface constants (copy them from the liquid material), for the editor and for the
   frames before the driver's first stamp.
 
-The package ships no stand-in shader: what a bottle should look like from across a room depends on the room. The Cyrus
-Apartment bakes its counter bottles into the atlas of its bar props (one low-poly shell per bottle, the label and pour
+The package ships no stand-in shader: what a bottle should look like from across a room depends on the room. One world
+project bakes its counter bottles into the atlas of its bar props (one low-poly shell per bottle, the label and pour
 colours baked, the fill line cut per pixel against the solved plane) and fits each bottle's far material against
 same-frame renders of the full shaders over the scene and over flat black and grey cards, so transmission and the
 pour's own light are matched apart. Unity's LOD heights are screen fractions before `QualitySettings.lodBias`: in VR
@@ -91,7 +91,7 @@ pour's own light are matched apart. Unity's LOD heights are screen fractions bef
 
 The tools that BUILD the bottles, and the rigs that test them, are development
 tooling rather than something a consumer needs, so they live in the world project
-(`Assets/OTT Labs/Liquids Tools/` in Cyrus_Construct) and not here:
+the package is developed in (`Assets/OTT Labs/Liquids Tools/`) and not here:
 
 | Moved | Was | Purpose |
 |---|---|---|
@@ -100,7 +100,7 @@ tooling rather than something a consumer needs, so they live in the world projec
 | `Liquids Tools/Editor/BottleCapGen.cs` | `Editor/` | Welds the crown cap onto the glass mesh, and fits the liquid cavity to the glass (`SetLiquidRadius`) |
 | `Liquids Tools/Udon/BottleFoamRig.cs` | `Udon/` | Drives the foam rig's stations in play mode (`Bottle Foam Rig`, EditorOnly) |
 | `Liquids Tools/Testing/` | `Testing/` | The static test rig, the eight driven `Rig/*.prefab` variants, the `TEST *` materials and `No Label.png` |
-| `Liquids Tools/Generators/BottleTextureGen.py` | `Textures/` | Renders the labels, their normal maps, the moulded-pattern normals, the foil and wear maps, and the PSD template (2.0: the generic set and the island's brands from one file) |
+| `Liquids Tools/Generators/BottleTextureGen.py` | `Textures/` | Renders the labels, their normal maps, the moulded-pattern normals, the foil and wear maps, and the PSD template (2.0: the generic set and the brands from one file) |
 | `Liquids Tools/Generators/BottleSetGen.py` | new in 2.0 | Derives the package's whole bottle set from its masters: the unlabeled and damaged twins of every material and prefab, the `Low` variants, and the avatar props (see Prefabs) |
 | `Liquids Tools/Generators/gen_bottle_avatar.py` | `Avatar/Tools/` | The VRCFury avatar props, one per world prefab, with their `Low` variants (see `Avatar/README.md`) |
 | `Liquids Tools/Generators/LiquidBubblesGen.py`, `BottleAudioGen.py` | `Textures/`, `Audio/` | The bubble maps and the glug loop, from their CC0 sources |
@@ -110,12 +110,12 @@ The meshes, prefabs and textures those tools produced DO ship: the package carri
 the results, not the machinery. The Python side needs Pillow and numpy and nothing
 else; every generator writes into the package by a path relative to its own.
 
-The island's own bottles left the package in 2.0.0 and are back in 2.0.1, under
+The brand bottles left the package in 2.0.0 and are back in 2.0.1, under
 `Brands/`: the Moonwater, Whalegate, Salt House, Wallfoot, Moonhorn, Moonwell and
 Otter labels and glass normals, the materials that carry them and the world and avatar
 prefabs built on them, with the GUIDs they had in 1.7.0. The worlds built on them
-reference those assets directly (the Cyrus Apartment's bar materials print its labels
-on its own shelf bottles, its Quest tier does the same, and avatars carry the brand
+reference those assets directly (a world's bar materials print the labels on its
+own shelf bottles, a Quest tier does the same, and avatars carry the brand
 props), so an update must not take them away. They are 1.7.0's files but
 for one change, the one the generic longnecks got in 2.0.0: every longneck material
 references `Profile Longneck` for the fill plane's volume table. The generic set
@@ -140,10 +140,10 @@ original names and paths.
   rows above the profile row of `_ProfileTex` (fill along u, tilt from upright to
   inverted along v; see "The level climbed the neck" below). A table baked as a
   VOLUME table (Profile from Mesh, see Your own bottle) makes `_Fill` the share of
-  the volume instead, upright included; the shaders read both alike. Before 2.0 the plane
-  was sized by the support extent of the cavity's bounding cylinder, which is exact
-  for a cylinder and swung the level up any neck narrower than the body; a bottle
-  without the table (an old profile asset) still gets that rule.
+  the volume instead, upright included; the shaders read both alike. A bottle without
+  the table (a profile asset from before 2.0) gets the cylinder rule: the plane sized
+  by the support extent of the cavity's bounding cylinder, which is exact for a
+  cylinder and swings the level up any neck narrower than the body.
 - The EMPTY and FULL targets have to clear the cavity by the slosh SWING, not just
   by the extent. The plane is anchored on the cavity axis and tilted, so its height
   away from the axis swings by the slope times the distance out. Upright that
@@ -218,21 +218,21 @@ original names and paths.
 - `onTop` is a guard on the depth WRITE, not on whether the pixel is the head. It
   fails wherever the lift walks the hit past the wall, and the lift walks SIDEWAYS
   as well as up, because it runs along the view ray: the hit drifts by `rd.xz` times
-  the lift. Two attempts to stop it failing at all - clamping `head` against the
-  neck taper (`VesselTopFor`), then bounding the lift by `VesselExit` - both left
-  the holes, because `VesselExit` approximates the taper while `onTop` tests it
+  the lift. Two ways to stop it failing at all - clamping `head` against the neck
+  taper (`VesselTopFor`), or bounding the lift by `VesselExit` - both leave the
+  holes, because `VesselExit` approximates the taper while `onTop` tests it
   exactly, so near the neck the two never agree. The hole is closed on the other
   side instead: there is ONE crown path, shaded from the flat waterline hit, and
   `onTop` gates nothing but the `SV_Depth` write (the transport is run from the
-  raised hit only where it is valid, `pSh`). It used to be a separate `else if
-  (disc)` fallback that shaded "the same", and it did not: it had no raft mask, so
-  a wine's rafts went to an unbroken lid the moment the eye came within a hand's
-  width of its 11 mm neck disc, where a grazing view throws the raised hit out of
-  the vessel for most of the disc. Symptoms to recognise: a crescent-shaped patch
-  of liquid colour in the middle of an otherwise unbroken head, moving as the camera
-  moves (the old wall-shaded fallback), or a head that closes over its pour as you
-  lean in (a fallback without the mask). Colour the branch to confirm which one
-  paints it before touching the geometry.
+  raised hit only where it is valid, `pSh`). A separate `else if (disc)` fallback
+  that shades "the same" does not: without the raft mask a wine's rafts go to an
+  unbroken lid the moment the eye comes within a hand's width of its 11 mm neck
+  disc, where a grazing view throws the raised hit out of the vessel for most of
+  the disc. Symptoms to recognise: a crescent-shaped patch of liquid colour in the
+  middle of an otherwise unbroken head, moving as the camera moves (a wall-shaded
+  fallback), or a head that closes over its pour as you lean in (a fallback without
+  the mask). Colour the branch to confirm which one paints it before touching the
+  geometry.
 - **Do not clamp the raise.** `tP = tP0 + head/dn` runs away as the ray goes
   parallel to the surface - 20x the head at the floor on `dn`, the whole length of
   the bottle - and clamping it to something the cavity can hold looks like the
@@ -240,9 +240,9 @@ original names and paths.
   lands somewhere the head top is not, that somewhere is IN FRONT of the near wall,
   the disc wins the depth test against the body pass, and the liquid surface paints
   a bright ribbon of foam straight across the middle of the head, sticking out past
-  it at both ends. Two clamps did this - `clamp(head/dn, -cavityHeight, ...)` and a
-  `tP0 * 0.5` floor - and a third that looked principled (floor `tP` at the cavity
-  ENTRY, solved backwards with `VesselExit`) only moved it, because that solve is
+  it at both ends. Two clamps do this - `clamp(head/dn, -cavityHeight, ...)` and a
+  `tP0 * 0.5` floor - and a third that looks principled (floor `tP` at the cavity
+  ENTRY, solved backwards with `VesselExit`) only moves it, because that solve is
   degenerate from a point sitting exactly on the wall and hands back a chord far
   longer than the real one. A grazing ray cannot see the top of the head through the
   SIDE of the glass at all, and the honest shift says so by landing outside the
@@ -304,8 +304,7 @@ original names and paths.
   at the rim and draws a seam right around the head; one triplanar sample taken with
   each surface's own normal runs the curd continuously over the edge. Turbidity is a
   volume sample with no surface normal, so its three projections are blended evenly,
-  which approximates 3D noise far better than the sheared single projection it
-  replaced.
+  which approximates 3D noise far better than a sheared single projection.
 - Shaking carries the bubbles, it does not just add more of them. The slosh slope
   comes straight back out of the surface normal (`nW` is `normalize(-s.x, 1, -s.y)`,
   so `s = -nW.xz / nW.y`), and the bubble field is sampled in the fluid's own frame:
@@ -336,7 +335,7 @@ original names and paths.
   tightens any fresnel. `_BubbleCore` is what survives through the middle, so low
   reads hollow. They are also gated by `_BubbleStreams`, a mask in xz only: real
   carbonation nucleates at a few spots on the glass and climbs in streams, so the
-  mask stands still while its bubbles rise through it, and 0 gives the old even
+  mask stands still while its bubbles rise through it, and 0 gives an even
   curtain. Bubbles want to be a couple of millimetres across for any of this to
   resolve; below that the ring is sub-pixel and they are just specks again.
 - Bubbles and foam carry separate texture scales (`_BubbleScale`, `_FoamTexScale`)
@@ -374,12 +373,12 @@ Ungated it burns a bright horizontal line straight through the head, which is th
 disc's rim seen edge-on and reads as a scratch across the glass. That meant hoisting
 the foam coverage mask above the meniscus, since it is what does the gating.
 
-## The curd is a raft of bubbles now, not a photograph
+## The curd is a raft of bubbles, not a photograph
 
-The photographed sea foam that follows this section served until the reference for a
-poured lager was put next to it: a head is not a dense white mass with speckle on it,
+The photographed sea foam the next section describes does not hold up next to a poured
+lager: a head is not a dense white mass with speckle on it,
 it is a raft of touching BUBBLES, and bubbles are not opaque. `LiquidBubblesGen.py`
-generates the G channel now - no download - as packed Worley domes: about 100 cells per
+generates the G channel - no download - as packed Worley domes: about 100 cells per
 tile (1.1 mm at the shader's 90 tiles/m, the small end of what a head shows), each a
 dome that is 1 at its own centre and falls to the cell edge, with ~45% of the cells
 subdivided into a finer raft a whole cell at a time. Cells vary in size together
@@ -408,14 +407,14 @@ was with seventeen blobs, and the second octave only has to soften it.
 bubbles let the pour through (about half) while a bubble's body stays near-opaque, and
 the gaps take the pour's colour instead of being floored at white.
 
-**Everything that read the curd had to be re-pointed.** The photo had a mean of 0.54;
-the domes have 0.68 with a very different distribution, and three consumers used the
-old statistics implicitly: the stream mask (reads mip 5 now, remapped to its 0.50 -
-0.88 span - at mip 0 with the old remap it masked out most of the wall and the rising
-bubbles vanished), the break-up threshold on both faces (mip 4, remapped, plus an
+**Everything that reads the curd is pointed at its statistics.** The photo had a mean of
+0.54; the domes have 0.68 with a very different distribution, and three consumers use
+the statistics implicitly: the stream mask (reads mip 5, remapped to its 0.50 - 0.88
+span - at mip 0 with the photo's remap it masks out most of the wall and the rising
+bubbles vanish), the break-up threshold on both faces (mip 4, remapped, plus an
 offset so a full head is intact everywhere and whole cells pop as it drains), and the
 mound (mips 5/4, recentred on 0.68 with the spread matched, because reading the raft's
-sharp ridges at mip 2 stood the collar up in spikes). The generator prints the
+sharp ridges at mip 2 stands the collar up in spikes). The generator prints the
 statistics; any future change to the channel means re-pointing those three.
 
 ## The curd is a photograph, not noise
@@ -677,10 +676,10 @@ instead of three, `_ClingRound` (1 = a true cap) in place of `_ClingRelief` and
 
 ## The bubble map cannot be block compressed
 
-The B and A channels of `Liquid Bubbles.png` carry the bubble's sphere normal (they
-were a hemisphere height field to be DIFFERENTIATED when this was written; the
-argument is the same, a normal's precision is the whole point of the channel).
-`bn` used to come from `ddx(dome)`, `ddy(dome)` scaled by `_BubbleRelief` 22.
+The B and A channels of `Liquid Bubbles.png` carry the bubble's sphere normal. The
+argument below is made for a hemisphere height field to be DIFFERENTIATED, `bn` from
+`ddx(dome)`, `ddy(dome)` scaled by `_BubbleRelief` 22; it holds for the normal alike,
+since a normal's precision is the whole point of the channel.
 
 A channel that is going to be differentiated and then multiplied by 22 cannot be stored
 in 4x4 blocks with 5-bit endpoints. Measured against the source:
@@ -701,8 +700,8 @@ Now `CompressedHQ` (BC7 on desktop - same 4x4 blocks, far more endpoint precisio
 modes) at 1024. If square dots survive that, this map wants `Uncompressed`: it is one
 texture and precision is the whole reason the channel exists.
 
-They survived it. Reported as "bubbles sometimes create weird blocky patterns when they
-emerge from the base", and measured on the wall map by reading the IMPORTED texture back
+They survived it: bubbles emerging from the base drew blocky patterns. Measured on the wall
+map by reading the IMPORTED texture back
 (`texture/export` hands it back sRGB-encoded, so decode before comparing): inside the discs
 BC7 puts the release phase (G, constant over a bubble by construction) up to 56/255 off,
 1.5 s of the 6.7 s cycle, and one texel in ten is more than 0.08 s off during a fade-in
@@ -780,7 +779,7 @@ Three changes, in [Bottle Liquid PC.shader](Shaders/Bottle Liquid PC.shader) and
 - The bubble lens deflection rides the first two radii of the chord, not all of it.
   It is a bubble's own doing and reaches a bubble's distance; on a long chord it was
   scattering the exit by centimetres.
-- `VesselExit` can no longer miss. Its start point is a fragment of the cavity mesh,
+- `VesselExit` cannot miss. Its start point is a fragment of the cavity mesh,
   and where that sits a hair outside the analytic profile the two are disagreeing
   by a fraction of a millimetre, not the ray starting in the room; left as it was, a
   nearly tangent ray missed the cylinder and kept the miss value of ten kilometres,
@@ -828,19 +827,19 @@ glass. They are applied before the wall population, which stays in front. Six mi
 taps per fragment of the body pass, gated off wherever the fizz is, and the cloud fades
 out with distance once a bubble is a speck.
 
-The first version read the bubble map on the two upright sheets, `zy` and `xy`, and
-took a bubble where BOTH had one. That is the intersection of two unrelated flat-topped
+Reading the bubble map on the two upright sheets, `zy` and `xy`, and taking a bubble
+where BOTH have one does not work. That is the intersection of two unrelated flat-topped
 discs, which is a lens with two corners, a wedge or a sliver far more often than it is
-a disc: the blocky chevrons and kites that rose from the base of every carbonated pour.
+a disc: blocky chevrons and kites rising from the base of every carbonated pour.
 
 Staged on rig station 01 (opened, agitation held): the wall rings stay sharp with
 their glints, and behind them larger, softer, pour-tinted discs sit at depth; turning
 the view moves the two sets against each other.
 
-Tuned up on 2026-09-15 across the fifteen carbonated liquids, because the interior
-bubbles were hardly there at rest: an opened bottle's steady fizz is `_Carbonation *
-_OpenFizz`, and at 0.5 x 0.5 the interior gain was a quarter of what the sliders
-suggested. `_OpenFizz` is 0.8 now (0.6 on the stout), `_BubbleInner` 1.5,
+The fifteen carbonated liquids are tuned up, because otherwise the interior bubbles
+are hardly there at rest: an opened bottle's steady fizz is `_Carbonation *
+_OpenFizz`, and at 0.5 x 0.5 the interior gain is a quarter of what the sliders
+suggest. `_OpenFizz` is 0.8 (0.6 on the stout), `_BubbleInner` 1.5,
 `_BubbleInnerScale` 0.65 (bigger bubbles read at a distance), `_BubbleRim` 1.7,
 `_BubbleCore` 0.14, `_BubbleGlint` 3.0, `_BubbleStrength` up a fifth. To go further:
 `_BubbleInner` for the ones inside the pour, `_BubbleStrength` for the ones on the
@@ -859,11 +858,11 @@ fizz at all.
 `BubbleLayer` samples that third plane as a moving SLICE instead, cross-fading
 between two decorrelated offsets so bubbles swell and fade as they pass through it.
 With all three planes carrying the field the fade-out is gone, the up-facing parts
-fizz, and there is no longer a blend angle where the two upright planes fight.
+fizz, and there is no blend angle where the two upright planes fight.
 
 **The rim is taken per sheet, the mask is a presence, and the field stops at the
-line.** Three things that all drew as "a fingerprint over the pour" close up, found
-by switching the bubble terms off one at a time in the reporter's own view:
+line.** Three things that all drew as a fingerprint over the pour close up, found
+by switching the bubble terms off one at a time in a close view:
 
 - `BubbleLayer` blended the sheets' COVERAGE and the rim came from `4c(1-c)` on the
   blend. On the diagonal between the two upright sheets a bubble on one sheet
@@ -909,13 +908,13 @@ nucleate where it is thinnest, grow into each other, what is left goes to island
 the last of it is the ring against the glass where surface tension holds it. Half the
 glasses in any bar photograph show a stage of that, not a uniformly faint lid.
 
-The crown used to scale its whole cover by headMix = smoothstep(0, nominal/2, head),
-which keeps a CONTINUOUS sheet all the way down to zero: a head going transparent
-rather than one breaking up. Worse, it barely faded at all. FoamHeadUV returns
-nominal * lumpiness, so head/nominal is roughly constant and headMix sat at 1 however
-little foam was left - a half-drunk bottle kept a full lid on it.
+Scaling the crown's whole cover by headMix = smoothstep(0, nominal/2, head) keeps a
+CONTINUOUS sheet all the way down to zero: a head going transparent rather than one
+breaking up. Worse, it barely fades at all. FoamHeadUV returns nominal * lumpiness, so
+head/nominal is roughly constant and headMix sits at 1 however little foam is left -
+a half-drunk bottle keeps a full lid on it.
 
-Coverage is a THRESHOLD on the curd field now, with the threshold rising as the head
+Coverage is a THRESHOLD on the curd field instead, with the threshold rising as the head
 runs out, which gives holes that open and grow for free. The field is the tap the wall
 ring was already taking, spread over 0..1 so the drain sweeps all of it rather than a
 slice.
@@ -1126,7 +1125,7 @@ is about nine parts air to one part beer - so a 4 cm head took roughly 4 mm of p
 of the pool, not 4 cm. `_FoamLiquidShare` (0.12) is that fraction, and the plane now
 drops by `headNom * _FoamLiquidShare`. The beer line stays essentially where it is and
 the head forms on top of it, which is what the reference photograph of any poured glass
-shows. Set it to 1 to get the old behaviour back exactly.
+shows. Set it to 1 and the plane drops by the full head.
 
 Two things came in with it, both from the same reference:
 
@@ -1150,7 +1149,7 @@ on it without being told anything.
 
 | | |
 |---|---|
-| `_FoamSettle` | rate in 1/s. **0 means a head that never clears**, which is the old behaviour and still what scene dressing usually wants. 0.035 halves the head in 20 s and clears it in about two minutes; 0.2 clears in twenty seconds |
+| `_FoamSettle` | rate in 1/s. **0 means a head that never clears**, which is what scene dressing usually wants. 0.035 halves the head in 20 s and clears it in about two minutes; 0.2 clears in twenty seconds |
 | `_FoamResidual` | the fraction that never goes, the skim and the ring round the wall, because a glass that has held beer does not come back to perfectly clear |
 
 Two details worth keeping. The agitation term is the FRESH head a shake throws up, so
@@ -1167,15 +1166,15 @@ must not disagree about where the head ends.
 ## Lacing: the cling drains back to the foam line
 
 Slosh throws curd up the wall and it drains back down. Two things make that read
-right, and the first attempt got both of them backwards.
+right, and the obvious approach gets both of them backwards.
 
 **The level moves, the texture does not.** `FoamClingTop` returns `head + _FoamCling *
 agit * nz^2`, where `nz` is a streak field that is STATIC in object space. Only the
 THRESHOLD moves, so the curd stays stuck to the glass and the level recedes past it.
-The first version instead scrolled the sample coordinate downward with `_Time.y`,
-which makes the whole pattern crawl down the bottle like a conveyor with the curd
-visibly sliding over fixed glass. It is wrong in a way that is hard to unsee, and it
-is gone; there is no time-scrolled term left in the foam at all.
+Scrolling the sample coordinate downward with `_Time.y` instead makes the whole
+pattern crawl down the bottle like a conveyor with the curd visibly sliding over fixed
+glass. It is wrong in a way that is hard to unsee, and there is no time-scrolled term
+in the foam at all.
 
 **It settles ON the line, it does not run forever.** The cling height is proportional
 to `agit`, the epoch-stamped agitation that already decays exponentially, so it needs
@@ -1208,10 +1207,10 @@ stamp while the bottle rests, solves the fill plane along the lagged up with no 
 it (`planeRef`), and the vertex shader writes each point's signed height above it into
 `anchor.w` next to the height above the live plane in `wpH.w`. Object space, because
 "where on the glass" is the whole point: in world space the old waterline is simply
-wherever the new one is. The first version keyed the residue to a FIXED rest line
-that only moved when the bottle came to rest, which meant that in a hand, which
-never rests, the foam stayed on every wall the pour had ever left, and a lace the
-liquid had washed over came back when the liquid receded. With the lagged line the
+wherever the new one is. A residue keyed to a FIXED rest line that only moves when
+the bottle comes to rest fails in a hand, which never rests: the foam stays on every
+wall the pour has ever left, and a lace the liquid has washed over comes back when
+the liquid recedes. With the lagged line the
 residue trails the receding surface for a second or two and then is gone, and a wall
 the liquid rises over is forgotten as the line catches up, so nothing comes back.
 
@@ -1233,10 +1232,10 @@ head: what a pour leaves on glass is wet lace a few bubbles thick, so the film s
 at `_FoamResidueThick` (0.5 of a head's optical depth, which FoamVolume squares into
 about a quarter) and thins to 0.4 of that, and it is open between the cells from the
 start (`_FoamResidueLace` 0.35 of the field is gone at age 0) before the drain takes
-the rest, all cells gone at `_FoamClingDrain` (4 s). The first version drew it at a
-head's full depth over the whole swept wall, and a shaken or upended bottle wore a
-solid slab of foam with a lumpy top edge for as long as it kept moving - the "big
-clumps of foam while the liquid still wobbles". A fragment whose cell has popped is
+the rest, all cells gone at `_FoamClingDrain` (4 s). Drawn at a head's full depth over
+the whole swept wall, it would put a solid slab of foam with a lumpy top edge on a
+shaken or upended bottle for as long as it kept moving: big clumps of foam while the
+liquid still wobbles. A fragment whose cell has popped is
 clipped, so nothing of the pour is ever painted on bare glass.
 
 **Nothing behind it.** A residue fragment sits on empty glass, so the body pass shades
@@ -1247,12 +1246,12 @@ straight through the bottle, or the cube in mirrors, not by `_ColorDeep`.
 
 **Timing.** The band's extent follows the lagged line (`_FoamClingLag` 1.5 s) and its
 lace breaks up on `_FoamClingDrain` (2 s) from the last move, so the two run out
-together. Verified in play mode on Beer Bottle (1): tilted 55 degrees, the neck above
+together. Verified in play mode on a beer bottle: tilted 55 degrees, the neck above
 the new line is full of foam at once and down to the live head with a few lace bits
 left at 2.5 s; stood back up, the liquid rises through that foam and the wall above the
 line is clean at 2.5 s.
 
-Verified in play mode on Beer Bottle (1) (rigidbody made kinematic, rotated by
+Verified in play mode on a beer bottle (rigidbody made kinematic, rotated by
 `scene/set_transform`), captured with the liquid isolated: tilted 30 degrees, the neck
 above the new line is full of foam at 0.5 s, half of it has gone at 2 s and it is the
 live head alone from 4.3 s; back upright, the wedge on the side the pour dropped from is
@@ -1269,7 +1268,7 @@ the residue.
 Testing notes: in play mode the scene view does not repaint until the Scene window is
 brought forward (`editor/window_open {"typeName":"scene"}`), so `editor/screenshot
 view:"scene"` returns a stale frame before that; `isolate` + `frame` captures work
-regardless. `editor/eval` is disabled in this project; `editor/invoke_static` with
+regardless. Where `editor/eval` is disabled, `editor/invoke_static` with
 `UnityEngine.Time.get_timeSinceLevelLoad` gives the level time the epochs are stamped
 against.
 
@@ -1324,7 +1323,7 @@ turning with it, never sliding on it or turning against it.
 
 What is left of the seam is a slow, smooth turn of the pattern while a lying bottle
 is rolled through X-up, spread over thirty degrees of roll; it cannot oscillate,
-since nothing in it moves with the slosh any more.
+since nothing in it moves with the slosh.
 
 ## The foam is lit by the world's probes, and keyed from where its light comes from
 
@@ -1374,7 +1373,7 @@ wobbles underneath; the band is thick where the liquid dipped away from it and t
 where it rose into it, which is what a head on a sloshing pour looks like from
 outside. The crown disc stays on the live plane: it is the top of the floating mass,
 and from outside it is behind the wall band anyway. The residue starts above the same
-band top, so it no longer flickers with the wobble either.
+band top, so it does not flicker with the wobble either.
 
 Verified on rig station 01 with a permanent slosh (`_SloshEpoch` 0, `_SloshState`
 (0.3, 0, 0, 0), `_SloshDamp` 1e-4, agitation 0.6 held): across three captures at
@@ -1407,7 +1406,7 @@ running alongside.
 residue and the puddle, fades with it. `FoamFreshGate` follows the REAL fill: the
 cling above the line, the slosh envelope the band rides and the agitated head term in
 `FoamNominal` are foam being MADE, and an empty bottle makes none however it is
-shaken. That is the "but not build up anymore".
+shaken. What it has subsides; nothing new builds up.
 
 **Where it sits.** The still plane the band is measured from is the liquid line as
 long as there is liquid, and stays on the cavity floor while there is foam and none
@@ -1425,7 +1424,7 @@ floor of a drained bottle, or the dip of a slosh - is as thick as the head is an
 half wet, so the puddle subsides with the head instead of lying there as a full raft,
 and reads as tan foam rather than as a dark pool of beer.
 
-Verified in play mode on Beer Bottle (1) with `drinkOnlyWhenHeld` off for the test:
+Verified in play mode on a beer bottle with `drinkOnlyWhenHeld` off for the test:
 opened, poured at 110 degrees to empty in three and a half seconds (fill 0.75 to 0,
 foam fill still 0.67 at the moment the beer ran out), stood upright, and captured
 with the liquid isolated: a ring of head sits on the floor of the empty bottle at one
@@ -1476,8 +1475,8 @@ a cap the bottle's own XZ, the split `FoamCylFor` already makes for `FoamVolume`
 fetches went to explicit mips at the same time (3 for the centimetre-scale cling and
 drip streaks, 4 for the lace): an implicit fetch over `atan2` picks the coarsest mip at
 the wrap seam and paints a smeared column there, which is the seam bug this README
-has already met once. The residue lace no longer has any use for the old up at all,
-so `FoamResidue` lost that output; the pattern is fixed to the glass by the unwrap.
+has already met once. The residue lace needs no up for its pattern, so `FoamResidue`
+hands none out; the pattern is fixed to the glass by the unwrap.
 
 `FoamHead` stays on the gravity frame on purpose. Its mound is the CROWN's height
 field, the wall band's top has to meet the crown at the rim, and the crown is a plane
@@ -1508,7 +1507,7 @@ exactly how the real thing catches light.
 
 ## Lying down: the head has its own frame, and the tile has to be dense
 
-Two unrelated faults both showed up as "the foam looks repeated" once the bottle was
+Two unrelated faults both make the foam look repeated once the bottle is
 laid on its side. They needed separate fixes and it is worth keeping them apart.
 
 **The head was parameterised by object XZ.** `FoamHead` read `q.xz` and the mound
@@ -1592,7 +1591,7 @@ term actually moved the pixels, on the disc's contrast, settled it:
 
 Taking the mound away barely changed anything. Every bit of contrast was
 high-frequency speckle, and the eye does not read depth from speckle: it reads it from
-LARGE gradients. Two causes, both mine.
+LARGE gradients. Two causes.
 
 **The mound was too fine to see.** Its scale was tied to the curd's, which put about
 ten mounds across a 58 mm head, so it added more freckles to a surface already covered
@@ -1650,9 +1649,10 @@ comes out slightly ABOVE the un-broken version rather than below it.
 
 ## Making the head look like a volume
 
-The head used to be a skin: one triplanar sample painted onto the liquid surface and
-the glass, at a flat tint. Three things were added, and it is worth recording which
-one actually did the work, because the obvious candidate was the weakest.
+A head drawn as a skin - one triplanar sample painted onto the liquid surface and the
+glass, at a flat tint - has no volume. Three things give it one, and it is worth
+recording which one actually does the work, because the obvious candidate is the
+weakest.
 
 **Lump relief is what sells it.** The curd was tinted but never LIT. Every bubble got
 the same brightness whichever way it faced, and no amount of texture detail reads as
@@ -1801,26 +1801,26 @@ a world-axis offset, so a bubble column keeps going straight up no matter how th
 bottle is turned. Subtracting the origin is what stops the texture swimming when the
 bottle is merely carried somewhere.
 
-**Foam is not like that, and used to be treated as if it were.** Sampling the head
+**Foam is not like that, and must not be treated as if it were.** Sampling the head
 through the same world-axis `q` leaves the curd and the head's uneven top standing
 still in world space while the glass rotates underneath them: turn the bottle and
 the label turns, the foam does not, and the head reads as sliding across the pour.
-Foam now goes through `FoamCoord` (object space) with `FoamNrmOS` bringing the
+Foam goes through `FoamCoord` (object space) with `FoamNrmOS` bringing the
 triplanar normal into the same space, because the three projection planes have to
 match the coordinate or the blend seams at the rim. All seven foam call sites across
-both passes had to move together: the body pass and the surface pass solve the same
-head, and leaving one in world space puts a seam right round the waterline.
+both passes use it: the body pass and the surface pass solve the same head, and
+leaving one in world space puts a seam right round the waterline.
 
-A second, separate view-dependence lived in the surface disc. It textured from `pS`,
-the waterline hit pushed along the VIEW RAY by `head/dn` to reach the top of the
-head, so the sample point carried a `rd.xz * head/dn` term and slid sideways as the
-camera turned. With a 12 mm head that is 0.7 of the bottle's radius going from a 25
-degree view down to 65, and past two radii at 10 degrees. It now textures from `pS0`,
-which lies on a fixed plane. `pS` stays exactly where it was for the DEPTH write,
-because that genuinely is where the head top sits in space.
+A second, separate view-dependence sits in the surface disc. Texturing from `pS`, the
+waterline hit pushed along the VIEW RAY by `head/dn` to reach the top of the head,
+puts a `rd.xz * head/dn` term in the sample point, which slides sideways as the
+camera turns. With a 12 mm head that is 0.7 of the bottle's radius going from a 25
+degree view down to 65, and past two radii at 10 degrees. So it textures from `pS0`,
+which lies on a fixed plane. `pS` stays where it is for the DEPTH write, because that
+genuinely is where the head top sits in space.
 
 Worth knowing when hunting this class of bug: the head's side wall, which is most of
-what you see from outside, was never view-dependent, and it hides the disc in ordinary
+what you see from outside, is never view-dependent, and it hides the disc in ordinary
 side-on views. So the disc fix is hard to see from outside the bottle even though the
 maths says the slide is large. The rotation fix is the one that shows.
 
@@ -1903,7 +1903,7 @@ surface, from the same state, out of `BottleLiquidCommon.cginc`:
   line; a brightness step just reads as glass catching the pour. If a fill line ever
   shows on the bottle, isolate the glass renderer with the liquid hidden: a line that
   survives that is on the glass, and no amount of tuning the liquid will move it.
-  Original note: Light reaching the wall has crossed the liquid and
+  Light reaching the wall has crossed the liquid and
   arrives already carrying its colour, so the glass glows with it below the
   waterline and stays a neutral shell above. Brightest just under the surface, where
   the path from it is shortest, and at grazing angles, where you are looking through
@@ -1976,9 +1976,9 @@ means, from one number that cannot be set to disagree with itself:
 The bending only shows with `_GrabRefraction` on; the fresnel half is always live.
 The grab is captured BEFORE this shader's own passes, so compositing it at alpha 1
 replaces everything drawn in between, including the far wall and the underside of the
-cap. That is why the crown used to show sky inside it.
+cap, and a crown drawn with the glass passes shows sky inside it.
 
-Blending instead of compositing is NOT the answer, and it was tried: it leaves the
+Blending instead of compositing is NOT the answer: it leaves the
 refracted image at whatever alpha the glass happens to have, about a quarter, and a
 quarter-strength refraction is no refraction at all. The two requirements only stop
 fighting once the cap stops depending on the glass passes: it has its own opaque
@@ -1995,16 +1995,16 @@ tint and even refracts it, while its depth write keeps the far wall behind it hi
 Refraction composites at alpha 1 and the crown survives; both, rather than a trade.
 
 The ray crosses the WALL, not the bore, and that distinction is the whole difference
-between glass and a paperweight. Two earlier solves both got it wrong. `VesselExit`
+between glass and a paperweight. Two obvious solves both get it wrong. `VesselExit`
 fires from inside the LIQUID cavity, and the glass wall sits outside that, so reusing
 it sends the ray out of the wrong cylinder, or misses entirely and falls through to
-the fallback distance, which throws the sample anywhere on screen. Replacing it with
-a chord across the shell fixed the wrong-cylinder half but modelled a SOLID GLASS
+the fallback distance, which throws the sample anywhere on screen. A chord across
+the shell instead fixes the wrong-cylinder half but models a SOLID GLASS
 ROD: a lens whose displacement scales with the bottle's diameter and, because the
 chord is longest at grazing incidence, peaks exactly where you see the most of it.
-Looking down at the bottle is almost all grazing surface, so the sample ran far off
-the silhouette onto the backdrop and ate the bottle's own edges: the shoulder read as
-pinched and the fill band came apart. Measured with a camera orbit at 0/40/70/85
+Looking down at the bottle is almost all grazing surface, so the sample runs far off
+the silhouette onto the backdrop and eats the bottle's own edges: the shoulder reads as
+pinched and the fill band comes apart. Measured with a camera orbit at 0/40/70/85
 degrees against `_RefractStrength` and `_SeeThroughRefract` toggled independently,
 the pinch tracked the GLASS term alone; the pour contributed almost nothing.
 
@@ -2072,7 +2072,7 @@ colour, never from a fill alpha below 255, which would punch see-through holes i
 the label exactly where the faint print is.
 
 The artwork is original (a house "Moonwater Isle Lager"), not traced from any real
-brand. Since 2.0 that brand and the island's others are the world project's own;
+brand. Since 2.0 that brand and the other brands are the world project's own;
 the package prints generic labels, one per drink, in the same paper and ink (see
 Prefabs).
 
@@ -2121,10 +2121,10 @@ surface already sees. The glass stays as bright as the clean glass beside it and
 the thing BEHIND it goes vague. Do it the other way, as a grey overlay, and a mark
 reads as a decal stuck on the outside.
 
-**Smudges are directional, and that is the whole point.** The first version drew
-elliptical pads with concentric ridges, which is a textbook fingerprint and reads as
-MOULD the moment it is scattered over a bottle: round, blotchy, ringed. What marks
-glass is a wipe, so the mask is now noise dragged along one axis (`smear`) and masked
+**Smudges are directional, and that is the whole point.** Elliptical pads with
+concentric ridges are a textbook fingerprint and read as MOULD the moment they are
+scattered over a bottle: round, blotchy, ringed. What marks glass is a wipe, so the
+mask is noise dragged along one axis (`smear`) and masked
 into soft patches, with no closed rings anywhere.
 
 **Scratches are grooves in the NORMAL MAP, not a painted mask.** `scratch_field` is
@@ -2145,7 +2145,7 @@ the same bottle twice).
 label's own edges and in two bands at the widest part of the body, where bottles rub
 each other in a crate, biased to one side because one side faces out. Scattering wear
 uniformly at random is the single thing that makes procedural damage look applied
-rather than earned, and the first version of this did exactly that.
+rather than earned.
 
 **Ink lifts as whole flakes, so the field needs cells.** `cellular` is a tileable
 Worley pass whose cell ids decide which flakes have come away, giving hard-edged
@@ -2332,7 +2332,7 @@ remap to the copy's own children automatically.
 
 ### The popular drinks
 
-Seven more, added 2026-09-15, every one of them worn (`_WearStrength` 1,
+Seven more, every one of them worn (`_WearStrength` 1,
 `_SmudgeStrength` 1.6, `_ScratchGlint` 0.3 on the glass, the label abraded and torn).
 They are the last seven `BRANDS` entries, in this order, so the older brands keep their
 draws from the shared generator. Materials are `<Key> Glass Worn` / `<Key> Liquid Worn`;
@@ -2357,8 +2357,7 @@ body band and no neck band for the Brut and the Malt.
 
 On the shelf they stand in a second row parallel to the two worn bottles, twelve
 centimetres further in and twelve apart, going away from the wall; the rig has a row
-per drink (rows 9 to 15). The earlier world bottles that are not worn are inactive in
-the scene and were left that way.
+per drink (rows 9 to 15).
 
 ## Bottle shapes: the vessel is a profile, not a longneck
 
@@ -2369,15 +2368,15 @@ the liquid needs to know where the glass is: the surface disc's validity test, t
 foam's clamp against the narrowing neck (`VesselTopFor`), the meniscus at the wall,
 the label seen through the pour, the refracted chord's exit (`VesselExit`), and the
 glass's own refraction normal. So a new bottle shape is a new `VesselRadius`, and
-the six shapes added 2026-09-15 replace the maths with a texture.
+the lathed shapes replace the maths with a texture.
 
 `_ProfileTex` is a 512 x 1 half-float texture written by `BottleShapeGen`: over
 v = (y - base) / height, R is the cavity radius as a fraction of `_BoundsY.z` and B
 the cross-section's superellipse exponent / 16; over u = r / `_BoundsY.z`, G is the
 highest point at which the cavity is still that wide, which is `VesselTopFor` inverted
 offline, since a profile with three bulbs has no closed-form inverse. `_ProfileOn` 1
-makes `VesselProfile(y)` read it; 0 keeps the old analytic shoulder, so every earlier
-bottle renders exactly as before. Both materials carry the texture and the flag, and
+makes `VesselProfile(y)` read it; 0 keeps the analytic shoulder the longneck bottles
+use. Both materials carry the texture and the flag, and
 the driver copies them to the glass with the other surface constants.
 
 The cross-section can be square. `VesselShape(xz, n)` is how much further out than the
@@ -2410,7 +2409,7 @@ per shape, from one radius function of height plus a few crease heights:
   (floor, lip, largest cavity radius), `_ProjectY` (0, top of the stopper), and the
   capsule collider's radius and height.
 
-The six shapes, after the vintage bottles in the reference the user gave (all corked,
+The six shapes, after a set of vintage reference bottles (all corked,
 150 to 166 mm tall with the stopper, pale green glass unless said otherwise, no paper,
 the decoration moulded into the normal map by `BottleTextureGen.py --shape all`):
 
@@ -2535,8 +2534,8 @@ per LOD level is not a trade the shelf needs.
 Whisky does not foam. A shaken spirit beads for a second and is clear again; it has
 no head, nothing soaks below its waterline, nothing clings to the glass above it and
 no bubbles rise through it. So every whisky liquid carries the same set, and so do
-the two malts that were on the shelf before (`Malt Liquid Worn`, `Quilted Liquid`,
-which had kept half a millimetre of head): `_FoamHeight` 0, `_FoamHeightAgit` 0,
+the two other malts (`Malt Liquid Worn`, `Quilted Liquid`): `_FoamHeight` 0,
+`_FoamHeightAgit` 0,
 `_FoamWidth` 0.0002 (the soak's smoothstep has a floor, but 0.2 mm is nothing and
 keeps clear of it), `_FoamWidthAgit` 0, `_FoamCling` 0, `_FoamResidual` 0,
 `_Carbonation` 0, `_OpenFizz` 0, `_BubbleStrength` 0, `_Sediment` 0, `_Turbidity` 0.
@@ -2574,9 +2573,9 @@ it should be. Clear glass keeps the tint MID GREY, the way the beer glasses do
 comes from its reflections, not from its tint. Coloured glass (the shapes, at alpha
 0.06 to 0.12) is a deliberate veil in the glass's colour.
 
-The surface disc used to be backed by a flat `_ColorDeep`, which on a beer nobody sees
+The surface disc is not backed by a flat `_ColorDeep`, which on a beer nobody sees
 (a 15 cm column transmits nothing) and on a clear spirit is an opaque pool floating in
-a see-through pour. It takes the walls' backdrop now: from above, the refracted ray is
+a see-through pour. It takes the walls' backdrop: from above, the refracted ray is
 run to the far wall with `VesselExit`, that exit is projected into the grab and the
 sample handed to `LiquidRadiance` as the backdrop, so the pour's depth still tints it;
 from below, the ray refracted out through the surface is run through the air pocket
@@ -2590,7 +2589,7 @@ light, and in-scatter at that strength against a bright sky reads as oil. They r
 surface at `_SurfaceGloss` 0.45 with `_ReflectStrength` 0.12, because the disc's
 mirror term reflects the baked probe, and at a grazing angle a full-strength probe
 of a sunset sky is a sheet of orange over the pour. `VesselExit` is bisected on the
-section's own implicit form now (ten steps, the profile read at the ray's height, a
+section's own implicit form (ten steps, the profile read at the ray's height, a
 2% tolerance for a start point a hair outside the wall), which the flask needed: the
 cylinder-of-the-local-radius solve ran its chord through the thin side out to twice
 the flask's thickness. One thing no material can fix: the grab holds what was drawn
@@ -2601,7 +2600,7 @@ And the last dark thing on a clear flask: the far wall ABOVE the liquid line. Th
 strip of the far glass belongs to the foam band, and behind whatever the band leaves
 uncovered the surface pass painted `_ColorDeep`, which a beer never shows through its
 head and a still spirit shows as an opaque bar along its surface. The far wall takes
-the see-through backdrop there now, unconditionally, the way the residue already did.
+the see-through backdrop there, unconditionally, the way the residue does.
 
 The film's streaks run down GRAVITY, whichever way the bottle is held: they are read
 in a wall frame of the horizontal tangent and the still up, not the bottle's own
@@ -2695,8 +2694,8 @@ cheap already. That is 72 prefabs plus 30 Low variants, and the same again under
 
 The labels carry no brand, place or crest: a drink name, a style line, strength and
 volume, and an emblem of the drink itself (hops, grapes, a cask, an apple, bubbles, a
-lemon, a sparkle), printed in the paper and ink each bottle's island original was
-tuned with, so the bottles look as they did with something else written on them.
+lemon, a sparkle), printed in the paper and ink each bottle inherits from its brand
+original, so the bottles look like the brand ones with something else written on them.
 
 Each prefab is the complete pickup: root with CapsuleCollider, Rigidbody, VRC Pickup,
 VRC ObjectSync and the driver (`_syncMethod` Continuous, which the network events
@@ -2721,9 +2720,9 @@ come from `BottleTextureGen.py` (the `GENERIC` table: name, emblem, the five lin
 print, the band and front-label geometry per bottle, the clean and the worn damage),
 which `BottleSetGen.py` runs first unless told `--no-textures`.
 
-The older `Testing/Rig/*.prefab` assets in the world project still carry Manual sync
-on their roots from before the driver moved to `NoVariableSync`; instances of those
-need `_syncMethod` set to Continuous, the `Prefabs/` ones do not.
+The `Testing/Rig/*.prefab` assets in the world project carry Manual sync on their
+roots; instances of those need `_syncMethod` set to Continuous, the `Prefabs/` ones
+do not.
 
 ## Your own label: the PSD template
 
@@ -2766,7 +2765,7 @@ map with wrap V clamp.
 
 The `Liquids` folder is its own git repository and a VPM package,
 `de.ott-labs.ott-bottleshader` (OTT-Labs/OTT-Bottleshader on git.ott-labs.de), pulled
-into this world as a submodule at `Assets/OTT Labs/Liquids` like the other OTT Labs
+into the world project as a submodule at `Assets/OTT Labs/Liquids` like the other OTT Labs
 packages. It declares no VPM dependency (since 1.1.0; see Avatars for how the UdonSharp
 driver gets by without one). The generators, and the fonts they print with, live in
 the world project (`Liquids Tools/Generators/`, Pillow and numpy; `--brands` writes
@@ -2778,8 +2777,8 @@ it up on its hourly sync.
 
 ## Avatars
 
-Since 1.1.0 the package installs in an avatar project: it declares no VPM dependency any
-more, and the three UdonSharp scripts in `Udon/` are wrapped in `#if UDONSHARP`, a
+Since 1.1.0 the package installs in an avatar project: it declares no VPM dependency,
+and the three UdonSharp scripts in `Udon/` are wrapped in `#if UDONSHARP`, a
 scripting define the Worlds SDK adds to the project and the Avatars SDK does not, so
 they compile to nothing there and the shaders, meshes, textures and materials are all
 usable. Since 1.6.1 they compile into their own assembly, `OttLabs.BottleShader.Udon`, whose
@@ -2831,7 +2830,7 @@ What the meshes have to be:
 - **The axis is the object's +Y, and the cavity is centred on it.** The shaders take
   the Y axis as the cavity's centre line in everything (the bounding cylinder, the
   profile, every wall test). A cavity off the axis, by 1.6 mm in the neck of one
-  user's beer bottle, comes closer to the glass on one side than the profile says,
+  custom beer bottle, comes closer to the glass on one side than the profile says,
   and where it touches the glass the two surfaces fight for depth and the glass shows
   a pattern. The tool reports the largest offset and the closest the cavity comes to
   the glass at any height and in any direction.
@@ -2888,7 +2887,7 @@ share, so glass and liquid cannot disagree about it, and the shaders read both k
 alike. A `_Fill` carried over from a package material keeps its number, which under
 the volume rule stands lower in a narrow neck than it did.
 
-Reported working on Unity 6 (6000.0.67f1) as well as on 2022.3.22f1.
+Known to work on Unity 6 (6000.0.67f1) as well as on 2022.3.22f1.
 
 ## Setup
 
@@ -2964,7 +2963,7 @@ is forced to 1 at init, because an AudioSource left at the Unity default of 0 is
 heard by the entire instance at full volume wherever the bottle actually is, and that
 failure is invisible in the editor where you are standing next to it anyway. The
 scene object carries a `VRCSpatialAudioSource` alongside it (`Far` 8 m, not the 40 m
-default: a bottle should not carry across the island), which is what VRChat actually
+default: a bottle should not carry across a whole world), which is what VRChat actually
 spatialises with. Without one VRChat adds a default at runtime, so the component is
 there to pin the falloff rather than to enable the effect.
 
@@ -2989,8 +2988,8 @@ Opening, corking and any scripted fill change go out as a **NetworkCalling** eve
 child are left as the late-joiner catch-up they are. That split is not stylistic. The
 pop is a burst of agitation STAMPED at the moment of opening, and a client that only
 sees the opened flag flip in a sync packet has no moment to stamp it at, so the bottle
-used to pop for the drinker and silently change state for everybody else. Every
-client now runs the same `_u_ApplyState`, so every client pops. The catch-up path
+would pop for the drinker and silently change state for everybody else. Every
+client runs the same `_u_ApplyState`, so every client pops. The catch-up path
 (`_u_ApplyCatchUp`, called from the child's `OnDeserialization`) deliberately does NOT
 stamp it: it is the path a late joiner lands on, and a bottle opened minutes ago must
 not pop again when the packet arrives.
@@ -3022,7 +3021,7 @@ cannot share an object with a manually synchronized Udon Behaviour". So the two
 synced variables live in `BottleLiquidSync` on a `Liquid Sync` child, which is its own
 network object: `_u_Push` takes ownership of the child, writes, and calls
 `RequestSerialization` once, and its `OnDeserialization` hands the values to the
-driver's `_u_ApplyCatchUp`. Nothing is sent on a timer any more; a packet goes out on
+driver's `_u_ApplyCatchUp`. Nothing is sent on a timer; a packet goes out on
 open, cork, a scripted fill change, twice a second while pouring, and once when the
 pour ends. The root's UdonBehaviour reads Continuous in the inspector because that is
 what UdonSharp assigns a variable-free behaviour next to ObjectSync, and it carries no
@@ -3043,7 +3042,7 @@ the relay and the push.
 Gotcha when wiring by tool: an UdonBehaviour added through `AddUdonSharpComponent`
 starts with `_syncMethod` Unknown, which the runtime resolves to Continuous from the
 legacy `Reliable` flag, and UdonSharp only corrects it on its own editor pass. Set the
-child's `_syncMethod` to Manual explicitly (the scene has it) or the catch-up silently
+child's `_syncMethod` to Manual explicitly (the prefabs have it) or the catch-up silently
 runs as continuous sync. Verified in play mode through the pickup's use event: opening
 pushed `_opened` true and the fill to the child, corking pushed `_opened` false with
 the refilled level, no errors.
@@ -3117,15 +3116,15 @@ the refilled level, no errors.
   after the pour has written depth, so it is ZTested away wherever the pour covers
   it, and on the grab path the near pass REPLACES the grab at alpha 1, a grab taken
   before either glass pass, so nothing the far pass draws ever reaches the eye; the
-  pour's own grab was taken before any of the glass. Left alone, the beer showed
+  pour's own grab was taken before any of the glass. Left alone, the beer would show
   whatever stood BEHIND the bottle straight through the print, and the empty part of
-  the bottle showed no label at all: seen from the back, the print was there through
+  the bottle no label at all: seen from the back, the print would be there through
   the pour and gone above the line. `FarLabel` therefore samples `_LabelTex` at the
   point where the ray LEAVES the cavity, on the same cylindrical projection the glass
   uses, and puts the back of the paper there: in the body pass at the exit of the
   refracted chord, as the backdrop the transport then absorbs; in the surface pass on
   the far wall, under the head's far side and its residue, and on the BARE far wall
-  above the band, which used to be clipped whole and is now kept wherever the paper
+  above the band, which is kept wherever the paper
   covers (the rest still clips, so the room there stays the glass near pass's own,
   newer grab); at the exit of the ray refracted down through the disc; and at the
   exit of the ray refracted up out of the surface from below. It is dim
@@ -3149,8 +3148,8 @@ the refilled level, no errors.
   exit direction is blended toward the gas one by coverage (`_BubbleLens`), so it
   costs one `refract` and no second vessel solve. Offsetting the grab by the bubble's
   own normal, which is all `_BubbleRefract` does, only slides the backdrop about - it
-  never changes the MEDIUM, and that is why the rings kept reading as decals printed
-  on the glass however they were tinted.
+  never changes the MEDIUM, and that is why rings drawn that way read as decals printed
+  on the glass however they are tinted.
 - The lens FADES with magnification (`lensRes`, texels of the bubble field per
   pixel, fully on from about half a texel per pixel). Displacing the grab across a
   bubble's edge spreads whatever lies behind it, and behind it is an 8-bit grab of
@@ -3168,7 +3167,7 @@ the refilled level, no errors.
   reads as a smear that looks wrong the moment the bottle is turned. The chord comes
   from the same analytic vessel solve the transport uses. `_SeeThroughRefract` blends
   0 straight through to 1 fully lensed.
-- The liquid sits at queue 2501, not the 2490 it used to. Unity draws the SKYBOX
+- The liquid sits at queue 2501, not 2490. Unity draws the SKYBOX
   after the opaque queue, so a GrabPass below 2500 captures the frame before the sky
   exists and is handed the camera's clear colour. The pour then goes BLACK wherever
   it is held against sky rather than against geometry, which reads as an intermittent
@@ -3204,20 +3203,19 @@ the refilled level, no errors.
 - Medium coefficients are sampled at the shaded point, not at the chord midpoint.
   The midpoint slides along the ray as the view turns, so the murk swims and reads
   as a pattern belonging to the camera rather than to the liquid.
-- Two screen copies a frame now: `_OTTLiquidGrab` at 2490 and the glass's
+- Two screen copies a frame: `_OTTLiquidGrab` at 2490 and the glass's
   `_OTTBottleGrab` at 3010 (which includes the liquid, and is what glass refraction
   wants). Mirrors fall back to the cubemap on both, since grab ordering there is not
   something to rely on.
 
 ## Demo: Beer Bottle
 
-A working example lives in the Cyrus Construct scene as "Beer Bottle" near the
-spawn (8.0, -2.67, -80.0): procedural 0.24 m longneck (Meshes/), generated ripple
-normal + bubble maps (Textures/), Beer Liquid + Beer Glass materials (Materials/)
-using the world's baked reflection probe as `_EnvCube`, CapsuleCollider +
-Rigidbody + VRCPickup + VRCObjectSync + BottleLiquidDriver (fill 0.75). Its
-cavity numbers: `_BoundsY` (0.005, 0.228, 0.0272), `_NeckStartY` 0.126, `_NeckY`
-0.196, `_NeckRadius` 0.0095.
+A working example, set up as a "Beer Bottle" scene object: procedural 0.24 m longneck
+(Meshes/), generated ripple normal + bubble maps (Textures/), Beer Liquid + Beer Glass
+materials (Materials/) using the world's baked reflection probe as `_EnvCube`,
+CapsuleCollider + Rigidbody + VRCPickup + VRCObjectSync + BottleLiquidDriver (fill
+0.75). Its cavity numbers: `_BoundsY` (0.005, 0.228, 0.0272), `_NeckStartY` 0.126,
+`_NeckY` 0.196, `_NeckRadius` 0.0095.
 
 ## The test rig
 
@@ -3280,25 +3278,24 @@ get the same through the scene view from any angle. The player joins a few secon
 after `play_start` returns, so captures before about eight seconds show unstaged
 bottles.
 
-**What the first run found.** Two things, neither in the shaders' foam logic:
+**What the rig catches.** Two things outside the shaders' foam logic:
 
-- The three wines still carried the old soak, `_FoamWidth` 0.004 and `_FoamWidthAgit`
-  0.02, so a wine that had been handled wore two centimetres of curd under its line,
-  which on a bottle lying down is a band the length of the pour. That was the "white
-  ale showing foam below the liquid level": the Isle White. They are 0.0004 / 0.002
-  now, the beers' proportion on a smaller head.
-- The glass wall's slab refraction could copy the crown onto the wall just under the
+- A wine soak of `_FoamWidth` 0.004 and `_FoamWidthAgit` 0.02 puts two centimetres of
+  curd under a handled wine's line, which on a bottle lying down is a band the length
+  of the pour: foam below the liquid level, plainest on the Isle White. The wines run
+  0.0004 / 0.002, the beers' proportion on a smaller head.
+- The glass wall's slab refraction can copy the crown onto the wall just under the
   line at grazing angles, because a few millimetres of sideways sample is enough when
-  the wall sits right in front of the head. The first fix switched a sample that
-  would cross the waterline to the straight one, and that drew a strip of its own;
-  see the next section for what replaced it.
+  the wall sits right in front of the head. Switching a sample that would cross the
+  waterline to the straight one draws a strip of its own; see the next section for
+  what is done instead.
 
 Everything else compared as expected across the eight variants: the head sits on the
 surface only, tilted and lying heads are films on the wall side and crowns on top, the
 shaken stations drain their cling and residue, the empty ones keep a ring of head on
 the floor that subsides, and the sealed ones fizz without a head.
 
-## The glass draws no line of its own, and no longer guards one either
+## The glass draws no line of its own, and does not guard one either
 
 **The gap.** After the straight-sample switch every head wore a dark strip along its
 foot, a millimetre of darker pour between the foam's edge and the beer with a black
@@ -3325,23 +3322,23 @@ turns vertical, so at the outline it clamped sideways against a line the grab do
 not show there: a step, then a wobble, in the band's outline. A guard on content
 height, the plane height of the inner wall each sample lands on, needed no line and
 no direction and still sheared the foam just above the line into a chevron strip,
-plain at full resolution in the reporter's own view.
+plain at full resolution in a close view.
 
-**What it is now.** Nothing. The thing the guards were for, a white ale lying down
+**What it is.** Nothing. The thing the guards were for, a white ale lying down
 wearing a band of foam under its level at grazing angles, came from the SIZE and the
 swing of the offset: the floored `1/cos` let it reach centimetres and vary fast, and
 that copied the crown's raft down the wall. With the offset fading toward the
 silhouette and bent by the profile's normal it is a few millimetres at most and
 smooth, and a smooth offset shifts the line, the head and the pour together, which
-is what glass does. Verified in the reporter's own scene view, not moved, at full
+is what glass does. Verified in a close scene view at full
 resolution on the Worn bottle (no strip, no shear, one continuous outline), and on
 the lying Isle White through temporary cameras from 14 and 30 degrees above its
 flank and along its length (no foam under the level).
 
 ## Stereo: the foam is marched from the centre eye
 
-Reported from VR as "the foam has some sort of parallax effect", meaning a shimmer
-at a depth of its own that the eyes cannot settle on. `FoamVolume` steps into the
+In VR a marched foam can shimmer at a depth of its own that the eyes cannot settle
+on. `FoamVolume` steps into the
 curd along the view ray, and per eye that is two rays through the same field: each
 eye accumulates a different mix of the deeper samples, and a texture that is not the
 same texture in both eyes does not fuse. `MarchDir` therefore takes the march
@@ -3353,17 +3350,16 @@ rays displaced the head behind the wall by two different offsets, and a differen
 in offset is a difference in disparity. Both are no-ops on a flat screen, and the
 desktop captures before and after are pixel-identical.
 
-What was tried first and made it worse: a real ray/height-field intersection for the
-crown (seven head samples from a whole head above the pour down to the plane), with
-the texture, the relief and the depth keyed to the hit. The hit differs per eye and
-drags the texture with it, which is exactly the rivalry the flat-hit keying avoids.
-Reverted; the crown's image stays on the waterline hit and only its depth is raised.
-Not yet verified in VR at the time of writing.
+What makes it worse: a real ray/height-field intersection for the crown (seven head
+samples from a whole head above the pour down to the plane), with the texture, the
+relief and the depth keyed to the hit. The hit differs per eye and drags the texture
+with it, which is exactly the rivalry the flat-hit keying avoids, so the crown's image
+stays on the waterline hit and only its depth is raised. Not yet verified in VR.
 
 ## The dip of a slosh is the head's own side, not a puddle
 
-Reported as "a foam horizon always visible where the liquid would be if it were
-still", found by flipping a bottle and shaking it along its axis. The wall band is
+The symptom: a foam horizon always visible where the liquid would be if it were
+still, seen by flipping a bottle and shaking it along its axis. The wall band is
 measured from the STILL plane on purpose (its top rides the slosh envelope, so it does
 not flicker at the wobble frequency), and the wall between the still level and a
 pour that has swung away from it was drawn as the "puddle" case: the head's
@@ -3381,15 +3377,15 @@ bottle empty, the floor ring keeps its subsiding thickness and its half wetness.
 Both walls, near and far.
 
 Not captured in play mode: pickups under ObjectSync ignore transform changes there,
-so the flipped-and-shaken staging could not be photographed; the change is live
-and the reporter's own test is the verification.
+so the flipped-and-shaken staging cannot be photographed; a hands-on test in play
+is the verification.
 
 ## The wall bubbles have their own map, because a phase must belong to a bubble
 
 The pattern that survived everything above: nested, evenly spaced contour lines in
 V and U shapes, a few millimetres across, drawn over the pour and creeping slowly.
 Rim, shade, glint, core, the fine layer, the lens, the relief, the interior march,
-the glass: switching each off in the reporter's view changed nothing. Switching the
+the glass: switching each off in a close view changed nothing. Switching the
 wall bubbles off removed it, and moving `_BubbleScale` from 7 to 5 dissolved it into
 one soft bubble, which said it was tied to WHERE the field lands, not to how it is
 shaded.
@@ -3416,8 +3412,8 @@ pockets and the interior march.
 
 ## The output is dithered: the "wood grain" was 8-bit banding
 
-Reported as a wood-grain or fingerprint pattern over the whole liquid that crept
-slowly, and chased through the wall bubbles first, where four real drawing faults
+The symptom is a wood-grain or fingerprint pattern over the whole liquid that creeps
+slowly. It was chased through the wall bubbles first, where four real drawing faults
 were found and fixed (the seam rings, the mask contours, the rims above the line,
 the stretched sheets: see the wall bubble section). What remained did not respond
 to any bubble term, and a high-pass filter of the frame (subtract a 6 px blur,
@@ -3433,12 +3429,12 @@ one being present.
 
 `Dither8` adds one display step of interleaved gradient noise, keyed to the pixel,
 to the output of both pour passes and the glass's wall pass. Measured on the wall
-region of the reporter's view, band-limited so the grain itself is excluded:
+region of a close view, band-limited so the grain itself is excluded:
 
     contour energy, before      0.65   (0.61 with the grab off)
     contour energy, dithered    0.31
 
-Two things tried on the way and dropped: fading the pocket lens where the field is
+Two things that do not cure it: fading the pocket lens where the field is
 magnified (kept, it is right in itself and took the energy from 0.75 to 0.65), and
 jittering the grab fetch by a fraction of a pixel, which measured as no change at
 all because a magnified plateau is many pixels wide.
@@ -3481,22 +3477,21 @@ rig away from the ClientSim debug menu in play mode: those panels are not render
       at `pourSyncInterval` and at the end of the pour are not visible as jumps
 - [ ] Upload check passes with no "Object Sync cannot share an object" alert
 
-## The level climbed the neck: the plane closes a volume now
+## The level climbed the neck: the plane closes a volume
 
-Reported on the avatar Turban, 2026-09-24: "the fill level is not consistent when
-rotated, sometimes". It was, exactly, and the world's bottles had it too. The fill
-plane was placed by the support extent of the cavity's BOUNDING CYLINDER along world
-up: `_Fill` of the way from that cylinder's lowest point to its highest, whatever the
-tilt (see How it works). That is the volume-conserving answer for a cylinder, and
-for nothing else, because it takes the bottle's widest radius everywhere. With the
-surface standing in a neck a quarter as wide as the body, a tilt swung the plane by
-a body radius: on the Turban at fill 0.7 the level crossed the axis 106 mm up when
-upright, 126 mm at a 60 degree lean and 149 mm (the lip) at 75. Held in a hand, the
-bottle filled and emptied itself with every turn of the wrist. Upright it was always
-right, which is why it read as "sometimes". Inverted was wrong the other way: the
-same rule put the liquid at the base end of a bottle standing on its head.
+A fill plane placed by the support extent of the cavity's BOUNDING CYLINDER along
+world up (`_Fill` of the way from that cylinder's lowest point to its highest, whatever
+the tilt; see How it works) makes the level inconsistent under rotation, on avatar and
+world bottles alike. That is the volume-conserving answer for a cylinder, and for
+nothing else, because it takes the bottle's widest radius everywhere. With the surface
+standing in a neck a quarter as wide as the body, a tilt swings the plane by a body
+radius: on the Turban at fill 0.7 the level crossed the axis 106 mm up when upright,
+126 mm at a 60 degree lean and 149 mm (the lip) at 75. Held in a hand, the bottle fills
+and empties itself with every turn of the wrist, while upright it is always right, so
+the fault shows only sometimes. Inverted is wrong the other way: the same rule puts the
+liquid at the base end of a bottle standing on its head.
 
-The plane is solved by VOLUME now. `BottleShapeGen` integrates the cavity's real
+The plane is solved by VOLUME. `BottleShapeGen` integrates the cavity's real
 profile offline: the section area up the cavity (a superellipse's, so a square body
 counts as one), each section weighted by how much of it a tilted plane's trace
 leaves below, taken on the disc of the same area, which is exact wherever the
@@ -3508,22 +3503,22 @@ the up it is tilted against, as `(d / ext + 1) / 2` with `ext` the same support
 extent the shader already computes, into the rows above the profile row of
 `_ProfileTex`. `PlaneOffsetFor` in the include reads one bilinear tap of it, signed
 `cosTilt` from the object matrix's up column, and both the fill plane and the lagged
-foam line (`planeRef`) go through it. Row 0 is read at its own texel centre now
-(`PROFILE_ROW_V`) rather than at v 0.5, which on a one-row texture was the same
-place. A texture without the rows, or the shader's default white, keeps the
-cylinder rule (`PlaneOffsetFor` checks the texel size), so an old profile asset
-renders as before; upright the table is the identity by construction, so nothing
-on a shelf moved.
+foam line (`planeRef`) go through it. Row 0 is read at its own texel centre
+(`PROFILE_ROW_V`) rather than at v 0.5, which is the same place only on a one-row
+texture. A texture without the rows, or the shader's default white, keeps the
+cylinder rule (`PlaneOffsetFor` checks the texel size), so a profile asset from before
+2.0 still renders; upright the table is the identity by construction, so an upright
+bottle stands at the same level under either rule.
 
-The longneck never had a profile texture (its `VesselProfile` is the analytic
-two-segment shoulder, `_ProfileOn` 0, and stays so): `Profile Longneck.asset` now
-exists for the table alone, baked from the numbers its materials carry, and every
-longneck material references it. Its own error was smaller, a body that IS a
-cylinder up to the shoulder, but a bottle filled past the shoulder still gained a
+The longneck has no profile of its own (its `VesselProfile` is the analytic
+two-segment shoulder, `_ProfileOn` 0): `Profile Longneck.asset` exists for the table
+alone, baked from the numbers its materials carry, and every longneck material
+references it. Its error under the cylinder rule is smaller, a body that IS a
+cylinder up to the shoulder, but a bottle filled past the shoulder still gains a
 neck's worth of beer when leaned.
 
 The rows cost one 512 x 65 half-float texture per shape and one tap per vertex; the
-slosh still tilts the plane about its axis point, first order as before. Checked
+slosh still tilts the plane about its axis point, to first order. Checked
 with `Liquids Tools/Testing/Bottle Spin Rig.prefab` (every bottle turning through a
 revolution in play mode) and with twelve bottles screenshotted at thirty-degree
 steps before and after: the Turban's neck level holds from upright to 60 degrees,
